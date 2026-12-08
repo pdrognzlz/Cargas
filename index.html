@@ -49,7 +49,10 @@
     input, select, textarea {
       font-size: 16px !important;
     }
-    /* Safe Areas para iPhone (notch e indicador inferior) */
+    /* Safe Areas para iPhone (notch e indicador inferior) y control de rebote para Pull-to-Sync */
+    html, body {
+      overscroll-behavior-y: contain;
+    }
     body {
       -webkit-tap-highlight-color: transparent;
       padding-top: env(safe-area-inset-top);
@@ -136,8 +139,16 @@
     </div>
   </header>
 
+  <!-- INDICADOR PULL-TO-SYNC (TIRAR HACIA ABAJO EN MÓVIL / iOS) -->
+  <div id="pullToSyncWrapper" class="fixed inset-x-0 z-40 flex justify-center pointer-events-none opacity-0" style="top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.4rem); transform: translateY(-24px) scale(0.92); transition: opacity 0.2s ease, transform 0.2s ease;">
+    <div id="pullToSyncPill" class="px-4 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg shadow-slate-900/10 flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+      <i id="pullToSyncIcon" class="fa-solid fa-arrow-down text-emerald-500 transition-transform duration-200"></i>
+      <span id="pullToSyncText">Tira para sincronizar</span>
+    </div>
+  </div>
+
   <!-- CONTENEDOR PRINCIPAL -->
-  <main class="max-w-7xl mx-auto px-4 pt-4 pb-8">
+  <main id="mainContent" class="max-w-7xl mx-auto px-4 pt-4 pb-8">
 
     <!-- ========================================== -->
     <!-- PESTAÑA 1: CARGAS                          -->
@@ -432,7 +443,7 @@
             <h2 class="text-base font-bold flex items-center gap-2 flex-wrap">
               <i class="fa-brands fa-github text-lg"></i>
               <span>Base de Datos Excel Online (<code class="text-emerald-600 dark:text-emerald-400">Recargas.xlsx</code> en GitHub)</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">v2.2</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">v2.3</span>
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Mantén tu archivo Excel real sincronizado online en tu repositorio de GitHub o expórtalo/impórtalo en cualquier momento.
@@ -3560,6 +3571,194 @@
       });
     }
 
+    // =========================================================================
+    // GESTO MÓVIL: TIRAR HACIA ABAJO PARA GUARDAR Y SINCRONIZAR (PULL-TO-SYNC)
+    // =========================================================================
+    function isAnyModalOpen() {
+      return ['cargaModal', 'gastoModal', 'confirmModal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    async function executePullToSyncAction() {
+      // 1. Si hay un campo en edición (ej. en Ajustes o Calculadora), desenfocarlo para disparar su guardado
+      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        document.activeElement.blur();
+      }
+      if (activeTab === 'configuracion') {
+        saveGithubSettings();
+      }
+
+      // 2. Cancelar cualquier espera del temporizador automático y asegurar persistencia local inmediata
+      clearTimeout(syncTimeout);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      // 3. Sincronizar con GitHub (subir cambios pendientes o traer novedades de otros dispositivos)
+      if (isGithubConfigured()) {
+        if (state.pendingSync) {
+          await pushExcelToGitHub(false, false);
+        } else {
+          await autoCheckAndSyncFromGitHub(true);
+        }
+      } else if (window.location.protocol.startsWith('http')) {
+        await loadServerExcel(true);
+      } else {
+        showToast('Cambios guardados. Configura GitHub en Ajustes para sincronizar en la nube.', 'info');
+      }
+    }
+
+    function setupPullToSync() {
+      const wrapper = document.getElementById('pullToSyncWrapper');
+      const pill = document.getElementById('pullToSyncPill');
+      const icon = document.getElementById('pullToSyncIcon');
+      const text = document.getElementById('pullToSyncText');
+      const mainEl = document.getElementById('mainContent');
+
+      const THRESHOLD = 68;
+      const MAX_PULL = 115;
+
+      let startY = 0;
+      let startX = 0;
+      let canPull = false;
+      let isPulling = false;
+      let pullDist = 0;
+      let crossedThreshold = false;
+      let isRunningPullSync = false;
+
+      const resetPullUI = () => {
+        wrapper.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
+        wrapper.style.opacity = '0';
+        wrapper.style.transform = 'translateY(-24px) scale(0.92)';
+        pill.classList.remove('border-emerald-500/60');
+        mainEl.style.transition = 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)';
+        mainEl.style.transform = '';
+        setTimeout(() => {
+          if (!isPulling && !isRunningPullSync) {
+            mainEl.style.transition = '';
+            icon.className = 'fa-solid fa-arrow-down text-emerald-500 transition-transform duration-200';
+            icon.style.transform = 'rotate(0deg)';
+            text.textContent = 'Tira para sincronizar';
+          }
+        }, 250);
+      };
+
+      document.addEventListener('touchstart', (e) => {
+        if (isRunningPullSync || isSyncingNow || e.touches.length !== 1) {
+          canPull = false;
+          return;
+        }
+        if (isAnyModalOpen()) {
+          canPull = false;
+          return;
+        }
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        if (scrollTop > 2) {
+          canPull = false;
+          return;
+        }
+        // Evitar activar al deslizar dentro de tablas con scroll horizontal
+        if (e.target.closest('.overflow-x-auto')) {
+          canPull = false;
+          return;
+        }
+
+        startY = e.touches[0].clientY;
+        startX = e.touches[0].clientX;
+        canPull = true;
+        isPulling = false;
+        pullDist = 0;
+        crossedThreshold = false;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!canPull || isRunningPullSync) return;
+
+        const currentY = e.touches[0].clientY;
+        const currentX = e.touches[0].clientX;
+        const deltaY = currentY - startY;
+        const deltaX = currentX - startX;
+
+        if (!isPulling) {
+          const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+          if (deltaY < 8 || scrollTop > 2 || Math.abs(deltaX) > deltaY * 0.85) {
+            if (deltaY < -5 || Math.abs(deltaX) > 15) canPull = false;
+            return;
+          }
+          isPulling = true;
+          wrapper.style.transition = 'none';
+          mainEl.style.transition = 'none';
+        }
+
+        // Prevenir el rebote nativo del navegador mientras tiramos del indicador
+        if (e.cancelable) e.preventDefault();
+
+        pullDist = Math.min(MAX_PULL, Math.max(0, (deltaY - 8) * 0.48));
+        const progress = Math.min(1, pullDist / THRESHOLD);
+
+        wrapper.style.opacity = String(Math.min(1, progress * 1.25));
+        wrapper.style.transform = `translateY(${Math.min(22, pullDist * 0.32) - 10}px) scale(${0.92 + 0.08 * progress})`;
+        mainEl.style.transform = `translateY(${pullDist}px)`;
+
+        if (pullDist >= THRESHOLD) {
+          if (!crossedThreshold) {
+            crossedThreshold = true;
+            if (navigator.vibrate) navigator.vibrate(10);
+          }
+          icon.style.transform = 'rotate(180deg)';
+          text.textContent = 'Suelta para guardar y sincronizar';
+          pill.classList.add('border-emerald-500/60');
+        } else {
+          crossedThreshold = false;
+          icon.style.transform = 'rotate(0deg)';
+          text.textContent = 'Tira para sincronizar';
+          pill.classList.remove('border-emerald-500/60');
+        }
+      }, { passive: false });
+
+      const handleTouchEnd = async () => {
+        if (!isPulling) {
+          canPull = false;
+          return;
+        }
+        isPulling = false;
+        canPull = false;
+
+        if (pullDist >= THRESHOLD && !isRunningPullSync) {
+          isRunningPullSync = true;
+          wrapper.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+          wrapper.style.opacity = '1';
+          wrapper.style.transform = 'translateY(8px) scale(1)';
+          mainEl.style.transition = 'transform 0.2s ease';
+          mainEl.style.transform = 'translateY(46px)';
+
+          icon.style.transform = '';
+          icon.className = 'fa-solid fa-arrows-rotate fa-spin text-emerald-500';
+          text.textContent = 'Guardando y sincronizando...';
+
+          try {
+            await executePullToSyncAction();
+            icon.className = 'fa-solid fa-circle-check text-emerald-500';
+            text.textContent = '¡Sincronizado!';
+          } catch (err) {
+            icon.className = 'fa-solid fa-circle-exclamation text-rose-500';
+            text.textContent = 'Revisa la conexión';
+          }
+
+          setTimeout(() => {
+            isRunningPullSync = false;
+            resetPullUI();
+          }, 450);
+        } else {
+          resetPullUI();
+        }
+        pullDist = 0;
+      };
+
+      document.addEventListener('touchend', handleTouchEnd, { passive: true });
+      document.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    }
+
     async function initApp() {
       // Tema inicial
       const savedTheme = localStorage.getItem(THEME_KEY);
@@ -3618,6 +3817,7 @@
       refreshAllUI();
       refreshSyncStatusUI();
       setupLifecycleAutoSyncListeners();
+      setupPullToSync();
 
       // 1. Si GitHub está configurado, sincronizar automáticamente con la nube al abrir la webapp
       if (isGithubConfigured()) {
