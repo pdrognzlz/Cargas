@@ -122,14 +122,24 @@
         min-width: 0;
       }
       #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas {
-        font-size: 11px !important;
-        padding: 0.3rem 0.2rem;
+        font-size: 12px !important;
+        padding: 0.3rem 0.2rem 0.3rem 0.6rem;
         flex: 1 1 0;
         width: 0;
         min-width: 0;
         max-width: none;
         text-overflow: ellipsis;
       }
+    }
+    #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas {
+      text-align: center;
+      text-align-last: center;
+      -moz-text-align-last: center;
+      font-size: 13px;
+      padding-left: 0.9rem;
+    }
+    #filterTipoCarga option, #filterUbicacionCarga option, #sortOrderCargas option {
+      text-align: center;
     }
     .modal-backdrop {
       backdrop-filter: blur(6px);
@@ -149,7 +159,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
-            <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300 border border-blue-500/20">2054NLS</span>
+            <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF]">2054NLS</span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Control de Recargas y Gastos</p>
         </div>
@@ -219,7 +229,7 @@
         <div id="cargasFiltersBar" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div id="cargasFiltersRow" class="flex flex-wrap items-center gap-2 flex-1">
             <select id="filterTipoCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="TODOS">Todos tipos</option>
+              <option value="TODOS">Tipo</option>
               <option value="Doméstica">Doméstica</option>
               <option value="Lenta">Lenta</option>
               <option value="Rápida">Rápida</option>
@@ -227,7 +237,7 @@
             </select>
 
             <select id="filterUbicacionCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[180px]">
-              <option value="TODAS">Todas ubic.</option>
+              <option value="TODAS">Ubicaciones</option>
             </select>
 
             <select id="sortOrderCargas" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -320,7 +330,7 @@
     <section id="tab-estadisticas" class="tab-section hidden space-y-5">
       <!-- Resumen general -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div onclick="scrollToStatsBlock(1)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Consumo Medio</span>
             <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-gauge-high"></i></span>
@@ -329,7 +339,7 @@
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">kWh/100km</p>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div onclick="scrollToStatsBlock(3)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Total Cargas</span>
             <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-plug-circle-bolt"></i></span>
@@ -338,7 +348,7 @@
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Recargas registradas</p>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div onclick="scrollToStatsBlock(2)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Energía Red</span>
             <span class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
@@ -347,7 +357,7 @@
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Suministrada por la red</p>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div onclick="scrollToStatsBlock(4)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Coste Total</span>
             <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-euro-sign"></i></span>
@@ -729,7 +739,7 @@
       <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2" id="cargaModalTitle">
           <i class="fa-solid fa-bolt text-emerald-500"></i>
-          <span>Nueva Recarga</span>
+          <span>Nueva Carga</span>
         </h3>
         <button onclick="closeCargaModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white">
           <i class="fa-solid fa-xmark"></i>
@@ -863,7 +873,7 @@
 
         <div class="flex items-center justify-end gap-2.5 pt-2">
           <button type="button" onclick="closeCargaModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold text-sm shadow-md">Guardar Recarga</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold text-sm shadow-md">Guardar Carga</button>
         </div>
       </form>
     </div>
@@ -1460,7 +1470,7 @@
 
       const select = document.getElementById('filterUbicacionCarga');
       const currentVal = select.value;
-      select.innerHTML = `<option value="TODAS">Todas ubic.</option>` +
+      select.innerHTML = `<option value="TODAS">Ubicaciones</option>` +
         ubicaciones.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
       if (ubicaciones.includes(currentVal)) select.value = currentVal;
 
@@ -1606,7 +1616,7 @@
 
                   <div class="flex items-center gap-3 shrink-0 text-slate-600 dark:text-slate-300">
                     ${c.distancia !== null ? `<span class="hidden sm:inline text-xs"><span class="text-slate-400">Dist:</span> <b>${fmtInt(c.distancia)} km</b></span>` : ''}
-                    <span class="text-xs"><span class="text-slate-400">Pot:</span> <b>${c.potenciaMedia > 0 ? fmtNum(c.potenciaMedia, 2) + ' kW' : '—'}</b></span>
+                    <span class="text-xs"><span class="text-slate-400">Potencia:</span> <b>${c.potenciaMedia > 0 ? fmtNum(c.potenciaMedia, 2) + ' kW' : '—'}</b></span>
                     <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-slate-400 text-xs"></i>
                   </div>
                 </div>
@@ -1763,14 +1773,16 @@
 
       container.innerHTML = filtered.map(g => `
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">${escapeHtml(g.categoria)}</span>
-              <span class="font-bold text-sm sm:text-base">${escapeHtml(g.comercio)}</span>
-            </div>
-            <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-              <span><i class="fa-regular fa-calendar mr-1"></i>${fmtDateES(g.fecha)}</span>
-              <span><i class="fa-solid fa-road mr-1"></i>${fmtInt(g.odo)} km</span>
+          <div class="space-y-1 min-w-0 sm:flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap min-w-0">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">${escapeHtml(g.categoria)}</span>
+                <span class="font-bold text-sm sm:text-base">${escapeHtml(g.comercio)}</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap pt-0.5">
+                <span><i class="fa-regular fa-calendar mr-1"></i>${fmtDateES(g.fecha)}</span>
+                <span><i class="fa-solid fa-road mr-1"></i>${fmtInt(g.odo)} km</span>
+              </div>
             </div>
             ${g.observaciones ? `<p class="text-xs text-slate-600 dark:text-slate-300 pt-1">${escapeHtml(g.observaciones)}</p>` : ''}
           </div>
@@ -1792,6 +1804,11 @@
     // =========================================================================
     // PESTAÑA 3: ESTADÍSTICAS COMPLETAS DEL EXCEL
     // =========================================================================
+    function scrollToStatsBlock(n) {
+      const el = document.getElementById('statsBlock-' + n);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function renderEstadisticas(calcCargas, stats) {
       const compName = state.config.combustion?.nombre || 'Combustión';
       document.getElementById('statCompCarName').textContent = compName;
@@ -1968,8 +1985,8 @@
         }
       ];
 
-      document.getElementById('statsBlocksGrid').innerHTML = blocks.map(b => `
-        <div class="${b.fullWidth ? 'md:col-span-2' : ''} bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      document.getElementById('statsBlocksGrid').innerHTML = blocks.map((b, bi) => `
+        <div id="statsBlock-${bi + 1}" style="scroll-margin-top:80px" class="${b.fullWidth ? 'md:col-span-2' : ''} bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
           <h3 class="text-sm font-bold flex items-center gap-2 pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800">
             <i class="fa-solid ${b.icon}"></i>
             <span>${b.title}</span>
@@ -2159,7 +2176,7 @@
         document.getElementById('cargaDistanciaManual').value = item.distanciaManual ?? '';
         document.getElementById('cargaBatUsadaManual').value = item.batUsadaManual ?? '';
       } else {
-        document.getElementById('cargaModalTitle').innerHTML = `<i class="fa-solid fa-bolt text-emerald-500"></i><span>Nueva Recarga</span>`;
+        document.getElementById('cargaModalTitle').innerHTML = `<i class="fa-solid fa-bolt text-emerald-500"></i><span>Nueva Carga</span>`;
         document.getElementById('cargaIdInput').value = '';
         const today = new Date().toISOString().slice(0, 10);
         document.getElementById('cargaFecha').value = today;
