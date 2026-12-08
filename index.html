@@ -1,3 +1,4 @@
+<!-- EV Recargas WebApp PWA -->
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
@@ -428,9 +429,10 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h2 class="text-base font-bold flex items-center gap-2">
+            <h2 class="text-base font-bold flex items-center gap-2 flex-wrap">
               <i class="fa-brands fa-github text-lg"></i>
               <span>Base de Datos Excel Online (<code class="text-emerald-600 dark:text-emerald-400">Recargas.xlsx</code> en GitHub)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">v2.2</span>
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Mantén tu archivo Excel real sincronizado online en tu repositorio de GitHub o expórtalo/impórtalo en cualquier momento.
@@ -500,7 +502,14 @@
             <i class="fa-solid fa-rotate"></i>
             <span>Forzar descarga desde GitHub</span>
           </button>
+          <button onclick="runGithubDiagnostics()" id="btnDiagGH" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 font-semibold text-xs sm:text-sm flex items-center gap-2 border border-cyan-500/30 transition">
+            <i class="fa-solid fa-stethoscope"></i>
+            <span>Diagnosticar conexión</span>
+          </button>
         </div>
+
+        <!-- Panel de diagnóstico detallado -->
+        <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
       <!-- 2. Datos del Vehículo (Hoja Configuración del Excel) -->
@@ -2510,16 +2519,148 @@
     function sanitizeGithubFields(ownerRaw, repoRaw, pathRaw, tokenRaw) {
       let owner = (ownerRaw || '').trim().replace(/^@/, '');
       let repo = (repoRaw || '').trim();
-      const urlMatch = repo.match(/github\.com\/([^\/]+)\/([^\/?#]+)/i) || owner.match(/github\.com\/([^\/]+)\/([^\/?#]+)/i);
-      if (urlMatch) {
-        owner = urlMatch[1];
-        repo = urlMatch[2];
+
+      // Soportar URLs de github.com (ej. https://github.com/usuario/repo)
+      const ghMatch = repo.match(/github\.com\/([^\/]+)\/([^\/?#]+)/i) || owner.match(/github\.com\/([^\/]+)\/([^\/?#]+)/i);
+      if (ghMatch) {
+        owner = ghMatch[1];
+        repo = ghMatch[2];
       }
-      owner = owner.replace(/^\/+|\/+$/g, '');
-      repo = repo.replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+
+      // Soportar URLs de GitHub Pages (ej. https://usuario.github.io/repo/)
+      const pagesMatch = repo.match(/([^\/:\s]+)\.github\.io\/([^\/?#]+)/i) || owner.match(/([^\/:\s]+)\.github\.io(?:\/([^\/?#]+))?/i);
+      if (pagesMatch) {
+        owner = pagesMatch[1];
+        if (pagesMatch[2]) repo = pagesMatch[2];
+      }
+
+      // Soportar formato "usuario/repo" escrito en el campo Repositorio
+      if (!ghMatch && !pagesMatch && repo.includes('/') && !repo.startsWith('http')) {
+        const parts = repo.split('/').filter(Boolean);
+        if (parts.length >= 2) {
+          if (!owner || owner === parts[0]) owner = parts[0];
+          repo = parts[1];
+        }
+      }
+
+      owner = owner.replace(/^https?:\/\//i, '').replace(/\.github\.io$/i, '').replace(/^\/+|\/+$/g, '').trim();
+      repo = repo.replace(/^https?:\/\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '').trim();
       const path = (pathRaw || 'Recargas.xlsx').trim().replace(/^\/+/, '') || 'Recargas.xlsx';
-      const token = (tokenRaw || '').replace(/\s+/g, '');
+      // Eliminar cualquier carácter invisible Unicode (iOS/macOS clipboard) que hace fallar fetch()
+      const token = (tokenRaw || '').replace(/[^\x21-\x7E]/g, '');
       return { owner, repo, path, token };
+    }
+
+    function explainGithubNetworkError(err) {
+      const rawMsg = String(err?.message || err || '');
+      if (/failed to fetch|load failed|networkerror/i.test(rawMsg)) {
+        if (!navigator.onLine) {
+          return 'Sin conexión a internet en el dispositivo.';
+        }
+        if (window.self !== window.top) {
+          return 'Estás probando dentro de una vista previa (iframe) que bloquea conexiones externas. Abre tu web directamente desde tu enlace https://tu-usuario.github.io/...';
+        }
+        return 'Bloqueo de red del navegador (posible versión antigua en caché, bloqueador de anuncios/Brave Shields o cortafuegos). Pulsa "Diagnosticar conexión" en Ajustes.';
+      }
+      return rawMsg;
+    }
+
+    async function runGithubDiagnostics() {
+      saveGithubSettings();
+      const panel = document.getElementById('ghDiagnosticPanel');
+      panel.classList.remove('hidden');
+      const lines = [];
+      const renderLines = () => {
+        panel.innerHTML = `<p class="font-bold text-slate-700 dark:text-slate-200 mb-1"><i class="fa-solid fa-stethoscope mr-1 text-cyan-500"></i> Resultado del diagnóstico (v2.2):</p>` +
+          lines.map(l => `<div class="leading-relaxed">${l}</div>`).join('');
+      };
+
+      const clean = sanitizeGithubFields(githubConfig.owner, githubConfig.repo, githubConfig.path, githubConfig.token);
+      // Reflejar valores limpios en los inputs
+      document.getElementById('ghOwner').value = clean.owner;
+      document.getElementById('ghRepo').value = clean.repo;
+      document.getElementById('ghPath').value = clean.path;
+
+      if (window.self !== window.top) {
+        lines.push(`⚠️ <b>Entorno en iframe detectado:</b> Si estás pulsando sincronizar dentro de la ventana "Preview" del chat, el navegador bloquea salidas a <code>api.github.com</code> dando <i>Failed to fetch</i>. Debes abrir el archivo en tu navegador o desde tu URL <code>github.io</code>.`);
+      }
+
+      lines.push(`🔎 Datos interpretados → Usuario: <b>${escapeHtml(clean.owner || '(vacío)')}</b> · Repo: <b>${escapeHtml(clean.repo || '(vacío)')}</b> · Rama: <b>${escapeHtml(githubConfig.branch)}</b> · Archivo: <b>${escapeHtml(clean.path)}</b>`);
+      renderLines();
+
+      // Paso 1: Comprobar acceso básico a api.github.com sin cabeceras de autenticación
+      try {
+        const pingRes = await fetch('https://api.github.com/rate_limit', { method: 'GET', cache: 'no-store' });
+        lines.push(`✅ <b>Paso 1 (Conexión con api.github.com):</b> OK (HTTP ${pingRes.status}). Tu navegador sí llega a GitHub.`);
+      } catch (e) {
+        lines.push(`❌ <b>Paso 1 (Conexión con api.github.com):</b> Bloqueada (<i>${escapeHtml(e.message)}</i>). Esto ocurre si estás dentro de la vista previa del editor, sin internet, o con un bloqueador/escudo (AdGuard, Brave, VPN corporativa) bloqueando <code>api.github.com</code>.`);
+        renderLines();
+        return;
+      }
+      renderLines();
+
+      // Paso 2: Validar formato y autenticación del Token
+      if (!clean.token) {
+        lines.push(`❌ <b>Paso 2 (Token PAT):</b> No has introducido ningún token.`);
+        renderLines();
+        return;
+      }
+      if (clean.token.includes('...')) {
+        lines.push(`❌ <b>Paso 2 (Token PAT):</b> El token contiene puntos suspensivos (<code>...</code>), parece copiado de forma incompleta.`);
+        renderLines();
+        return;
+      }
+
+      try {
+        const userRes = await fetch('https://api.github.com/user', {
+          method: 'GET',
+          headers: getGithubHeaders(false),
+          cache: 'no-store'
+        });
+        if (userRes.ok) {
+          const u = await userRes.json();
+          lines.push(`✅ <b>Paso 2 (Token PAT):</b> Válido · Autenticado como <b>${escapeHtml(u.login)}</b>.`);
+        } else {
+          const errJ = await userRes.json().catch(() => ({}));
+          lines.push(`❌ <b>Paso 2 (Token PAT):</b> GitHub rechazó el token (HTTP ${userRes.status}: ${escapeHtml(errJ.message || 'No autorizado')}). Genera uno nuevo y pégalo sin espacios.`);
+          renderLines();
+          return;
+        }
+      } catch (e) {
+        lines.push(`❌ <b>Paso 2 (Envío de cabecera Authorization):</b> Falló (<i>${escapeHtml(e.message)}</i>). Vuelve a copiar y pegar el token limpio.`);
+        renderLines();
+        return;
+      }
+      renderLines();
+
+      // Paso 3: Comprobar repositorio y archivo Excel
+      if (!clean.owner || !clean.repo) {
+        lines.push(`❌ <b>Paso 3 (Repositorio):</b> Falta rellenar Usuario o Repositorio.`);
+        renderLines();
+        return;
+      }
+
+      try {
+        const repoUrl = `https://api.github.com/repos/${encodeURIComponent(clean.owner)}/${encodeURIComponent(clean.repo)}`;
+        const repoRes = await fetch(repoUrl, { method: 'GET', headers: getGithubHeaders(false), cache: 'no-store' });
+        if (!repoRes.ok) {
+          lines.push(`❌ <b>Paso 3 (Repositorio):</b> No se encontró <code>${escapeHtml(clean.owner)}/${escapeHtml(clean.repo)}</code> o el token no tiene acceso a ese repositorio (HTTP ${repoRes.status}).`);
+          renderLines();
+          return;
+        }
+        const repoData = await repoRes.json();
+        lines.push(`✅ <b>Paso 3 (Repositorio):</b> Encontrado correctamente (rama principal del repo: <code>${escapeHtml(repoData.default_branch)}</code>).`);
+
+        const fileMeta = await fetchRemoteGithubFileMeta();
+        if (fileMeta) {
+          lines.push(`✅ <b>Paso 4 (Archivo ${escapeHtml(clean.path)}):</b> Encontrado en la rama <code>${escapeHtml(githubConfig.branch)}</code> (SHA: <code>${escapeHtml((fileMeta.sha || '').slice(0, 7))}</code>). ¡Todo listo para sincronizar!`);
+        } else {
+          lines.push(`ℹ️ <b>Paso 4 (Archivo ${escapeHtml(clean.path)}):</b> Aún no existe en la rama <code>${escapeHtml(githubConfig.branch)}</code>. Pulsa <b>"Forzar subida a GitHub"</b> y la app lo creará automáticamente.`);
+        }
+      } catch (e) {
+        lines.push(`❌ <b>Paso 3/4:</b> Error al consultar el repositorio: ${escapeHtml(e.message)}`);
+      }
+      renderLines();
     }
 
     function saveGithubSettings() {
@@ -2645,17 +2786,16 @@
       const cleanPath = clean.path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
       const base = `https://api.github.com/repos/${encodeURIComponent(clean.owner)}/${encodeURIComponent(clean.repo)}/contents/${cleanPath}`;
       if (includeRef) {
-        return `${base}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
+        return `${base}?ref=${encodeURIComponent(branch)}`;
       }
       return base;
     }
 
     function getGithubHeaders(withJsonBody = false) {
-      // No incluir 'Cache-Control' en headers: api.github.com lo rechaza en el preflight CORS causando "Failed to fetch"
       const headers = {
         'Accept': 'application/vnd.github+json'
       };
-      const cleanToken = (githubConfig.token || '').replace(/\s+/g, '');
+      const cleanToken = (githubConfig.token || '').replace(/[^\x21-\x7E]/g, '');
       if (cleanToken) {
         headers['Authorization'] = `Bearer ${cleanToken}`;
       }
@@ -2687,7 +2827,7 @@
       }
       if (data.sha) {
         const clean = sanitizeGithubFields(githubConfig.owner, githubConfig.repo, githubConfig.path, githubConfig.token);
-        const blobUrl = `https://api.github.com/repos/${encodeURIComponent(clean.owner)}/${encodeURIComponent(clean.repo)}/git/blobs/${encodeURIComponent(data.sha)}?_t=${Date.now()}`;
+        const blobUrl = `https://api.github.com/repos/${encodeURIComponent(clean.owner)}/${encodeURIComponent(clean.repo)}/git/blobs/${encodeURIComponent(data.sha)}`;
         const blobRes = await fetch(blobUrl, {
           method: 'GET',
           headers: getGithubHeaders(false),
@@ -2795,7 +2935,7 @@
         showToast(`Datos actualizados desde GitHub (${state.cargas.length} cargas, ${state.gastos.length} gastos)`, 'info');
       } catch (err) {
         console.error('Auto-Pull error:', err);
-        lastSyncErrorMsg = err.message || 'Fallo de red';
+        lastSyncErrorMsg = explainGithubNetworkError(err);
         isSyncingNow = false;
         updateSyncBadge('error');
         if (manualTrigger) showToast(`Error al comprobar GitHub: ${lastSyncErrorMsg}`, 'error');
@@ -2900,10 +3040,10 @@
         console.error('Push GitHub error:', err);
         state.pendingSync = true;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        lastSyncErrorMsg = err.message || 'Error de conexión';
+        lastSyncErrorMsg = explainGithubNetworkError(err);
         isSyncingNow = false;
 
-        if (!navigator.onLine || /failed to fetch|network|load failed/i.test(lastSyncErrorMsg)) {
+        if (!navigator.onLine || /failed to fetch|network|load failed/i.test(String(err?.message || ''))) {
           updateSyncBadge('pending', 'Offline · Pendiente');
         } else {
           updateSyncBadge('error');
@@ -2964,7 +3104,7 @@
         if (!silent) showToast(`Sincronizado desde GitHub: ${state.cargas.length} cargas y ${state.gastos.length} gastos`);
       } catch (err) {
         console.error(err);
-        lastSyncErrorMsg = err.message || 'Error al descargar';
+        lastSyncErrorMsg = explainGithubNetworkError(err);
         isSyncingNow = false;
         updateSyncBadge('error');
         if (!silent) showToast(`Error al descargar de GitHub: ${lastSyncErrorMsg}`, 'error');
@@ -3492,3 +3632,4 @@
   </script>
 </body>
 </html>
+<!-- Fin EV Recargas -->
