@@ -2507,13 +2507,34 @@
       }
     }
 
+    function sanitizeGithubFields(ownerRaw, repoRaw, pathRaw, tokenRaw) {
+      let owner = (ownerRaw || '').trim().replace(/^@/, '');
+      let repo = (repoRaw || '').trim();
+      const urlMatch = repo.match(/github\.com\/([^\/]+)\/([^\/?#]+)/i) || owner.match(/github\.com\/([^\/]+)\/([^\/?#]+)/i);
+      if (urlMatch) {
+        owner = urlMatch[1];
+        repo = urlMatch[2];
+      }
+      owner = owner.replace(/^\/+|\/+$/g, '');
+      repo = repo.replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+      const path = (pathRaw || 'Recargas.xlsx').trim().replace(/^\/+/, '') || 'Recargas.xlsx';
+      const token = (tokenRaw || '').replace(/\s+/g, '');
+      return { owner, repo, path, token };
+    }
+
     function saveGithubSettings() {
       const prevConfigured = isGithubConfigured();
-      githubConfig.owner = document.getElementById('ghOwner').value.trim();
-      githubConfig.repo = document.getElementById('ghRepo').value.trim();
+      const clean = sanitizeGithubFields(
+        document.getElementById('ghOwner').value,
+        document.getElementById('ghRepo').value,
+        document.getElementById('ghPath').value,
+        document.getElementById('ghToken').value
+      );
+      githubConfig.owner = clean.owner;
+      githubConfig.repo = clean.repo;
       githubConfig.branch = document.getElementById('ghBranch').value.trim() || 'main';
-      githubConfig.path = document.getElementById('ghPath').value.trim() || 'Recargas.xlsx';
-      githubConfig.token = document.getElementById('ghToken').value.trim();
+      githubConfig.path = clean.path;
+      githubConfig.token = clean.token;
 
       const autoEl = document.getElementById('ghAutoSync');
       // Si acaba de terminar de rellenar las credenciales por primera vez, asegurar autoSync activo
@@ -2619,9 +2640,10 @@
     }
 
     function getGithubContentsApiUrl(includeRef = false) {
-      const { owner, repo, branch, path } = githubConfig;
-      const cleanPath = path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-      const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${cleanPath}`;
+      const clean = sanitizeGithubFields(githubConfig.owner, githubConfig.repo, githubConfig.path, githubConfig.token);
+      const branch = (githubConfig.branch || 'main').trim();
+      const cleanPath = clean.path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+      const base = `https://api.github.com/repos/${encodeURIComponent(clean.owner)}/${encodeURIComponent(clean.repo)}/contents/${cleanPath}`;
       if (includeRef) {
         return `${base}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
       }
@@ -2629,12 +2651,13 @@
     }
 
     function getGithubHeaders(withJsonBody = false) {
+      // No incluir 'Cache-Control' en headers: api.github.com lo rechaza en el preflight CORS causando "Failed to fetch"
       const headers = {
-        'Accept': 'application/vnd.github+json',
-        'Cache-Control': 'no-cache'
+        'Accept': 'application/vnd.github+json'
       };
-      if (githubConfig.token) {
-        headers['Authorization'] = `Bearer ${githubConfig.token}`;
+      const cleanToken = (githubConfig.token || '').replace(/\s+/g, '');
+      if (cleanToken) {
+        headers['Authorization'] = `Bearer ${cleanToken}`;
       }
       if (withJsonBody) {
         headers['Content-Type'] = 'application/json';
@@ -2642,7 +2665,7 @@
       return headers;
     }
 
-    // Consulta metadatos/contenido remoto evitando caché de iOS Safari
+    // Consulta metadatos/contenido remoto evitando caché de iOS Safari mediante query param y cache: 'no-store'
     async function fetchRemoteGithubFileMeta() {
       const res = await fetch(getGithubContentsApiUrl(true), {
         method: 'GET',
@@ -2662,14 +2685,19 @@
         const cleanB64 = data.content.replace(/\s/g, '');
         return XLSX.read(cleanB64, { type: 'base64' });
       }
-      if (data.download_url) {
-        const sep = data.download_url.includes('?') ? '&' : '?';
-        const rawRes = await fetch(`${data.download_url}${sep}_t=${Date.now()}`, {
+      if (data.sha) {
+        const clean = sanitizeGithubFields(githubConfig.owner, githubConfig.repo, githubConfig.path, githubConfig.token);
+        const blobUrl = `https://api.github.com/repos/${encodeURIComponent(clean.owner)}/${encodeURIComponent(clean.repo)}/git/blobs/${encodeURIComponent(data.sha)}?_t=${Date.now()}`;
+        const blobRes = await fetch(blobUrl, {
+          method: 'GET',
+          headers: getGithubHeaders(false),
           cache: 'no-store'
         });
-        if (!rawRes.ok) throw new Error(`HTTP ${rawRes.status} al descargar Excel`);
-        const buf = await rawRes.arrayBuffer();
-        return XLSX.read(new Uint8Array(buf), { type: 'array' });
+        if (!blobRes.ok) throw new Error(`HTTP ${blobRes.status} al descargar blob Excel`);
+        const blobData = await blobRes.json();
+        if (blobData.content) {
+          return XLSX.read(blobData.content.replace(/\s/g, ''), { type: 'base64' });
+        }
       }
       throw new Error('Respuesta de GitHub sin contenido Excel');
     }
