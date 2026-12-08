@@ -122,8 +122,8 @@
         min-width: 0;
       }
       #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas {
-        font-size: 12px !important;
-        padding: 0.3rem 0.2rem 0.3rem 0.6rem;
+        font-size: 11px !important;
+        padding: 0.3rem 0.2rem;
         flex: 1 1 0;
         width: 0;
         min-width: 0;
@@ -135,8 +135,7 @@
       text-align: center;
       text-align-last: center;
       -moz-text-align-last: center;
-      font-size: 13px;
-      padding-left: 0.9rem;
+      font-size: 12px;
     }
     #filterTipoCarga option, #filterUbicacionCarga option, #sortOrderCargas option {
       text-align: center;
@@ -159,9 +158,9 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
-            <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF]">2054NLS</span>
+            <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1F5FD6]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Control de Recargas y Gastos</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Control de Cargas y Gastos</p>
         </div>
       </div>
 
@@ -260,7 +259,7 @@
 
       <!-- Contador resultados filtrados -->
       <div class="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
-        <span id="cargasCountLabel">Mostrando 0 recargas</span>
+        <span id="cargasCountLabel">Mostrando 0 cargas</span>
         <span class="italic hidden sm:inline">Toca una tarjeta para ver todos los cálculos del Excel</span>
       </div>
 
@@ -345,7 +344,7 @@
             <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-plug-circle-bolt"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiCargas">0</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Recargas registradas</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Cargas registradas</p>
         </div>
 
         <div onclick="scrollToStatsBlock(2)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
@@ -408,7 +407,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <h3 class="text-sm font-bold flex items-center gap-2 mb-3">
           <i class="fa-solid fa-chart-column text-emerald-500"></i>
-          <span>Energía y Gasto Mensual en Recargas</span>
+          <span>Energía y Gasto Mensual en Cargas</span>
         </h3>
         <div id="chartMensualContainer" class="space-y-2.5"></div>
       </div>
@@ -473,7 +472,7 @@
               <i class="fa-solid fa-car-side text-emerald-500"></i>
               <span>Datos del Vehículo Eléctrico</span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">La capacidad de batería en kWh actualiza automáticamente todas las recargas y estadísticas.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">La capacidad de batería en kWh actualiza automáticamente todas las cargas y estadísticas.</p>
           </div>
           <button onclick="saveConfigFromForm(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
             <i class="fa-solid fa-floppy-disk"></i>
@@ -1564,7 +1563,7 @@
         filtered = [...filtered].reverse();
       }
 
-      document.getElementById('cargasCountLabel').textContent = `Mostrando ${filtered.length} de ${calcCargas.length} recargas`;
+      document.getElementById('cargasCountLabel').textContent = `Mostrando ${filtered.length} de ${calcCargas.length} cargas`;
 
       // Render Tarjetas
       const cardsContainer = document.getElementById('cargasCardsContainer');
@@ -1572,7 +1571,7 @@
         cardsContainer.innerHTML = `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800">
             <i class="fa-solid fa-charging-station text-3xl text-slate-300 dark:text-slate-700 mb-2"></i>
-            <p class="font-semibold text-sm">No hay recargas que coincidan con el filtro</p>
+            <p class="font-semibold text-sm">No hay cargas que coincidan con el filtro</p>
           </div>`;
       } else {
         cardsContainer.innerHTML = filtered.map(c => {
@@ -1615,7 +1614,7 @@
                   </div>
 
                   <div class="flex items-center gap-3 shrink-0 text-slate-600 dark:text-slate-300">
-                    ${c.distancia !== null ? `<span class="hidden sm:inline text-xs"><span class="text-slate-400">Dist:</span> <b>${fmtInt(c.distancia)} km</b></span>` : ''}
+                    ${c.distancia !== null ? `<span class="hidden sm:inline text-xs"><span class="text-slate-400">Distancia:</span> <b>${fmtInt(c.distancia)} km</b></span>` : ''}
                     <span class="text-xs"><span class="text-slate-400">Potencia:</span> <b>${c.potenciaMedia > 0 ? fmtNum(c.potenciaMedia, 2) + ' kW' : '—'}</b></span>
                     <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-slate-400 text-xs"></i>
                   </div>
@@ -1736,7 +1735,7 @@
       const totalOtros = state.gastos.reduce((a, g) => a + (Number(g.precio) || 0), 0);
 
       setText('kpiGastosTotal', fmtEur(totalOtros));
-      setText('kpiGastosConCargasSub', `Total con recargas: ${fmtEur(totalOtros + stats.gastoTotalCargas)}`);
+      setText('kpiGastosConCargasSub', `Total con cargas: ${fmtEur(totalOtros + stats.gastoTotalCargas)}`);
       setText('kpiGastosCount', fmtInt(state.gastos.length));
 
       // Categoría principal
@@ -1806,7 +1805,11 @@
     // =========================================================================
     function scrollToStatsBlock(n) {
       const el = document.getElementById('statsBlock-' + n);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!el) return;
+      const header = document.querySelector('header');
+      const offset = (header ? header.getBoundingClientRect().height : 0) + 12;
+      const top = el.getBoundingClientRect().top + window.pageYOffset - offset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
 
     function renderEstadisticas(calcCargas, stats) {
@@ -1935,7 +1938,7 @@
           ]
         },
         {
-          title: '4. Costes de Recarga',
+          title: '4. Costes de Carga',
           icon: 'fa-euro-sign text-amber-500',
           rows: [
             ['Gasto cada 100 km (global)', `${fmtNum(stats.gastoCada100, 2)} €/100 km`],
@@ -2161,7 +2164,7 @@
       if (editId !== null) {
         const item = state.cargas.find(c => c.id === editId);
         if (!item) return;
-        document.getElementById('cargaModalTitle').innerHTML = `<i class="fa-solid fa-pen text-emerald-500"></i><span>Editar Recarga</span>`;
+        document.getElementById('cargaModalTitle').innerHTML = `<i class="fa-solid fa-pen text-emerald-500"></i><span>Editar Carga</span>`;
         document.getElementById('cargaIdInput').value = item.id;
         document.getElementById('cargaFecha').value = item.fecha;
         document.getElementById('cargaOdo').value = item.odo;
@@ -2320,10 +2323,10 @@
       if (editIdRaw) {
         const idx = state.cargas.findIndex(c => c.id === Number(editIdRaw));
         if (idx !== -1) state.cargas[idx] = record;
-        showToast('Recarga actualizada correctamente');
+        showToast('Carga actualizada correctamente');
       } else {
         state.cargas.push(record);
-        showToast('Nueva recarga añadida');
+        showToast('Nueva carga añadida');
       }
 
       closeCargaModal();
@@ -2420,13 +2423,13 @@
       const item = state.cargas.find(c => c.id === id);
       if (!item) return;
       openConfirmModal(
-        'Eliminar recarga',
-        `¿Seguro que quieres eliminar la recarga del ${fmtDateES(item.fecha)} en ${item.ubicacion}? Las distancias siguientes se recalcularán.`,
+        'Eliminar carga',
+        `¿Seguro que quieres eliminar la carga del ${fmtDateES(item.fecha)} en ${item.ubicacion}? Las distancias siguientes se recalcularán.`,
         () => {
           state.cargas = state.cargas.filter(c => c.id !== id);
           persistLocalState(true);
           refreshAllUI();
-          showToast('Recarga eliminada');
+          showToast('Carga eliminada');
         }
       );
     }
@@ -3626,7 +3629,7 @@
         const manifest = {
           name: 'EV Recargas · Control Coche Eléctrico',
           short_name: 'EV Recargas',
-          description: 'Registro de recargas, gastos y estadísticas EV sincronizado con Excel',
+          description: 'Registro de cargas, gastos y estadísticas EV sincronizado con Excel',
           start_url: './',
           display: 'standalone',
           background_color: '#0f172a',
