@@ -56,7 +56,6 @@
     }
     body {
       -webkit-tap-highlight-color: transparent;
-      padding-top: env(safe-area-inset-top);
       padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
     @media (min-width: 768px) {
@@ -68,7 +67,7 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
     .safe-top-header {
-      padding-top: max(0.75rem, env(safe-area-inset-top));
+      padding-top: max(0.5rem, env(safe-area-inset-top));
     }
     /* Scrollbars limpios */
     ::-webkit-scrollbar {
@@ -113,6 +112,12 @@
         font-size: 11px;
       }
     }
+    @media (max-width: 639px) {
+      #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas {
+        font-size: 13px !important;
+        padding: 0.3rem 0.5rem;
+      }
+    }
     .modal-backdrop {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -123,14 +128,14 @@
 
   <!-- CABECERA SUPERIOR -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 safe-top-header">
-    <div class="max-w-7xl mx-auto px-4 pb-3 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 pb-2 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
           <i class="fa-solid fa-bolt text-lg"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">BYD Atto 3 EVO</h1>
+            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300 border border-blue-500/20">2054NLS</span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Control de Recargas y Gastos</p>
@@ -201,7 +206,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div class="flex flex-wrap items-center gap-2 flex-1">
             <select id="filterTipoCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="TODOS">Todos los tipos</option>
+              <option value="TODOS">Tipo</option>
               <option value="Doméstica">Doméstica</option>
               <option value="Lenta">Lenta</option>
               <option value="Rápida">Rápida</option>
@@ -209,12 +214,12 @@
             </select>
 
             <select id="filterUbicacionCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[180px]">
-              <option value="TODAS">Todas las ubicaciones</option>
+              <option value="TODAS">Ubicación</option>
             </select>
 
             <select id="sortOrderCargas" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="desc">Más recientes primero</option>
-              <option value="asc">Orden cronológico (1 → N)</option>
+              <option value="desc">Orden</option>
+              <option value="asc">Cronológico</option>
             </select>
           </div>
 
@@ -931,7 +936,7 @@
   </div>
 
   <!-- TOAST NOTIFICACIONES (SIN USAR alert()) -->
-  <div id="toastContainer" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none space-y-2"></div>
+  <div id="toastContainer" style="top: calc(max(0.5rem, env(safe-area-inset-top)) + 0.25rem);" class="fixed right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none space-y-2"></div>
 
   <script>
     // =========================================================================
@@ -1428,7 +1433,7 @@
 
     function updateHeaderInfo() {
       const cfg = state.config;
-      document.getElementById('headerCarTitle').textContent = `${cfg.marca || 'EV'} ${cfg.modelo || ''}`.trim();
+      document.getElementById('headerCarTitle').textContent = (cfg.modelo || '').trim() || 'EV';
       const plateEl = document.getElementById('headerPlateBadge');
       if (cfg.matricula) {
         plateEl.textContent = cfg.matricula;
@@ -1442,7 +1447,7 @@
 
       const select = document.getElementById('filterUbicacionCarga');
       const currentVal = select.value;
-      select.innerHTML = `<option value="TODAS">Todas las ubicaciones (${ubicaciones.length})</option>` +
+      select.innerHTML = `<option value="TODAS">Ubicación</option>` +
         ubicaciones.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
       if (ubicaciones.includes(currentVal)) select.value = currentVal;
 
@@ -2826,7 +2831,7 @@
       }
 
       dot.className = `w-2 h-2 rounded-full shrink-0 ${dotClass}`;
-      label.textContent = text;
+      label.textContent = text.replace(/^Sincronizado · /, 'Sincr: ');
 
       if (ghBadge) {
         ghBadge.innerHTML = status === 'syncing'
