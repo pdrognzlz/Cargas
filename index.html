@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="EV Recargas" />
   <meta name="theme-color" content="#0f172a" id="metaThemeColor" />
   <title>EV Recargas · BYD Atto 3 EVO</title>
+  <script>try{if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark");}catch(e){}</script>
 
   <!-- Fuente Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,6 +79,40 @@
       background: rgba(148, 163, 184, 0.4);
       border-radius: 9999px;
     }
+    /* Modales Carga / Gasto en móvil: campos en 2 columnas más compactos para que no se solapen */
+    @media (max-width: 639px) {
+      #cargaForm .grid-cols-2,
+      #gastoForm .grid-cols-2 {
+        gap: 0.5rem;
+      }
+      #cargaForm .grid-cols-2 > div,
+      #gastoForm .grid-cols-2 > div {
+        min-width: 0;
+      }
+      #cargaForm .grid-cols-2 input,
+      #cargaForm .grid-cols-2 select,
+      #gastoForm .grid-cols-2 input,
+      #gastoForm .grid-cols-2 select {
+        min-width: 0;
+        max-width: 100%;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        font-size: 15px !important;
+      }
+      #cargaForm .grid-cols-2 input[type="date"],
+      #cargaForm .grid-cols-2 input[type="time"],
+      #gastoForm .grid-cols-2 input[type="date"],
+      #gastoForm .grid-cols-2 input[type="time"] {
+        -webkit-appearance: none;
+        appearance: none;
+        min-height: 2.5rem;
+        text-align: left;
+      }
+      #cargaForm .grid-cols-2 label,
+      #gastoForm .grid-cols-2 label {
+        font-size: 11px;
+      }
+    }
     .modal-backdrop {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -129,12 +164,6 @@
           <i id="syncSpinner" class="fa-solid fa-arrows-rotate fa-spin text-[11px] text-cyan-500 hidden"></i>
           <span id="syncLabel" class="max-w-[115px] sm:max-w-[160px] truncate">Sin configurar</span>
         </button>
-        <button onclick="exportToExcel()" title="Descargar Recargas.xlsx" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center justify-center text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
-          <i class="fa-solid fa-file-excel text-sm"></i>
-        </button>
-        <button onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar modo claro / oscuro" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition">
-          <i class="fa-solid fa-moon text-sm" id="themeIcon"></i>
-        </button>
       </div>
     </div>
   </header>
@@ -154,45 +183,6 @@
     <!-- PESTAÑA 1: CARGAS                          -->
     <!-- ========================================== -->
     <section id="tab-cargas" class="tab-section space-y-4">
-      <!-- KPIs superiores -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Total Cargas</span>
-            <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-plug-circle-bolt"></i></span>
-          </div>
-          <p class="text-xl sm:text-2xl font-bold mt-1.5" id="kpiTotalCargas">0</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" id="kpiGratisSub">0 gratis</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Energía Red</span>
-            <span class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
-          </div>
-          <p class="text-xl sm:text-2xl font-bold mt-1.5" id="kpiEnergiaRed">0 kWh</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" id="kpiEnergiaBatSub">En batería: 0 kWh</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Coste Total</span>
-            <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-euro-sign"></i></span>
-          </div>
-          <p class="text-xl sm:text-2xl font-bold mt-1.5" id="kpiCosteTotal">0,00 €</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" id="kpiCoste100Sub">0,00 €/100 km</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Consumo Medio</span>
-            <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-gauge-high"></i></span>
-          </div>
-          <p class="text-xl sm:text-2xl font-bold mt-1.5" id="kpiConsumoMedio">0,00</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" id="kpiAutonomiaSub">kWh/100km · Auton. 0 km</p>
-        </div>
-      </div>
-
       <!-- Barra de controles: Buscador, Filtros, Vista y Botón Nueva Carga -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
@@ -289,35 +279,6 @@
     <!-- PESTAÑA 2: GASTOS                          -->
     <!-- ========================================== -->
     <section id="tab-gastos" class="tab-section hidden space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Gasto Total (Otros Conceptos)</span>
-            <span class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></span>
-          </div>
-          <p class="text-2xl font-bold mt-1.5" id="kpiGastosTotal">0,00 €</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" id="kpiGastosConCargasSub">Con recargas: 0,00 €</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Nº de Registros</span>
-            <span class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center"><i class="fa-solid fa-list-check"></i></span>
-          </div>
-          <p class="text-2xl font-bold mt-1.5" id="kpiGastosCount">0</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Facturas y recibos registrados</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Categoría Principal</span>
-            <span class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center"><i class="fa-solid fa-tags"></i></span>
-          </div>
-          <p class="text-lg font-bold mt-1.5 truncate" id="kpiGastosTopCat">—</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" id="kpiGastosTopCatImporte">0,00 €</p>
-        </div>
-      </div>
-
       <!-- Barra filtro y Nuevo Gasto -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
@@ -339,6 +300,45 @@
     <!-- PESTAÑA 3: ESTADÍSTICAS                    -->
     <!-- ========================================== -->
     <section id="tab-estadisticas" class="tab-section hidden space-y-5">
+      <!-- Resumen general -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>Consumo Medio</span>
+            <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-gauge-high"></i></span>
+          </div>
+          <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiConsumo">0,00</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">kWh/100km</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>Total Cargas</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-plug-circle-bolt"></i></span>
+          </div>
+          <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiCargas">0</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Recargas registradas</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>Energía Red</span>
+            <span class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
+          </div>
+          <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiEnergia">0 kWh</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Suministrada por la red</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>Coste Total</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-euro-sign"></i></span>
+          </div>
+          <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiCoste">0,00 €</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">En cargas</p>
+        </div>
+      </div>
+
       <!-- Banner Ahorro Combustión Destacado -->
       <div class="rounded-2xl p-5 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-lg">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -363,15 +363,7 @@
       </div>
 
       <!-- Gráficos Visuales Ligeros -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <h3 class="text-sm font-bold flex items-center gap-2 mb-3">
-            <i class="fa-solid fa-chart-column text-emerald-500"></i>
-            <span>Energía y Gasto Mensual en Recargas</span>
-          </h3>
-          <div id="chartMensualContainer" class="space-y-2.5"></div>
-        </div>
-
+      <div class="grid grid-cols-1 gap-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
           <h3 class="text-sm font-bold flex items-center gap-2 mb-3">
             <i class="fa-solid fa-bolt-lightning text-cyan-500"></i>
@@ -383,6 +375,15 @@
 
       <!-- Los 8 Bloques Exactos de la Hoja Estadísticas del Excel -->
       <div id="statsBlocksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Energía y Gasto Mensual (al final) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <h3 class="text-sm font-bold flex items-center gap-2 mb-3">
+          <i class="fa-solid fa-chart-column text-emerald-500"></i>
+          <span>Energía y Gasto Mensual en Recargas</span>
+        </h3>
+        <div id="chartMensualContainer" class="space-y-2.5"></div>
+      </div>
     </section>
 
     <!-- ========================================== -->
@@ -436,7 +437,157 @@
     <!-- ========================================== -->
     <section id="tab-configuracion" class="tab-section hidden space-y-5">
 
-      <!-- 1. Sincronización Excel Online (GitHub) y Archivos .xlsx -->
+      <!-- 1. Datos del Vehículo (Hoja Configuración del Excel) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-base font-bold flex items-center gap-2">
+              <i class="fa-solid fa-car-side text-emerald-500"></i>
+              <span>Datos del Vehículo Eléctrico</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">La capacidad de batería en kWh actualiza automáticamente todas las recargas y estadísticas.</p>
+          </div>
+          <button onclick="saveConfigFromForm(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Guardar</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tipo de vehículo</label>
+            <input type="text" id="cfgTipo" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Marca</label>
+            <input type="text" id="cfgMarca" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Modelo</label>
+            <input type="text" id="cfgModelo" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Versión / Acabado</label>
+            <input type="text" id="cfgVersion" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Año de fabricación</label>
+            <input type="number" id="cfgAnio" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Potencia (CV)</label>
+            <input type="number" id="cfgPotenciaCV" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+
+          <!-- Capacidad de batería destacada -->
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <label class="block text-xs font-bold text-emerald-700 dark:text-emerald-300 mb-1">
+              <i class="fa-solid fa-car-battery mr-1"></i>Capacidad de la batería (kWh)
+            </label>
+            <input type="number" step="0.1" id="cfgCapacidad" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500/40 font-bold text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Matrícula</label>
+            <input type="text" id="cfgMatricula" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">VIN (Bastidor)</label>
+            <input type="text" id="cfgVin" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Neumáticos</label>
+            <input type="text" id="cfgNeumaticos" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Compañía aseguradora</label>
+            <input type="text" id="cfgAseguradora" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Datos del seguro</label>
+            <input type="text" id="cfgDatosSeguro" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Validez del seguro</label>
+            <input type="date" id="cfgValidezSeguro" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Fecha de compra</label>
+            <input type="date" id="cfgFechaCompra" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Próxima revisión oficial</label>
+            <input type="date" id="cfgProximaRevision" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Pérdidas por Tipo de Carga y Comparativa Combustión -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i class="fa-solid fa-percent text-cyan-500"></i>
+            <span>Pérdidas Estimadas de Carga (%)</span>
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Se aplican cuando no se indica lectura manual del cargador: <code class="text-[11px]">Energía Red = Energía Batería / (1 - pérdida)</code>.</p>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Doméstica (%)</label>
+              <input type="number" step="0.5" id="cfgLossDomestica" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              <span class="text-[10px] text-slate-400">Schuko / AC hasta 7,4 kW</span>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Lenta (%)</label>
+              <input type="number" step="0.5" id="cfgLossLenta" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              <span class="text-[10px] text-slate-400">Wallbox / Poste AC hasta 22 kW</span>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Rápida (%)</label>
+              <input type="number" step="0.5" id="cfgLossRapida" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              <span class="text-[10px] text-slate-400">Corriente continua DC 50-150 kW</span>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Ultrarrápida (%)</label>
+              <input type="number" step="0.5" id="cfgLossUltrarrapida" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              <span class="text-[10px] text-slate-400">Alta potencia DC +150 kW</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-base font-bold flex items-center gap-2">
+              <i class="fa-solid fa-gas-pump text-amber-500"></i>
+              <span>Coche Combustión de Referencia</span>
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Usado en Estadísticas para calcular cuánto dinero llevas ahorrado frente a gasolina/diésel.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div class="sm:col-span-1">
+                <label class="block text-xs font-medium mb-1">Vehículo</label>
+                <input type="text" id="cfgCompNombre" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Consumo (L/100km)</label>
+                <input type="number" step="0.1" id="cfgCompLitros" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Precio (€/L)</label>
+                <input type="number" step="0.01" id="cfgCompPrecio" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-500 dark:text-slate-400">¿Restaurar las 82 cargas y 6 gastos iniciales del Excel?</span>
+            <button onclick="openResetConfirmModal()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-semibold transition">
+              Restaurar datos base
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Sincronización Excel Online (GitHub) y Archivos .xlsx -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
@@ -522,156 +673,6 @@
         <!-- Panel de diagnóstico detallado -->
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
-
-      <!-- 2. Datos del Vehículo (Hoja Configuración del Excel) -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <h2 class="text-base font-bold flex items-center gap-2">
-              <i class="fa-solid fa-car-side text-emerald-500"></i>
-              <span>Datos del Vehículo Eléctrico</span>
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">La capacidad de batería en kWh actualiza automáticamente todas las recargas y estadísticas.</p>
-          </div>
-          <button onclick="saveConfigFromForm(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
-            <i class="fa-solid fa-floppy-disk"></i>
-            <span>Guardar</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tipo de vehículo</label>
-            <input type="text" id="cfgTipo" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Marca</label>
-            <input type="text" id="cfgMarca" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Modelo</label>
-            <input type="text" id="cfgModelo" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Versión / Acabado</label>
-            <input type="text" id="cfgVersion" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Año de fabricación</label>
-            <input type="number" id="cfgAnio" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Potencia (CV)</label>
-            <input type="number" id="cfgPotenciaCV" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-
-          <!-- Capacidad de batería destacada -->
-          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-            <label class="block text-xs font-bold text-emerald-700 dark:text-emerald-300 mb-1">
-              <i class="fa-solid fa-car-battery mr-1"></i>Capacidad de la batería (kWh)
-            </label>
-            <input type="number" step="0.1" id="cfgCapacidad" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500/40 font-bold text-sm" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Matrícula</label>
-            <input type="text" id="cfgMatricula" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">VIN (Bastidor)</label>
-            <input type="text" id="cfgVin" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Neumáticos</label>
-            <input type="text" id="cfgNeumaticos" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Compañía aseguradora</label>
-            <input type="text" id="cfgAseguradora" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Datos del seguro</label>
-            <input type="text" id="cfgDatosSeguro" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Validez del seguro</label>
-            <input type="date" id="cfgValidezSeguro" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Fecha de compra</label>
-            <input type="date" id="cfgFechaCompra" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Próxima revisión oficial</label>
-            <input type="date" id="cfgProximaRevision" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Pérdidas por Tipo de Carga y Comparativa Combustión -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <h3 class="text-base font-bold flex items-center gap-2">
-            <i class="fa-solid fa-percent text-cyan-500"></i>
-            <span>Pérdidas Estimadas de Carga (%)</span>
-          </h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Se aplican cuando no se indica lectura manual del cargador: <code class="text-[11px]">Energía Red = Energía Batería / (1 - pérdida)</code>.</p>
-
-          <div class="grid grid-cols-2 gap-3 pt-1">
-            <div>
-              <label class="block text-xs font-semibold mb-1">Doméstica (%)</label>
-              <input type="number" step="0.5" id="cfgLossDomestica" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              <span class="text-[10px] text-slate-400">Schuko / AC hasta 7,4 kW</span>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Lenta (%)</label>
-              <input type="number" step="0.5" id="cfgLossLenta" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              <span class="text-[10px] text-slate-400">Wallbox / Poste AC hasta 22 kW</span>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Rápida (%)</label>
-              <input type="number" step="0.5" id="cfgLossRapida" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              <span class="text-[10px] text-slate-400">Corriente continua DC 50-150 kW</span>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Ultrarrápida (%)</label>
-              <input type="number" step="0.5" id="cfgLossUltrarrapida" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              <span class="text-[10px] text-slate-400">Alta potencia DC +150 kW</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
-          <div class="space-y-3">
-            <h3 class="text-base font-bold flex items-center gap-2">
-              <i class="fa-solid fa-gas-pump text-amber-500"></i>
-              <span>Coche Combustión de Referencia</span>
-            </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Usado en Estadísticas para calcular cuánto dinero llevas ahorrado frente a gasolina/diésel.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              <div class="sm:col-span-1">
-                <label class="block text-xs font-medium mb-1">Vehículo</label>
-                <input type="text" id="cfgCompNombre" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1">Consumo (L/100km)</label>
-                <input type="number" step="0.1" id="cfgCompLitros" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1">Precio (€/L)</label>
-                <input type="number" step="0.01" id="cfgCompPrecio" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-            <span class="text-xs text-slate-500 dark:text-slate-400">¿Restaurar las 82 cargas y 6 gastos iniciales del Excel?</span>
-            <button onclick="openResetConfirmModal()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-semibold transition">
-              Restaurar datos base
-            </button>
-          </div>
-        </div>
-      </div>
     </section>
 
   </main>
@@ -745,7 +746,15 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ubicación *</label>
-            <input type="text" id="cargaUbicacion" list="ubicacionesDatalist" required placeholder="Ej. Casa" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <select id="cargaUbicacionSelect" required onchange="handleUbicacionSelectChange()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="">Selecciona…</option>
+              <option value="Casa">Casa</option>
+              <option value="Avenida Los Indianos">Avenida Los Indianos</option>
+              <option value="Barco de La Virgen">Barco de La Virgen</option>
+              <option value="Centrocancajos">Centrocancajos</option>
+              <option value="__otra__">Otra ubicación…</option>
+            </select>
+            <input type="text" id="cargaUbicacion" list="ubicacionesDatalist" placeholder="Escribe la ubicación" oninput="updateCargaPreview()" class="hidden mt-2 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             <datalist id="ubicacionesDatalist"></datalist>
           </div>
         </div>
@@ -1456,15 +1465,32 @@
       }
     }
 
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    let olderMonthsOpen = false;
+    function toggleOlderMonths() {
+      olderMonthsOpen = !olderMonthsOpen;
+      const wrap = document.getElementById('olderMonthsWrap');
+      const icon = document.getElementById('olderMonthsIcon');
+      const label = document.getElementById('olderMonthsLabel');
+      if (!wrap) return;
+      wrap.classList.toggle('hidden', !olderMonthsOpen);
+      icon.classList.toggle('rotate-180', olderMonthsOpen);
+      label.textContent = olderMonthsOpen ? 'Ocultar meses anteriores' : `Ver meses anteriores (${wrap.dataset.count})`;
+    }
+
     function renderCargasKPIs(stats) {
-      document.getElementById('kpiTotalCargas').textContent = fmtInt(stats.N);
-      document.getElementById('kpiGratisSub').textContent = `${stats.cargasGratis} gratis (${fmtNum(stats.pctGratis, 1)}%)`;
-      document.getElementById('kpiEnergiaRed').textContent = `${fmtNum(stats.totalRed, 2)} kWh`;
-      document.getElementById('kpiEnergiaBatSub').textContent = `En batería: ${fmtNum(stats.totalBateria, 2)} kWh`;
-      document.getElementById('kpiCosteTotal').textContent = fmtEur(stats.gastoTotalCargas);
-      document.getElementById('kpiCoste100Sub').textContent = `${fmtNum(stats.gastoCada100, 2)} €/100 km`;
-      document.getElementById('kpiConsumoMedio').textContent = fmtNum(stats.consumoMedio, 2);
-      document.getElementById('kpiAutonomiaSub').textContent = `kWh/100km · Auton. ${fmtInt(stats.autonomiaMedia)} km`;
+      setText('kpiTotalCargas', fmtInt(stats.N));
+      setText('kpiGratisSub', `${stats.cargasGratis} gratis (${fmtNum(stats.pctGratis, 1)}%)`);
+      setText('kpiEnergiaRed', `${fmtNum(stats.totalRed, 2)} kWh`);
+      setText('kpiEnergiaBatSub', `En batería: ${fmtNum(stats.totalBateria, 2)} kWh`);
+      setText('kpiCosteTotal', fmtEur(stats.gastoTotalCargas));
+      setText('kpiCoste100Sub', `${fmtNum(stats.gastoCada100, 2)} €/100 km`);
+      setText('kpiConsumoMedio', fmtNum(stats.consumoMedio, 2));
+      setText('kpiAutonomiaSub', `kWh/100km · Auton. ${fmtInt(stats.autonomiaMedia)} km`);
     }
 
     function setCargasView(mode) {
@@ -1681,9 +1707,9 @@
       const stats = preStats || computeAllStatistics(getChronologicalCargasWithCalcs());
       const totalOtros = state.gastos.reduce((a, g) => a + (Number(g.precio) || 0), 0);
 
-      document.getElementById('kpiGastosTotal').textContent = fmtEur(totalOtros);
-      document.getElementById('kpiGastosConCargasSub').textContent = `Total con recargas: ${fmtEur(totalOtros + stats.gastoTotalCargas)}`;
-      document.getElementById('kpiGastosCount').textContent = fmtInt(state.gastos.length);
+      setText('kpiGastosTotal', fmtEur(totalOtros));
+      setText('kpiGastosConCargasSub', `Total con recargas: ${fmtEur(totalOtros + stats.gastoTotalCargas)}`);
+      setText('kpiGastosCount', fmtInt(state.gastos.length));
 
       // Categoría principal
       const byCat = {};
@@ -1691,8 +1717,8 @@
         byCat[g.categoria] = (byCat[g.categoria] || 0) + (Number(g.precio) || 0);
       });
       const topEntry = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
-      document.getElementById('kpiGastosTopCat').textContent = topEntry ? topEntry[0] : '—';
-      document.getElementById('kpiGastosTopCatImporte').textContent = topEntry ? fmtEur(topEntry[1]) : '0,00 €';
+      setText('kpiGastosTopCat', topEntry ? topEntry[0] : '—');
+      setText('kpiGastosTopCatImporte', topEntry ? fmtEur(topEntry[1]) : '0,00 €');
 
       const catFilter = document.getElementById('filterCategoriaGasto').value;
       const q = (document.getElementById('searchGastos').value || '').trim().toLowerCase();
@@ -1771,7 +1797,7 @@
       const maxMonthKwh = Math.max(1, ...monthsKeys.map(k => monthly[k].kwh));
       const monthNames = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
-      document.getElementById('chartMensualContainer').innerHTML = monthsKeys.map(ym => {
+      const renderMonthRow = (ym) => {
         const [y, m] = ym.split('-');
         const label = `${monthNames[(parseInt(m, 10) || 1) - 1]} ${y}`;
         const item = monthly[ym];
@@ -1786,7 +1812,27 @@
               <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500" style="width:${pct}%"></div>
             </div>
           </div>`;
-      }).join('') || '<p class="text-xs text-slate-400">Sin datos</p>';
+      };
+
+      const recentMonths = monthsKeys.slice(-6);
+      const olderMonths = monthsKeys.slice(0, Math.max(0, monthsKeys.length - 6));
+      let mensualHtml = '';
+      if (olderMonths.length > 0) {
+        mensualHtml += `
+          <button type="button" id="btnToggleOlderMonths" onclick="toggleOlderMonths()" class="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-emerald-600 dark:text-emerald-400 transition">
+            <i id="olderMonthsIcon" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 ${olderMonthsOpen ? 'rotate-180' : ''}"></i>
+            <span id="olderMonthsLabel">${olderMonthsOpen ? 'Ocultar meses anteriores' : `Ver meses anteriores (${olderMonths.length})`}</span>
+          </button>
+          <div id="olderMonthsWrap" class="space-y-2.5 ${olderMonthsOpen ? '' : 'hidden'}" data-count="${olderMonths.length}">${olderMonths.map(renderMonthRow).join('')}</div>`;
+      }
+      mensualHtml += recentMonths.map(renderMonthRow).join('');
+      document.getElementById('chartMensualContainer').innerHTML = mensualHtml || '<p class="text-xs text-slate-400">Sin datos</p>';
+
+      // Resumen general (cuadro superior)
+      setText('statKpiConsumo', fmtNum(stats.consumoMedio, 2));
+      setText('statKpiCargas', fmtInt(stats.N));
+      setText('statKpiEnergia', `${fmtNum(stats.totalRed, 2)} kWh`);
+      setText('statKpiCoste', fmtEur(stats.gastoTotalCargas));
 
       // Gráfico 2: Por Tipo de Carga
       const tipos = ['Doméstica', 'Lenta', 'Rápida', 'Ultrarrápida'];
@@ -1989,6 +2035,7 @@
       openCargaModal();
       document.getElementById('cargaTipo').value = 'Doméstica';
       document.getElementById('cargaUbicacion').value = 'Casa';
+      syncUbicacionUI();
       document.getElementById('cargaPrecio').value = avg;
       updateCargaPreview();
       showToast(`Precio medio (${fmtNum(avg, 5)} €/kWh) aplicado a Nueva Carga`);
@@ -2112,8 +2159,46 @@
         document.getElementById('cargaBatUsadaManual').value = '';
       }
 
+      syncUbicacionUI();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      updateCargaPreview();
+    }
+
+    const UBICACIONES_PRESET = ['Casa', 'Avenida Los Indianos', 'Barco de La Virgen', 'Centrocancajos'];
+
+    function syncUbicacionUI() {
+      const sel = document.getElementById('cargaUbicacionSelect');
+      const inp = document.getElementById('cargaUbicacion');
+      const val = (inp.value || '').trim();
+      if (UBICACIONES_PRESET.includes(val)) {
+        sel.value = val;
+        inp.classList.add('hidden');
+        inp.required = false;
+      } else if (val !== '') {
+        sel.value = '__otra__';
+        inp.classList.remove('hidden');
+        inp.required = true;
+      } else {
+        sel.value = '';
+        inp.classList.add('hidden');
+        inp.required = false;
+      }
+    }
+
+    function handleUbicacionSelectChange() {
+      const sel = document.getElementById('cargaUbicacionSelect');
+      const inp = document.getElementById('cargaUbicacion');
+      if (sel.value === '__otra__') {
+        inp.value = '';
+        inp.classList.remove('hidden');
+        inp.required = true;
+        inp.focus();
+      } else {
+        inp.value = sel.value;
+        inp.classList.add('hidden');
+        inp.required = false;
+      }
       updateCargaPreview();
     }
 
@@ -3438,23 +3523,25 @@
 
     function applyTheme(isDark) {
       const root = document.documentElement;
-      const icon = document.getElementById('themeIcon');
       const metaTheme = document.getElementById('metaThemeColor');
       if (isDark) {
         root.classList.add('dark');
-        icon.className = 'fa-solid fa-sun text-sm';
-        metaTheme.setAttribute('content', '#0f172a');
+        if (metaTheme) metaTheme.setAttribute('content', '#0f172a');
       } else {
         root.classList.remove('dark');
-        icon.className = 'fa-solid fa-moon text-sm';
-        metaTheme.setAttribute('content', '#ffffff');
+        if (metaTheme) metaTheme.setAttribute('content', '#ffffff');
       }
     }
 
-    function toggleTheme() {
-      const isDarkNow = !document.documentElement.classList.contains('dark');
-      localStorage.setItem(THEME_KEY, isDarkNow ? 'dark' : 'light');
-      applyTheme(isDarkNow);
+    // El modo claro/oscuro sigue automáticamente al del dispositivo (Windows, macOS, iOS, Android...)
+    function initAutoTheme() {
+      try { localStorage.removeItem(THEME_KEY); } catch (e) {}
+      if (!window.matchMedia) return;
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      applyTheme(mq.matches);
+      const onChange = (e) => applyTheme(e.matches);
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
     }
 
     function setupIOSPWAAssets() {
@@ -3761,9 +3848,7 @@
 
     async function initApp() {
       // Tema inicial
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+      initAutoTheme();
 
       // Icono y Manifest para Safari iOS "Añadir a pantalla de inicio"
       setupIOSPWAAssets();
