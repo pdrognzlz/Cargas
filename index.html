@@ -198,10 +198,20 @@
       background: #e11d48; color: #fff; font-size: 11px; font-weight: 700;
       border: 0; cursor: pointer;
     }
-    .swipe-del i { font-size: 1.05rem; }
+    .swipe-edit {
+      display: none;
+      position: absolute; top: 0; bottom: 0; left: 0; width: 5.5rem;
+      border-radius: 1rem;
+      align-items: center; justify-content: center; flex-direction: column; gap: 0.2rem;
+      background: #059669; color: #fff; font-size: 11px; font-weight: 700;
+      border: 0; cursor: pointer;
+    }
+    .swipe-del i, .swipe-edit i { font-size: 1.05rem; }
     @media (max-width: 639px) {
       .swipe-row .swipe-front { touch-action: pan-y; will-change: transform; }
-      .swipe-row.swipe-active .swipe-del { display: flex; }
+      .swipe-row.swipe-dir-l .swipe-del { display: flex; }
+      .swipe-row.swipe-dir-r .swipe-edit { display: flex; }
+      .sticky-controls.is-collapsed { top: calc(var(--app-header-h, 64px) + 0.5rem + 0.9rem); }
       .sticky-controls.is-collapsed .ctl-collapsible { display: none; }
       .sticky-controls.ctl-reveal .ctl-collapsible { animation: ctlFadeIn .22s ease both; }
       @keyframes ctlFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -4426,14 +4436,20 @@
         wrap.className = 'swipe-row';
         wrap.dataset.kind = kind;
         wrap.dataset.id = String(ids[i]);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'swipe-del';
-        btn.setAttribute('aria-label', kind === 'carga' ? 'Eliminar carga' : 'Eliminar gasto');
-        btn.innerHTML = '<i class="fa-solid fa-trash"></i><span>Eliminar</span>';
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'swipe-del';
+        del.setAttribute('aria-label', kind === 'carga' ? 'Eliminar carga' : 'Eliminar gasto');
+        del.innerHTML = '<i class="fa-solid fa-trash"></i><span>Eliminar</span>';
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'swipe-edit';
+        edit.setAttribute('aria-label', kind === 'carga' ? 'Editar carga' : 'Editar gasto');
+        edit.innerHTML = '<i class="fa-solid fa-pen"></i><span>Editar</span>';
         card.classList.add('swipe-front');
         container.replaceChild(wrap, card);
-        wrap.appendChild(btn);
+        wrap.appendChild(edit);
+        wrap.appendChild(del);
         wrap.appendChild(card);
       });
     }
@@ -4443,9 +4459,11 @@
       if (!front) return;
       front.style.transition = animate ? 'transform .22s ease' : 'none';
       front.style.transform = x ? `translateX(${x}px)` : '';
-      if (x < 0) row.classList.add('swipe-active');
-      else if (animate) setTimeout(() => { if (!row._open) row.classList.remove('swipe-active'); }, 230);
-      else row.classList.remove('swipe-active');
+      row._x = x;
+      if (x < 0) { row.classList.add('swipe-dir-l'); row.classList.remove('swipe-dir-r'); }
+      else if (x > 0) { row.classList.add('swipe-dir-r'); row.classList.remove('swipe-dir-l'); }
+      else if (animate) setTimeout(() => { if (!row._open) row.classList.remove('swipe-dir-l', 'swipe-dir-r'); }, 230);
+      else row.classList.remove('swipe-dir-l', 'swipe-dir-r');
     }
 
     function swipeClose(row, animate = true) {
@@ -4464,11 +4482,11 @@
         cont.addEventListener('pointerdown', e => {
           if (!isMobileViewport() || e.pointerType === 'mouse') return;
           const r = e.target.closest('.swipe-row');
-          if (!r || e.target.closest('.swipe-del')) return;
+          if (!r || e.target.closest('.swipe-del, .swipe-edit')) return;
           if (swipeOpenRow && swipeOpenRow !== r) swipeClose(swipeOpenRow);
           row = r; pid = e.pointerId;
           startX = e.clientX; startY = e.clientY;
-          baseX = r._open ? -SWIPE_OPEN_W : 0;
+          baseX = r._open === 'l' ? -SWIPE_OPEN_W : (r._open === 'r' ? SWIPE_OPEN_W : 0);
           dragging = false; decided = false;
         });
 
@@ -4483,9 +4501,8 @@
             try { cont.setPointerCapture(pid); } catch (_) {}
           }
           if (!dragging) return;
-          let x = baseX + dx;
-          x = Math.max(-(SWIPE_OPEN_W + 24), Math.min(0, x));
-          swipeSetX(row, x, false);
+          const lim = SWIPE_OPEN_W + 24;
+          swipeSetX(row, Math.max(-lim, Math.min(lim, baseX + dx)), false);
         });
 
         const end = e => {
@@ -4493,13 +4510,11 @@
           const r = row; row = null;
           if (!dragging) return;
           swipeSuppressClickUntil = Date.now() + 350;
-          const front = r.querySelector('.swipe-front');
-          const m = /translateX\((-?[\d.]+)px\)/.exec(front.style.transform || '');
-          const x = m ? parseFloat(m[1]) : 0;
+          const x = r._x || 0;
           if (x < -SWIPE_OPEN_W / 2) {
-            r._open = true;
-            swipeOpenRow = r;
-            swipeSetX(r, -SWIPE_OPEN_W, true);
+            r._open = 'l'; swipeOpenRow = r; swipeSetX(r, -SWIPE_OPEN_W, true);
+          } else if (x > SWIPE_OPEN_W / 2) {
+            r._open = 'r'; swipeOpenRow = r; swipeSetX(r, SWIPE_OPEN_W, true);
           } else {
             swipeClose(r);
           }
@@ -4510,13 +4525,14 @@
 
         // Evita que el "tap" posterior al gesto abra/cierre la tarjeta; un toque con la fila abierta solo la cierra
         cont.addEventListener('click', e => {
-          const btn = e.target.closest('.swipe-del');
+          const btn = e.target.closest('.swipe-del, .swipe-edit');
           if (btn) {
             const r = btn.closest('.swipe-row');
             const id = Number(r.dataset.id);
+            const isDel = btn.classList.contains('swipe-del');
             swipeClose(r);
-            if (r.dataset.kind === 'carga') confirmDeleteCarga(id);
-            else confirmDeleteGasto(id);
+            if (r.dataset.kind === 'carga') { isDel ? confirmDeleteCarga(id) : openCargaModal(id); }
+            else { isDel ? confirmDeleteGasto(id) : openGastoModal(id); }
             e.stopPropagation();
             return;
           }
