@@ -230,8 +230,9 @@
     @media (max-width: 639px) {
       #cargaModal:not(.hidden), #gastoModal:not(.hidden) { animation: backdropIn .25s ease both; }
       #cargaModal:not(.hidden) > div, #gastoModal:not(.hidden) > div { animation: sheetUp .38s cubic-bezier(.22, 1, .36, 1) both; }
-      #cargaModal > div, #gastoModal > div { max-height: 88dvh !important; }
-      #cargaForm, #gastoForm { padding-bottom: calc(2.25rem + env(safe-area-inset-bottom)); }
+      #cargaModal, #gastoModal { padding: 0 0.5rem max(0.5rem, env(safe-area-inset-bottom)); }
+      #cargaModal > div, #gastoModal > div { max-height: 88dvh !important; border-radius: 1.5rem; }
+      #cargaForm, #gastoForm { padding-bottom: 1.75rem; }
     }
     #cargaForm, #gastoForm { overscroll-behavior: contain; }
     /* Botones flotantes (+) de Cargas y Gastos */
@@ -887,14 +888,14 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.3, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.4, creada por Pedro González</p>
     </section>
 
   </main>
 
   <!-- BOTONES FLOTANTES: AÑADIR CARGA / GASTO -->
-  <button id="fabCarga" type="button" onclick="openCargaModal()" aria-label="Nueva carga" class="fab-add bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/30"><i class="fa-solid fa-plus"></i></button>
-  <button id="fabGasto" type="button" onclick="openGastoModal()" aria-label="Nuevo gasto" class="fab-add hidden bg-gradient-to-br from-rose-500 to-red-600 shadow-lg shadow-rose-500/30"><i class="fa-solid fa-plus"></i></button>
+  <button id="fabCarga" type="button" onclick="openCargaModal(); animateModalFromButton('cargaModal', this)" aria-label="Nueva carga" class="fab-add bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/30"><i class="fa-solid fa-plus"></i></button>
+  <button id="fabGasto" type="button" onclick="openGastoModal(); animateModalFromButton('gastoModal', this)" aria-label="Nuevo gasto" class="fab-add hidden bg-gradient-to-br from-rose-500 to-red-600 shadow-lg shadow-rose-500/30"><i class="fa-solid fa-plus"></i></button>
 
   <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA PARA iOS / MÓVIL -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 safe-bottom">
@@ -3261,7 +3262,17 @@
     }
 
     // Estados soportados: 'unconfigured' | 'syncing' | 'synced' | 'pending' | 'error'
+    // Aviso momentáneo dentro del botón de sincronización de la cabecera (sustituye a la tira de aviso)
+    let _syncFbTimer = null;
+    function showSyncFeedback(text, type = 'success', detail = '') {
+      const status = { success: 'synced', error: 'error', info: 'pending' }[type] || 'synced';
+      updateSyncBadge(status, text);
+      if (detail) document.getElementById('syncStatusPill').title = detail;
+      _syncFbTimer = setTimeout(refreshSyncStatusUI, 3200);
+    }
+
     function updateSyncBadge(status, customLabel = '') {
+      clearTimeout(_syncFbTimer);
       const dot = document.getElementById('syncDot');
       const spinner = document.getElementById('syncSpinner');
       const label = document.getElementById('syncLabel');
@@ -3330,18 +3341,18 @@
     async function handleHeaderSyncClick() {
       if (!isGithubConfigured()) {
         switchTab('configuracion');
-        showToast('Configura tu Usuario, Repositorio y Token PAT de GitHub para activar la nube automática', 'info');
+        showSyncFeedback('Configura GitHub', 'info', 'Configura tu Usuario, Repositorio y Token PAT de GitHub para activar la nube automática');
         return;
       }
       if (isSyncingNow) return;
 
       if (lastSyncErrorMsg) {
-        showToast(`Último error: ${lastSyncErrorMsg}. Reintentando...`, 'info');
+        showSyncFeedback('Reintentando...', 'info', `Último error: ${lastSyncErrorMsg}`);
       }
 
       if (!navigator.onLine) {
         updateSyncBadge('pending', 'Offline · Pendiente');
-        showToast('Sin conexión a internet. Se sincronizará automáticamente al recuperar cobertura.', 'info');
+        showSyncFeedback('Sin conexión', 'info', 'Sin conexión a internet. Se sincronizará automáticamente al recuperar cobertura.');
         return;
       }
 
@@ -3484,7 +3495,7 @@
           localStorage.setItem(GH_STORAGE_KEY, JSON.stringify(githubConfig));
           isSyncingNow = false;
           updateSyncBadge('synced');
-          if (manualTrigger) showToast('Ya tienes la última versión sincronizada con GitHub');
+          if (manualTrigger) showSyncFeedback('Ya estás al día', 'success');
           return;
         }
 
@@ -3504,13 +3515,13 @@
         refreshAllUI();
         isSyncingNow = false;
         updateSyncBadge('synced');
-        showToast(`Datos actualizados desde GitHub (${state.cargas.length} cargas, ${state.gastos.length} gastos)`, 'info');
+        showSyncFeedback('Datos actualizados', 'success', `Datos actualizados desde GitHub (${state.cargas.length} cargas, ${state.gastos.length} gastos)`);
       } catch (err) {
         console.error('Auto-Pull error:', err);
         lastSyncErrorMsg = explainGithubNetworkError(err);
         isSyncingNow = false;
         updateSyncBadge('error');
-        if (manualTrigger) showToast(`Error al comprobar GitHub: ${lastSyncErrorMsg}`, 'error');
+        if (manualTrigger) showSyncFeedback('Error al sincronizar', 'error', `Error al comprobar GitHub: ${lastSyncErrorMsg}`);
       } finally {
         isSyncingNow = false;
         // Si durante la descarga el usuario hizo algún cambio, procesar la cola
@@ -3526,7 +3537,7 @@
       if (fromSettingsForm) saveGithubSettings();
 
       if (!isGithubConfigured()) {
-        if (!silent) showToast('Completa Usuario, Repositorio y Token PAT de GitHub en Ajustes', 'error');
+        if (!silent) showSyncFeedback('Falta configurar GitHub', 'error', 'Completa Usuario, Repositorio y Token PAT de GitHub en Ajustes');
         return;
       }
 
@@ -3534,7 +3545,7 @@
         state.pendingSync = true;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         updateSyncBadge('pending', 'Offline · Pendiente');
-        if (!silent) showToast('Sin internet: cambio guardado en el dispositivo. Se subirá solo al recuperar conexión.', 'info');
+        if (!silent) showSyncFeedback('Guardado sin conexión', 'info', 'Sin internet: cambio guardado en el dispositivo. Se subirá solo al recuperar conexión.');
         return;
       }
 
@@ -3607,7 +3618,7 @@
         lastAutoCheckTime = Date.now();
         isSyncingNow = false;
         updateSyncBadge('synced');
-        if (!silent) showToast('Recargas.xlsx guardado online en GitHub correctamente');
+        if (!silent) showSyncFeedback('Guardado en GitHub', 'success');
       } catch (err) {
         console.error('Push GitHub error:', err);
         state.pendingSync = true;
@@ -3620,7 +3631,7 @@
         } else {
           updateSyncBadge('error');
         }
-        if (!silent) showToast(`No se pudo subir a GitHub: ${lastSyncErrorMsg}`, 'error');
+        if (!silent) showSyncFeedback('Error al subir', 'error', `No se pudo subir a GitHub: ${lastSyncErrorMsg}`);
       } finally {
         isSyncingNow = false;
         if (btn) {
@@ -3639,7 +3650,7 @@
       if (fromSettingsForm) saveGithubSettings();
       const { owner, repo, path } = githubConfig;
       if (!owner || !repo) {
-        if (!silent) showToast('Introduce al menos el Usuario y Repositorio de GitHub', 'error');
+        if (!silent) showSyncFeedback('Falta usuario/repo', 'error', 'Introduce al menos el Usuario y Repositorio de GitHub');
         return;
       }
 
@@ -3673,13 +3684,13 @@
         refreshAllUI();
         isSyncingNow = false;
         updateSyncBadge('synced');
-        if (!silent) showToast(`Sincronizado desde GitHub: ${state.cargas.length} cargas y ${state.gastos.length} gastos`);
+        if (!silent) showSyncFeedback('Descargado de GitHub', 'success', `Sincronizado desde GitHub: ${state.cargas.length} cargas y ${state.gastos.length} gastos`);
       } catch (err) {
         console.error(err);
         lastSyncErrorMsg = explainGithubNetworkError(err);
         isSyncingNow = false;
         updateSyncBadge('error');
-        if (!silent) showToast(`Error al descargar de GitHub: ${lastSyncErrorMsg}`, 'error');
+        if (!silent) showSyncFeedback('Error al descargar', 'error', `Error al descargar de GitHub: ${lastSyncErrorMsg}`);
       } finally {
         isSyncingNow = false;
         if (btn) {
@@ -3953,7 +3964,7 @@
       try {
         const res = await fetch(`./Recargas.xlsx?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) {
-          if (manualTrigger) showToast('No se encontró ./Recargas.xlsx junto a la web', 'info');
+          if (manualTrigger) showSyncFeedback('Sin Recargas.xlsx', 'info', 'No se encontró ./Recargas.xlsx junto a la web');
           return false;
         }
         const buf = await res.arrayBuffer();
@@ -3964,10 +3975,10 @@
         if (!isGithubConfigured()) {
           updateSyncBadge('synced', 'Excel Web');
         }
-        if (manualTrigger) showToast(`Recargas.xlsx cargado del servidor (${state.cargas.length} cargas)`);
+        if (manualTrigger) showSyncFeedback('Cargado del servidor', 'success', `Recargas.xlsx cargado del servidor (${state.cargas.length} cargas)`);
         return true;
       } catch (err) {
-        if (manualTrigger) showToast('No se pudo cargar ./Recargas.xlsx desde el servidor', 'info');
+        if (manualTrigger) showSyncFeedback('No se pudo cargar', 'info', 'No se pudo cargar ./Recargas.xlsx desde el servidor');
         return false;
       }
     }
@@ -4000,6 +4011,25 @@
       document.getElementById('fabCarga').classList.toggle('hidden', tabName !== 'cargas');
       document.getElementById('fabGasto').classList.toggle('hidden', tabName !== 'gastos');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Escritorio: la ventana emerge desde el botón flotante que se ha tocado (en móvil se usa la hoja que sube por CSS)
+    function animateModalFromButton(modalId, btn) {
+      if (!window.matchMedia('(min-width: 640px)').matches || !btn || !btn.animate) return;
+      const modal = document.getElementById(modalId);
+      const panel = modal && modal.firstElementChild;
+      if (!panel || modal.classList.contains('hidden')) return;
+      const b = btn.getBoundingClientRect();
+      const p = panel.getBoundingClientRect();
+      const dx = (b.left + b.width / 2) - (p.left + p.width / 2);
+      const dy = (b.top + b.height / 2) - (p.top + p.height / 2);
+      const sc = Math.max(b.width / p.width, b.height / p.height);
+      modal.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      panel.animate([
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sc})`, opacity: 0 },
+        { opacity: 1, offset: 0.3 },
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+      ], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
     }
 
     // Bloquea el scroll del fondo mientras haya una ventana emergente abierta
@@ -4219,7 +4249,7 @@
       window.addEventListener('online', () => {
         if (!isGithubConfigured()) return;
         if (state.pendingSync) {
-          showToast('Conexión recuperada: subiendo cambios pendientes a GitHub...', 'info');
+          showSyncFeedback('Conexión recuperada', 'info', 'Subiendo cambios pendientes a GitHub...');
           pushExcelToGitHub(true, false);
         } else {
           autoCheckAndSyncFromGitHub(false);
