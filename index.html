@@ -56,6 +56,7 @@
     }
     body {
       -webkit-tap-highlight-color: transparent;
+      padding-top: var(--app-header-h, 4.75rem);
       padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
     }
     @media (min-width: 768px) {
@@ -223,6 +224,16 @@
       .swipe-row.swipe-dir-l .swipe-del { display: flex; }
       .swipe-row.swipe-dir-r .swipe-edit { display: flex; }
     }
+    /* Ventanas de nueva carga/gasto en móvil: entrada animada (hoja que sube) y botones más arriba */
+    @keyframes sheetUp { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
+    @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+    @media (max-width: 639px) {
+      #cargaModal:not(.hidden), #gastoModal:not(.hidden) { animation: backdropIn .25s ease both; }
+      #cargaModal:not(.hidden) > div, #gastoModal:not(.hidden) > div { animation: sheetUp .38s cubic-bezier(.22, 1, .36, 1) both; }
+      #cargaModal > div, #gastoModal > div { max-height: 88dvh !important; }
+      #cargaForm, #gastoForm { padding-bottom: calc(2.25rem + env(safe-area-inset-bottom)); }
+    }
+    #cargaForm, #gastoForm { overscroll-behavior: contain; }
     /* Botones flotantes (+) de Cargas y Gastos */
     .fab-add {
       position: fixed;
@@ -254,7 +265,7 @@
 <body class="bg-slate-200 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen">
 
   <!-- CABECERA SUPERIOR -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 safe-top-header">
+  <header class="fixed top-0 inset-x-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 safe-top-header">
     <div class="max-w-7xl mx-auto px-4 pb-2 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
@@ -294,19 +305,12 @@
         <button id="syncStatusPill" onclick="handleHeaderSyncClick()" title="Toca para sincronizar ahora con GitHub" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 active:scale-95 transition">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
           <i id="syncSpinner" class="fa-solid fa-arrows-rotate fa-spin text-[11px] text-cyan-500 hidden"></i>
-          <span id="syncLabel" class="max-w-[165px] sm:max-w-[170px] truncate">Sin configurar</span>
+          <span class="flex flex-col items-start leading-tight min-w-0"><span class="text-[10px] font-normal text-slate-400 dark:text-slate-500 whitespace-nowrap">Toca para sincronizar</span><span id="syncLabel" class="max-w-[165px] sm:max-w-[170px] truncate">Sin configurar</span></span>
         </button>
       </div>
     </div>
   </header>
-
-  <!-- INDICADOR PULL-TO-SYNC (TIRAR HACIA ABAJO EN MÓVIL / iOS) -->
-  <div id="pullToSyncWrapper" class="fixed inset-x-0 z-40 flex justify-center pointer-events-none opacity-0" style="top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.4rem + 30px); transform: translateY(-24px) scale(0.92); transition: opacity 0.2s ease, transform 0.2s ease;">
-    <div id="pullToSyncPill" class="px-4 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg shadow-slate-900/10 flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-      <i id="pullToSyncIcon" class="fa-solid fa-arrow-down text-emerald-500 transition-transform duration-200"></i>
-      <span id="pullToSyncText">Tira para sincronizar</span>
-    </div>
-  </div>
+  <script>document.documentElement.style.setProperty('--app-header-h', document.querySelector('header').offsetHeight + 'px');</script>
 
   <!-- CONTENEDOR PRINCIPAL -->
   <main id="mainContent" class="max-w-7xl mx-auto px-4 pt-4 pb-8">
@@ -883,7 +887,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.2, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.3, creada por Pedro González</p>
     </section>
 
   </main>
@@ -3998,6 +4002,31 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Bloquea el scroll del fondo mientras haya una ventana emergente abierta
+    function setupModalScrollLock() {
+      const ids = ['cargaModal', 'gastoModal', 'confirmModal'];
+      const modals = ids.map(id => document.getElementById(id)).filter(Boolean);
+      const body = document.body;
+      let locked = false, savedY = 0;
+      const update = () => {
+        const open = modals.some(m => !m.classList.contains('hidden'));
+        if (open && !locked) {
+          savedY = window.scrollY || 0;
+          body.style.position = 'fixed';
+          body.style.top = `-${savedY}px`;
+          body.style.left = '0';
+          body.style.right = '0';
+          body.style.width = '100%';
+          locked = true;
+        } else if (!open && locked) {
+          body.style.position = body.style.top = body.style.left = body.style.right = body.style.width = '';
+          window.scrollTo({ top: savedY, behavior: 'instant' });
+          locked = false;
+        }
+      };
+      modals.forEach(m => new MutationObserver(update).observe(m, { attributes: true, attributeFilter: ['class'] }));
+    }
+
     function applyTheme(isDark) {
       const root = document.documentElement;
       const metaTheme = document.getElementById('metaThemeColor');
@@ -4059,6 +4088,16 @@
       const onChange = () => { if (getThemePreference() === 'auto') applyThemePreference(); };
       if (mq.addEventListener) mq.addEventListener('change', onChange);
       else if (mq.addListener) mq.addListener(onChange);
+    }
+
+    // Altura real de la cabecera fija (el contenido empieza justo debajo)
+    function setupHeaderHeightVar() {
+      const hdr = document.querySelector('header');
+      if (!hdr) return;
+      const upd = () => document.documentElement.style.setProperty('--app-header-h', hdr.offsetHeight + 'px');
+      upd();
+      window.addEventListener('resize', upd);
+      if (window.ResizeObserver) new ResizeObserver(upd).observe(hdr);
     }
 
     // Texto centrado de los desplegables de filtros en escritorio
@@ -4194,225 +4233,11 @@
       });
     }
 
-    // =========================================================================
-    // GESTO MÓVIL: TIRAR HACIA ABAJO PARA GUARDAR Y SINCRONIZAR (PULL-TO-SYNC)
-    // =========================================================================
-    function isAnyModalOpen() {
-      return ['cargaModal', 'gastoModal', 'confirmModal'].some(id => {
-        const el = document.getElementById(id);
-        return el && !el.classList.contains('hidden');
-      });
-    }
-
-    async function executePullToSyncAction() {
-      // 1. Si hay un campo en edición (ej. en Ajustes o Calculadora), desenfocarlo para disparar su guardado
-      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-        document.activeElement.blur();
-      }
-      if (activeTab === 'configuracion') {
-        saveGithubSettings();
-      }
-
-      // 2. Cancelar cualquier espera del temporizador automático y asegurar persistencia local inmediata
-      clearTimeout(syncTimeout);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-      // 3. Sincronizar con GitHub (subir cambios pendientes o traer novedades de otros dispositivos)
-      if (isGithubConfigured()) {
-        if (state.pendingSync) {
-          await pushExcelToGitHub(false, false);
-        } else {
-          await autoCheckAndSyncFromGitHub(true);
-        }
-      } else if (window.location.protocol.startsWith('http')) {
-        await loadServerExcel(true);
-      } else {
-        showToast('Cambios guardados. Configura GitHub en Ajustes para sincronizar en la nube.', 'info');
-      }
-    }
-
-    function setupPullToSync() {
-      const wrapper = document.getElementById('pullToSyncWrapper');
-      const pill = document.getElementById('pullToSyncPill');
-      const icon = document.getElementById('pullToSyncIcon');
-      const text = document.getElementById('pullToSyncText');
-      const mainEl = document.getElementById('mainContent');
-
-      const THRESHOLD = 68;
-      const MAX_PULL = 115;
-
-      let startY = 0;
-      let startX = 0;
-      let canPull = false;
-      let isPulling = false;
-      let pullDist = 0;
-      let crossedThreshold = false;
-      let isRunningPullSync = false;
-      let pullRaf = 0;
-
-      // Todas las escrituras de estilo del gesto se aplican una vez por fotograma (sincronizado con la pantalla: 60/120 Hz)
-      const paintPull = () => {
-        pullRaf = 0;
-        const progress = Math.min(1, pullDist / THRESHOLD);
-        wrapper.style.opacity = String(Math.min(1, progress * 1.25));
-        wrapper.style.transform = `translate3d(0, ${Math.min(22, pullDist * 0.32) - 10}px, 0) scale(${0.92 + 0.08 * progress})`;
-        mainEl.style.transform = `translate3d(0, ${pullDist}px, 0)`;
-        if (pullDist >= THRESHOLD) {
-          icon.style.transform = 'rotate(180deg)';
-          if (text.textContent !== 'Suelta para guardar y sincronizar') text.textContent = 'Suelta para guardar y sincronizar';
-          pill.classList.add('border-emerald-500/60');
-        } else {
-          icon.style.transform = 'rotate(0deg)';
-          if (text.textContent !== 'Tira para sincronizar') text.textContent = 'Tira para sincronizar';
-          pill.classList.remove('border-emerald-500/60');
-        }
-      };
-
-      const resetPullUI = () => {
-        wrapper.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
-        wrapper.style.opacity = '0';
-        wrapper.style.transform = 'translateY(-24px) scale(0.92)';
-        pill.classList.remove('border-emerald-500/60');
-        mainEl.style.transition = 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)';
-        mainEl.style.transform = '';
-        setTimeout(() => {
-          if (!isPulling && !isRunningPullSync) {
-            mainEl.style.transition = '';
-            mainEl.style.willChange = '';
-            icon.className = 'fa-solid fa-arrow-down text-emerald-500 transition-transform duration-200';
-            icon.style.transform = 'rotate(0deg)';
-            text.textContent = 'Tira para sincronizar';
-          }
-        }, 250);
-      };
-
-      document.addEventListener('touchstart', (e) => {
-        if (isRunningPullSync || isSyncingNow || e.touches.length !== 1) {
-          canPull = false;
-          return;
-        }
-        if (isAnyModalOpen()) {
-          canPull = false;
-          return;
-        }
-        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-        if (scrollTop > 2) {
-          canPull = false;
-          return;
-        }
-        // Evitar activar al deslizar dentro de tablas con scroll horizontal
-        if (e.target.closest('.overflow-x-auto')) {
-          canPull = false;
-          return;
-        }
-
-        startY = e.touches[0].clientY;
-        startX = e.touches[0].clientX;
-        canPull = true;
-        isPulling = false;
-        pullDist = 0;
-        crossedThreshold = false;
-      }, { passive: true });
-
-      const onPullMove = (e) => {
-        if (!canPull || isRunningPullSync) return;
-
-        const currentY = e.touches[0].clientY;
-        const currentX = e.touches[0].clientX;
-        const deltaY = currentY - startY;
-        const deltaX = currentX - startX;
-
-        if (!isPulling) {
-          const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-          if (deltaY < 8 || scrollTop > 2 || Math.abs(deltaX) > deltaY * 0.85) {
-            if (deltaY < -5 || Math.abs(deltaX) > 15) canPull = false;
-            return;
-          }
-          isPulling = true;
-          wrapper.style.transition = 'none';
-          mainEl.style.transition = 'none';
-          mainEl.style.willChange = 'transform';
-        }
-
-        // Prevenir el rebote nativo del navegador mientras tiramos del indicador
-        if (e.cancelable) e.preventDefault();
-
-        pullDist = Math.min(MAX_PULL, Math.max(0, (deltaY - 8) * 0.48));
-
-        if (pullDist >= THRESHOLD) {
-          if (!crossedThreshold) {
-            crossedThreshold = true;
-            if (navigator.vibrate) navigator.vibrate(10);
-          }
-        } else {
-          crossedThreshold = false;
-        }
-        if (!pullRaf) pullRaf = requestAnimationFrame(paintPull);
-      };
-
-      // Un listener 'touchmove' no pasivo obliga al navegador a esperar al hilo principal en cada gesto de scroll.
-      // Solo se mantiene registrado cuando la página está arriba (único caso en que se puede tirar para sincronizar).
-      let moveAttached = false;
-      const syncMoveListener = () => {
-        const atTop = (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
-        if (atTop && !moveAttached) {
-          document.addEventListener('touchmove', onPullMove, { passive: false });
-          moveAttached = true;
-        } else if (!atTop && moveAttached && !isPulling) {
-          document.removeEventListener('touchmove', onPullMove, { passive: false });
-          moveAttached = false;
-        }
-      };
-      window.addEventListener('scroll', syncMoveListener, { passive: true });
-      syncMoveListener();
-
-      const handleTouchEnd = async () => {
-        if (!isPulling) {
-          canPull = false;
-          return;
-        }
-        isPulling = false;
-        canPull = false;
-        if (pullRaf) { cancelAnimationFrame(pullRaf); pullRaf = 0; }
-
-        if (pullDist >= THRESHOLD && !isRunningPullSync) {
-          isRunningPullSync = true;
-          wrapper.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
-          wrapper.style.opacity = '1';
-          wrapper.style.transform = 'translate3d(0, 8px, 0) scale(1)';
-          mainEl.style.transition = 'transform 0.2s ease';
-          mainEl.style.transform = 'translate3d(0, 46px, 0)';
-
-          icon.style.transform = '';
-          icon.className = 'fa-solid fa-arrows-rotate fa-spin text-emerald-500';
-          text.textContent = 'Guardando y sincronizando...';
-
-          try {
-            await executePullToSyncAction();
-            icon.className = 'fa-solid fa-circle-check text-emerald-500';
-            text.textContent = '¡Sincronizado!';
-          } catch (err) {
-            icon.className = 'fa-solid fa-circle-exclamation text-rose-500';
-            text.textContent = 'Revisa la conexión';
-          }
-
-          setTimeout(() => {
-            isRunningPullSync = false;
-            resetPullUI();
-          }, 450);
-        } else {
-          resetPullUI();
-        }
-        pullDist = 0;
-      };
-
-      document.addEventListener('touchend', handleTouchEnd, { passive: true });
-      document.addEventListener('touchcancel', handleTouchEnd, { passive: true });
-    }
-
     async function initApp() {
       // Tema inicial
       initAutoTheme();
+      setupHeaderHeightVar();
+      setupModalScrollLock();
       setupSelectLabels();
 
       // Icono y Manifest para Safari iOS "Añadir a pantalla de inicio"
@@ -4468,7 +4293,6 @@
       refreshAllUI();
       refreshSyncStatusUI();
       setupLifecycleAutoSyncListeners();
-      setupPullToSync();
 
       // 1. Si GitHub está configurado, sincronizar automáticamente con la nube al abrir la webapp
       if (isGithubConfigured()) {
