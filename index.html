@@ -211,7 +211,7 @@
       .swipe-row .swipe-front { touch-action: pan-y; will-change: transform; }
       .swipe-row.swipe-dir-l .swipe-del { display: flex; }
       .swipe-row.swipe-dir-r .swipe-edit { display: flex; }
-      .sticky-controls.is-collapsed { top: calc(var(--app-header-h, 64px) + 0.5rem + 0.9rem); }
+      .sticky-controls.is-collapsed { top: calc(var(--app-header-h, 64px) + 0.5rem + 0.4rem); }
       .sticky-controls.is-collapsed .ctl-collapsible { display: none; }
       .sticky-controls.ctl-reveal .ctl-collapsible { animation: ctlFadeIn .22s ease both; }
       @keyframes ctlFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -786,8 +786,7 @@
           <div>
             <h2 class="text-base font-bold flex items-center gap-2 flex-wrap">
               <i class="fa-brands fa-github text-lg"></i>
-              <span>Base de Datos Excel Online (<code class="text-emerald-600 dark:text-emerald-400">Recargas.xlsx</code> en GitHub)</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">v0.9</span>
+              <span>Sincronización con GitHub</span>
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Mantén tu archivo Excel real sincronizado online en tu repositorio de GitHub o expórtalo/impórtalo en cualquier momento.
