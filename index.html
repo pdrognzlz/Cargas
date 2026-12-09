@@ -174,17 +174,6 @@
     #filterTipoCarga option, #filterUbicacionCarga option, #sortOrderCargas option, #filterCategoriaGasto option, #filterComercioGasto option, #sortOrderGastos option {
       text-align: center;
     }
-    /* Tarjeta de controles fija (buscador, botón y filtros) en Cargas y Gastos: solo se desplazan las tarjetas de la lista */
-    .sticky-controls {
-      --stk-bg: #e2e8f0;
-      position: sticky;
-      top: calc(var(--app-header-h, 64px) + 0.5rem);
-      z-index: 20;
-      box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05), 0 0 0 0.5rem var(--stk-bg);
-    }
-    .dark .sticky-controls {
-      --stk-bg: #020617;
-    }
     /* Desplegables de filtros en escritorio: el texto se dibuja centrado sobre el propio desplegable */
     .sel-wrap { display: contents; }
     .sel-label { display: none; }
@@ -233,10 +222,28 @@
       .swipe-row .swipe-front { touch-action: pan-y; }
       .swipe-row.swipe-dir-l .swipe-del { display: flex; }
       .swipe-row.swipe-dir-r .swipe-edit { display: flex; }
-      .sticky-controls.is-collapsed { top: calc(var(--app-header-h, 64px) + 0.5rem + 0.65rem - 15px); }
-      .sticky-controls.is-collapsed .ctl-collapsible { display: none; }
-      .sticky-controls.ctl-reveal .ctl-collapsible { animation: ctlFadeIn .22s ease both; }
-      @keyframes ctlFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    }
+    /* Botones flotantes (+) de Cargas y Gastos */
+    .fab-add {
+      position: fixed;
+      right: 1rem;
+      bottom: calc(5.25rem + env(safe-area-inset-bottom) + 1rem);
+      z-index: 25;
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.35rem;
+      border: 0;
+      transition: transform .15s ease;
+    }
+    .fab-add:active { transform: scale(0.94); }
+    .fab-add.hidden { display: none; }
+    @media (min-width: 768px) {
+      .fab-add { bottom: 1.5rem; right: 1.5rem; }
     }
     .modal-backdrop {
       backdrop-filter: blur(6px);
@@ -307,23 +314,17 @@
     <!-- ========================================== -->
     <!-- PESTAÑA 1: CARGAS                          -->
     <!-- ========================================== -->
-    <section id="tab-cargas" class="tab-section space-y-4">
-      <!-- Barra de controles: Buscador, Filtros, Vista y Botón Nueva Carga -->
-      <div class="sticky-controls bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+    <section id="tab-cargas" class="tab-section space-y-4 pb-16">
+      <!-- Barra de controles: Buscador, Filtros y Vista -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          <div class="relative flex-1 ctl-collapsible">
+          <div class="relative flex-1">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
             <input type="text" id="searchCargas" oninput="scheduleRender(renderCargas)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" name="q-cargas-busqueda" placeholder="Buscar ubicación, fecha u ODO..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openCargaModal()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-sm shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
-              <i class="fa-solid fa-plus"></i>
-              <span>Nueva Carga</span>
-            </button>
-          </div>
         </div>
 
-        <div id="cargasFiltersBar" class="ctl-collapsible flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+        <div id="cargasFiltersBar" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div id="cargasFiltersRow" class="flex flex-wrap items-center gap-2 flex-1">
             <div class="sel-wrap">
               <select id="filterTipoCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -412,23 +413,17 @@
     <!-- ========================================== -->
     <!-- PESTAÑA 2: GASTOS                          -->
     <!-- ========================================== -->
-    <section id="tab-gastos" class="tab-section hidden space-y-4">
-      <!-- Barra de controles: Buscador, Nuevo Gasto, Filtros y Vista -->
-      <div class="sticky-controls bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+    <section id="tab-gastos" class="tab-section hidden space-y-4 pb-16">
+      <!-- Barra de controles: Buscador, Filtros y Vista -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          <div class="relative flex-1 ctl-collapsible">
+          <div class="relative flex-1">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
             <input type="text" id="searchGastos" oninput="scheduleRender(renderGastos)" placeholder="Buscar comercio o nota..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openGastoModal()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-semibold text-sm shadow-md shadow-rose-500/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
-              <i class="fa-solid fa-plus"></i>
-              <span>Nuevo Gasto</span>
-            </button>
-          </div>
         </div>
 
-        <div id="gastosFiltersBar" class="ctl-collapsible flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+        <div id="gastosFiltersBar" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div id="gastosFiltersRow" class="flex flex-wrap items-center gap-2 flex-1">
             <div class="sel-wrap">
               <select id="filterCategoriaGasto" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -888,10 +883,14 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.1, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.2, creada por Pedro González</p>
     </section>
 
   </main>
+
+  <!-- BOTONES FLOTANTES: AÑADIR CARGA / GASTO -->
+  <button id="fabCarga" type="button" onclick="openCargaModal()" aria-label="Nueva carga" class="fab-add bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/30"><i class="fa-solid fa-plus"></i></button>
+  <button id="fabGasto" type="button" onclick="openGastoModal()" aria-label="Nuevo gasto" class="fab-add hidden bg-gradient-to-br from-rose-500 to-red-600 shadow-lg shadow-rose-500/30"><i class="fa-solid fa-plus"></i></button>
 
   <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA PARA iOS / MÓVIL -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 safe-bottom">
@@ -3994,7 +3993,8 @@
           : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 transition';
       });
 
-      if (window.__resetStickyControls) window.__resetStickyControls();
+      document.getElementById('fabCarga').classList.toggle('hidden', tabName !== 'cargas');
+      document.getElementById('fabGasto').classList.toggle('hidden', tabName !== 'gastos');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -4059,16 +4059,6 @@
       const onChange = () => { if (getThemePreference() === 'auto') applyThemePreference(); };
       if (mq.addEventListener) mq.addEventListener('change', onChange);
       else if (mq.addListener) mq.addListener(onChange);
-    }
-
-    // Altura real de la cabecera (para que las tarjetas de controles fijas queden justo debajo)
-    function setupHeaderHeightVar() {
-      const hdr = document.querySelector('header');
-      if (!hdr) return;
-      const upd = () => document.documentElement.style.setProperty('--app-header-h', hdr.offsetHeight + 'px');
-      upd();
-      window.addEventListener('resize', upd);
-      if (window.ResizeObserver) new ResizeObserver(upd).observe(hdr);
     }
 
     // Texto centrado de los desplegables de filtros en escritorio
@@ -4423,7 +4413,6 @@
     async function initApp() {
       // Tema inicial
       initAutoTheme();
-      setupHeaderHeightVar();
       setupSelectLabels();
 
       // Icono y Manifest para Safari iOS "Añadir a pantalla de inicio"
@@ -4634,86 +4623,9 @@
       window.addEventListener('scroll', () => { if (swipeOpenRow) swipeClose(swipeOpenRow); }, { passive: true });
     }
 
-    // =========================================================================
-    // SOLO MÓVIL: la tarjeta de controles se contrae (solo botón Nueva Carga/Gasto) al hacer scroll
-    // =========================================================================
-    function setupCollapsingControls() {
-      const ctls = Array.from(document.querySelectorAll('.sticky-controls'));
-      if (!ctls.length) return;
-      let lastY = Math.max(0, window.pageYOffset);
-      let accDown = 0, accUp = 0;
-      let revealTimer = null;
-      let lastToggle = 0;
-
-      const visibleCtl = () => ctls.find(c => c.offsetParent !== null) || null;
-
-      function expand(el) {
-        if (!el.classList.contains('is-collapsed')) return;
-        el.classList.remove('is-collapsed');
-        el.style.marginBottom = '';
-        el.classList.add('ctl-reveal');
-        clearTimeout(revealTimer);
-        revealTimer = setTimeout(() => el.classList.remove('ctl-reveal'), 300);
-      }
-
-      function collapse(el) {
-        if (el.classList.contains('is-collapsed')) return;
-        // No contraer si el usuario está escribiendo o usando un filtro
-        if (el.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
-        const next = el.nextElementSibling;
-        const h1 = el.offsetHeight;
-        const top1 = el.getBoundingClientRect().top;
-        const nextTop = next ? next.getBoundingClientRect().top : 0;
-        el.classList.add('is-collapsed');
-        const h2 = el.offsetHeight;
-        const delta = h1 - h2;
-        // Solo contraer cuando el contenido ya pasa por debajo (sin dejar hueco visible)
-        if (delta <= 0 || (next && nextTop > top1 + h2 + 2)) {
-          el.classList.remove('is-collapsed');
-          return;
-        }
-        // Mantiene la altura ocupada: el contenido no se mueve al contraer/expandir
-        el.style.marginBottom = delta + 'px';
-      }
-
-      function resetAll() {
-        ctls.forEach(c => { c.classList.remove('is-collapsed', 'ctl-reveal'); c.style.marginBottom = ''; });
-        accDown = accUp = 0;
-        lastY = Math.max(0, window.pageYOffset);
-      }
-      window.__resetStickyControls = resetAll;
-
-      function onScroll() {
-        if (!isMobileViewport()) { if (ctls.some(c => c.classList.contains('is-collapsed'))) resetAll(); return; }
-        const el = visibleCtl();
-        if (!el) return;
-        const y = Math.max(0, window.pageYOffset);
-        const dy = y - lastY;
-        lastY = y;
-        if (dy === 0) return;
-
-        if (y <= 4) { accDown = accUp = 0; expand(el); return; }
-        // rebote elástico al llegar al final (la altura total solo se consulta al subir)
-        if (dy < 0 && y >= document.documentElement.scrollHeight - window.innerHeight - 1) return;
-        const now = performance.now();
-        if (dy > 0) {
-          accDown += dy; accUp = 0;
-          // Pausa mínima entre cambios de diseño para evitar saltos por vaivén durante la inercia
-          if (accDown > 12 && now - lastToggle > 220) { lastToggle = now; collapse(el); }
-        } else {
-          accUp += -dy; accDown = 0;
-          if (accUp > 12 && now - lastToggle > 220) { lastToggle = now; expand(el); }
-        }
-      }
-
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', () => { if (!isMobileViewport()) resetAll(); });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => { setupSwipeToDelete(); setupCollapsingControls(); });
+    window.addEventListener('DOMContentLoaded', setupSwipeToDelete);
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
-<!-- Fin Cargas -->
