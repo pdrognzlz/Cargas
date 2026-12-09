@@ -112,6 +112,30 @@
         font-size: 11px;
       }
     }
+    /* Ajustes en móvil: los campos de fecha miden lo mismo que el resto de campos */
+    @media (max-width: 639px) {
+      #cfgFechaCompra, #cfgValidezSeguro, #cfgProximaRevision {
+        -webkit-appearance: none;
+        appearance: none;
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: 2.375rem;
+        min-height: 2.375rem;
+        line-height: 1.25rem;
+        text-align: left;
+      }
+      #cfgFechaCompra::-webkit-date-and-time-value,
+      #cfgValidezSeguro::-webkit-date-and-time-value,
+      #cfgProximaRevision::-webkit-date-and-time-value {
+        text-align: left;
+        min-height: 1.25rem;
+        margin: 0;
+        padding: 0;
+      }
+    }
     @media (max-width: 639px) {
       #cargasFiltersBar, #gastosFiltersBar {
         flex-wrap: nowrap;
