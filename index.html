@@ -1,4 +1,3 @@
-<!-- Cargas WebApp PWA -->
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
@@ -14,6 +13,7 @@
   <!-- Fuente Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Iconos FontAwesome -->
@@ -43,7 +43,7 @@
   </script>
 
   <!-- SheetJS para leer y escribir Recargas.xlsx real con las 5 hojas -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
   <style>
     /* Evitar zoom automático en iOS Safari al enfocar inputs */
@@ -111,9 +111,8 @@
       #gastoForm .grid-cols-2 label {
         font-size: 11px;
       }
-    }
+
     /* Ajustes en móvil: los campos de fecha miden lo mismo que el resto de campos */
-    @media (max-width: 639px) {
       #cfgFechaCompra, #cfgValidezSeguro, #cfgProximaRevision {
         -webkit-appearance: none;
         appearance: none;
@@ -135,8 +134,7 @@
         margin: 0;
         padding: 0;
       }
-    }
-    @media (max-width: 639px) {
+
       #cargasFiltersBar, #gastosFiltersBar {
         flex-wrap: nowrap;
       }
@@ -232,7 +230,7 @@
     }
     .swipe-del i, .swipe-edit i { font-size: 1.05rem; }
     @media (max-width: 639px) {
-      .swipe-row .swipe-front { touch-action: pan-y; will-change: transform; }
+      .swipe-row .swipe-front { touch-action: pan-y; }
       .swipe-row.swipe-dir-l .swipe-del { display: flex; }
       .swipe-row.swipe-dir-r .swipe-edit { display: flex; }
       .sticky-controls.is-collapsed { top: calc(var(--app-header-h, 64px) + 0.5rem + 0.65rem - 15px); }
@@ -266,19 +264,19 @@
 
       <!-- NAVEGACIÓN ESCRITORIO -->
       <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/60">
-        <button onclick="switchTab('cargas')" data-tab="cargas" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+        <button onclick="switchTab('cargas')" data-tab="cargas" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i class="fa-solid fa-charging-station"></i><span>Cargas</span>
         </button>
-        <button onclick="switchTab('gastos')" data-tab="gastos" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+        <button onclick="switchTab('gastos')" data-tab="gastos" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i class="fa-solid fa-receipt"></i><span>Gastos</span>
         </button>
-        <button onclick="switchTab('estadisticas')" data-tab="estadisticas" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+        <button onclick="switchTab('estadisticas')" data-tab="estadisticas" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i class="fa-solid fa-chart-pie"></i><span>Estadísticas</span>
         </button>
-        <button onclick="switchTab('calculadora')" data-tab="calculadora" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+        <button onclick="switchTab('calculadora')" data-tab="calculadora" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i class="fa-solid fa-calculator"></i><span>Calculadora</span>
         </button>
-        <button onclick="switchTab('configuracion')" data-tab="configuracion" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+        <button onclick="switchTab('configuracion')" data-tab="configuracion" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i class="fa-solid fa-sliders"></i><span>Ajustes</span>
         </button>
       </nav>
@@ -315,7 +313,7 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div class="relative flex-1 ctl-collapsible">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            <input type="text" id="searchCargas" oninput="renderCargas()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" name="q-cargas-busqueda" placeholder="Buscar ubicación, fecha u ODO..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+            <input type="text" id="searchCargas" oninput="scheduleRender(renderCargas)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" name="q-cargas-busqueda" placeholder="Buscar ubicación, fecha u ODO..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
           </div>
           <div class="flex items-center gap-2">
             <button onclick="openCargaModal()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-sm shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
@@ -420,7 +418,7 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div class="relative flex-1 ctl-collapsible">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            <input type="text" id="searchGastos" oninput="renderGastos()" placeholder="Buscar comercio o nota..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+            <input type="text" id="searchGastos" oninput="scheduleRender(renderGastos)" placeholder="Buscar comercio o nota..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
           </div>
           <div class="flex items-center gap-2">
             <button onclick="openGastoModal()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-semibold text-sm shadow-md shadow-rose-500/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
@@ -890,7 +888,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.1.3, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1395,6 +1393,13 @@
       return `${remH}h ${m}m`;
     }
 
+    // Agrupa llamadas repetidas (p. ej. teclear en el buscador) en un único render por fotograma
+    const _renderRaf = new Map();
+    function scheduleRender(fn) {
+      if (_renderRaf.has(fn)) return;
+      _renderRaf.set(fn, requestAnimationFrame(() => { _renderRaf.delete(fn); fn(); }));
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
@@ -1408,7 +1413,7 @@
         error: 'fa-circle-xmark',
         info: 'fa-circle-info'
       };
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium transition duration-300 ${colors[type] || colors.info}`;
       toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span class="flex-1">${message}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
@@ -3977,8 +3982,8 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isAct = btn.dataset.tab === tabName;
         btn.className = isAct
-          ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm'
-          : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+          ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm'
+          : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
       });
 
       // Botones barra inferior móvil iOS
@@ -4166,8 +4171,6 @@
     }
 
     // =========================================================================
-    // 10. INICIALIZACIÓN AL CARGAR LA APP
-    // =========================================================================
     // 10. INICIALIZACIÓN AL CARGAR LA APP Y EVENTOS DE CICLO DE VIDA (iOS / PC)
     // =========================================================================
     function setupLifecycleAutoSyncListeners() {
@@ -4255,6 +4258,25 @@
       let pullDist = 0;
       let crossedThreshold = false;
       let isRunningPullSync = false;
+      let pullRaf = 0;
+
+      // Todas las escrituras de estilo del gesto se aplican una vez por fotograma (sincronizado con la pantalla: 60/120 Hz)
+      const paintPull = () => {
+        pullRaf = 0;
+        const progress = Math.min(1, pullDist / THRESHOLD);
+        wrapper.style.opacity = String(Math.min(1, progress * 1.25));
+        wrapper.style.transform = `translate3d(0, ${Math.min(22, pullDist * 0.32) - 10}px, 0) scale(${0.92 + 0.08 * progress})`;
+        mainEl.style.transform = `translate3d(0, ${pullDist}px, 0)`;
+        if (pullDist >= THRESHOLD) {
+          icon.style.transform = 'rotate(180deg)';
+          if (text.textContent !== 'Suelta para guardar y sincronizar') text.textContent = 'Suelta para guardar y sincronizar';
+          pill.classList.add('border-emerald-500/60');
+        } else {
+          icon.style.transform = 'rotate(0deg)';
+          if (text.textContent !== 'Tira para sincronizar') text.textContent = 'Tira para sincronizar';
+          pill.classList.remove('border-emerald-500/60');
+        }
+      };
 
       const resetPullUI = () => {
         wrapper.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
@@ -4266,6 +4288,7 @@
         setTimeout(() => {
           if (!isPulling && !isRunningPullSync) {
             mainEl.style.transition = '';
+            mainEl.style.willChange = '';
             icon.className = 'fa-solid fa-arrow-down text-emerald-500 transition-transform duration-200';
             icon.style.transform = 'rotate(0deg)';
             text.textContent = 'Tira para sincronizar';
@@ -4318,32 +4341,23 @@
           isPulling = true;
           wrapper.style.transition = 'none';
           mainEl.style.transition = 'none';
+          mainEl.style.willChange = 'transform';
         }
 
         // Prevenir el rebote nativo del navegador mientras tiramos del indicador
         if (e.cancelable) e.preventDefault();
 
         pullDist = Math.min(MAX_PULL, Math.max(0, (deltaY - 8) * 0.48));
-        const progress = Math.min(1, pullDist / THRESHOLD);
-
-        wrapper.style.opacity = String(Math.min(1, progress * 1.25));
-        wrapper.style.transform = `translateY(${Math.min(22, pullDist * 0.32) - 10}px) scale(${0.92 + 0.08 * progress})`;
-        mainEl.style.transform = `translateY(${pullDist}px)`;
 
         if (pullDist >= THRESHOLD) {
           if (!crossedThreshold) {
             crossedThreshold = true;
             if (navigator.vibrate) navigator.vibrate(10);
           }
-          icon.style.transform = 'rotate(180deg)';
-          text.textContent = 'Suelta para guardar y sincronizar';
-          pill.classList.add('border-emerald-500/60');
         } else {
           crossedThreshold = false;
-          icon.style.transform = 'rotate(0deg)';
-          text.textContent = 'Tira para sincronizar';
-          pill.classList.remove('border-emerald-500/60');
         }
+        if (!pullRaf) pullRaf = requestAnimationFrame(paintPull);
       }, { passive: false });
 
       const handleTouchEnd = async () => {
@@ -4353,14 +4367,15 @@
         }
         isPulling = false;
         canPull = false;
+        if (pullRaf) { cancelAnimationFrame(pullRaf); pullRaf = 0; }
 
         if (pullDist >= THRESHOLD && !isRunningPullSync) {
           isRunningPullSync = true;
           wrapper.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
           wrapper.style.opacity = '1';
-          wrapper.style.transform = 'translateY(8px) scale(1)';
+          wrapper.style.transform = 'translate3d(0, 8px, 0) scale(1)';
           mainEl.style.transition = 'transform 0.2s ease';
-          mainEl.style.transform = 'translateY(46px)';
+          mainEl.style.transform = 'translate3d(0, 46px, 0)';
 
           icon.style.transform = '';
           icon.className = 'fa-solid fa-arrows-rotate fa-spin text-emerald-500';
@@ -4500,7 +4515,11 @@
       const front = row.querySelector('.swipe-front');
       if (!front) return;
       front.style.transition = animate ? 'transform .22s ease' : 'none';
-      front.style.transform = x ? `translateX(${x}px)` : '';
+      front.style.transform = x ? `translate3d(${x}px, 0, 0)` : '';
+      // Capa de GPU solo mientras la tarjeta se mueve (no de forma permanente en todas las tarjetas)
+      front.style.willChange = 'transform';
+      clearTimeout(row._wc);
+      if (animate) row._wc = setTimeout(() => { front.style.willChange = ''; }, 260);
       row._x = x;
       if (x < 0) { row.classList.add('swipe-dir-l'); row.classList.remove('swipe-dir-r'); }
       else if (x > 0) { row.classList.add('swipe-dir-r'); row.classList.remove('swipe-dir-l'); }
@@ -4520,13 +4539,19 @@
         const cont = document.getElementById(cid);
         if (!cont) return;
         let row = null, startX = 0, startY = 0, baseX = 0, dragging = false, decided = false, pid = null;
+        let pendingX = null, swipeRaf = 0;
+        const flushSwipe = () => {
+          swipeRaf = 0;
+          if (row && pendingX !== null) swipeSetX(row, pendingX, false);
+          pendingX = null;
+        };
 
         cont.addEventListener('pointerdown', e => {
           if (!isMobileViewport() || e.pointerType === 'mouse') return;
           const r = e.target.closest('.swipe-row');
           if (!r || e.target.closest('.swipe-del, .swipe-edit')) return;
           if (swipeOpenRow && swipeOpenRow !== r) swipeClose(swipeOpenRow);
-          row = r; pid = e.pointerId;
+          row = r; pid = e.pointerId; pendingX = null;
           startX = e.clientX; startY = e.clientY;
           baseX = r._open === 'l' ? -SWIPE_OPEN_W : (r._open === 'r' ? SWIPE_OPEN_W : 0);
           dragging = false; decided = false;
@@ -4544,11 +4569,13 @@
           }
           if (!dragging) return;
           const lim = SWIPE_OPEN_W + 24;
-          swipeSetX(row, Math.max(-lim, Math.min(lim, baseX + dx)), false);
+          pendingX = Math.max(-lim, Math.min(lim, baseX + dx));
+          if (!swipeRaf) swipeRaf = requestAnimationFrame(flushSwipe);
         });
 
         const end = e => {
           if (!row || (e && e.pointerId !== pid)) return;
+          if (swipeRaf) { cancelAnimationFrame(swipeRaf); flushSwipe(); }
           const r = row; row = null;
           if (!dragging) return;
           swipeSuppressClickUntil = Date.now() + 350;
@@ -4659,7 +4686,12 @@
         }
       }
 
-      window.addEventListener('scroll', onScroll, { passive: true });
+      let scrollTicking = false;
+      window.addEventListener('scroll', () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => { scrollTicking = false; onScroll(); });
+      }, { passive: true });
       window.addEventListener('resize', () => { if (!isMobileViewport()) resetAll(); });
     }
 
