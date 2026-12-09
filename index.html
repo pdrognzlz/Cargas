@@ -113,15 +113,15 @@
       }
     }
     @media (max-width: 639px) {
-      #cargasFiltersBar {
+      #cargasFiltersBar, #gastosFiltersBar {
         flex-wrap: nowrap;
       }
-      #cargasFiltersRow {
+      #cargasFiltersRow, #gastosFiltersRow {
         flex-wrap: nowrap;
         gap: 0.25rem;
         min-width: 0;
       }
-      #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas {
+      #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas, #filterCategoriaGasto, #filterComercioGasto, #sortOrderGastos {
         font-size: 11px !important;
         padding: 0.3rem 0.2rem;
         flex: 1 1 0;
@@ -131,13 +131,13 @@
         text-overflow: ellipsis;
       }
     }
-    #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas {
+    #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas, #filterCategoriaGasto, #filterComercioGasto, #sortOrderGastos {
       text-align: center;
       text-align-last: center;
       -moz-text-align-last: center;
       font-size: 12px;
     }
-    #filterTipoCarga option, #filterUbicacionCarga option, #sortOrderCargas option {
+    #filterTipoCarga option, #filterUbicacionCarga option, #sortOrderCargas option, #filterCategoriaGasto option, #filterComercioGasto option, #sortOrderGastos option {
       text-align: center;
     }
     .modal-backdrop {
@@ -306,21 +306,72 @@
     <!-- PESTAÑA 2: GASTOS                          -->
     <!-- ========================================== -->
     <section id="tab-gastos" class="tab-section hidden space-y-4">
-      <!-- Barra filtro y Nuevo Gasto -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-          <select id="filterCategoriaGasto" onchange="renderGastos()" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="TODAS">Todas las categorías (16)</option>
-          </select>
-          <input type="text" id="searchGastos" oninput="renderGastos()" placeholder="Buscar comercio o nota..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <!-- Barra de controles: Buscador, Nuevo Gasto, Filtros y Vista -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" id="searchGastos" oninput="renderGastos()" placeholder="Buscar comercio o nota..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openGastoModal()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-sm shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+              <i class="fa-solid fa-plus"></i>
+              <span>Nuevo Gasto</span>
+            </button>
+          </div>
         </div>
-        <button onclick="openGastoModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-sm shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
-          <i class="fa-solid fa-plus"></i>
-          <span>Nuevo Gasto</span>
-        </button>
+
+        <div id="gastosFiltersBar" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+          <div id="gastosFiltersRow" class="flex flex-wrap items-center gap-2 flex-1">
+            <select id="filterCategoriaGasto" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="TODAS">Categorías</option>
+            </select>
+
+            <select id="filterComercioGasto" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[180px]">
+              <option value="TODOS">Comercios</option>
+            </select>
+
+            <select id="sortOrderGastos" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="desc">Descendente</option>
+              <option value="asc">Ascendente</option>
+            </select>
+          </div>
+
+          <!-- Conmutador Tarjetas / Tabla Excel -->
+          <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            <button id="btnGastosViewCards" onclick="setGastosView('cards')" class="px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-grip"></i><span class="hidden sm:inline">Tarjetas</span>
+            </button>
+            <button id="btnGastosViewTable" onclick="setGastosView('table')" class="px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-table"></i><span class="hidden sm:inline">Tabla Excel</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div id="gastosListContainer" class="space-y-3"></div>
+
+      <!-- Vista Tabla Excel de Gastos -->
+      <div id="gastosTableContainer" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 uppercase text-[11px] font-semibold border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="px-3 py-2.5">Nº</th>
+                <th class="px-3 py-2.5">Fecha</th>
+                <th class="px-3 py-2.5 text-right">ODO (km)</th>
+                <th class="px-3 py-2.5">Categoría</th>
+                <th class="px-3 py-2.5">Comercio</th>
+                <th class="px-3 py-2.5 text-right">Precio (€)</th>
+                <th class="px-3 py-2.5">Observaciones</th>
+                <th class="px-3 py-2.5 text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="gastosTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            <tfoot id="gastosTableFoot" class="bg-emerald-50/70 dark:bg-emerald-950/30 font-bold text-slate-800 dark:text-slate-100 border-t-2 border-emerald-500/30"></tfoot>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- ========================================== -->
@@ -1127,6 +1178,7 @@
     let cargasViewMode = 'cards'; // 'cards' | 'table'
     let expandedCards = new Set();
     let expandedGastos = new Set();
+    let gastosViewMode = 'cards';
     let syncTimeout = null;
     let isSyncingNow = false;
     let queuedAutoPush = false;
@@ -1712,6 +1764,20 @@
       `;
     }
 
+    function setGastosView(mode) {
+      gastosViewMode = mode;
+      const btnCards = document.getElementById('btnGastosViewCards');
+      const btnTable = document.getElementById('btnGastosViewTable');
+      const cardsEl = document.getElementById('gastosListContainer');
+      const tableEl = document.getElementById('gastosTableContainer');
+      const on = 'px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm';
+      const off = 'px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 text-slate-500 dark:text-slate-400';
+      btnCards.className = mode === 'cards' ? on : off;
+      btnTable.className = mode === 'table' ? on : off;
+      cardsEl.classList.toggle('hidden', mode !== 'cards');
+      tableEl.classList.toggle('hidden', mode === 'cards');
+    }
+
     function toggleGastoExpand(id) {
       if (expandedGastos.has(id)) expandedGastos.delete(id);
       else expandedGastos.add(id);
@@ -1743,7 +1809,7 @@
     // =========================================================================
     function initCategoriasSelects() {
       const filterSel = document.getElementById('filterCategoriaGasto');
-      filterSel.innerHTML = `<option value="TODAS">Todas las categorías (16)</option>` +
+      filterSel.innerHTML = `<option value="TODAS">Categorías</option>` +
         EXPENSE_CATEGORIES.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
 
       const modalSel = document.getElementById('gastoCategoria');
@@ -1768,19 +1834,55 @@
       setText('kpiGastosTopCatImporte', topEntry ? fmtEur(topEntry[1]) : '0,00 €');
 
       const catFilter = document.getElementById('filterCategoriaGasto').value;
+      const comSel = document.getElementById('filterComercioGasto');
+      const comPrev = comSel.value;
+      const comercios = [...new Set(state.gastos.map(g => (g.comercio || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+      comSel.innerHTML = `<option value="TODOS">Comercios</option>` +
+        comercios.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (comercios.includes(comPrev)) comSel.value = comPrev;
+      const comFilter = comSel.value;
+      const sortDir = document.getElementById('sortOrderGastos').value;
       const q = (document.getElementById('searchGastos').value || '').trim().toLowerCase();
 
       const gastoNum = {};
       [...state.gastos].sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.id - b.id)).forEach((g, i) => { gastoNum[g.id] = i + 1; });
       const sortedGastos = [...state.gastos].sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.id - a.id));
+      if (sortDir === 'asc') sortedGastos.reverse();
       const filtered = sortedGastos.filter(g => {
         if (catFilter !== 'TODAS' && g.categoria !== catFilter) return false;
+        if (comFilter !== 'TODOS' && (g.comercio || '').trim() !== comFilter) return false;
         if (q) {
           const hay = `${g.categoria} ${g.comercio} ${g.observaciones || ''} ${g.fecha}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
+
+      const tbodyG = document.getElementById('gastosTableBody');
+      const tfootG = document.getElementById('gastosTableFoot');
+      tbodyG.innerHTML = filtered.map(g => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+          <td class="px-3 py-2 font-semibold text-slate-400">${gastoNum[g.id]}</td>
+          <td class="px-3 py-2">${fmtDateES(g.fecha)}</td>
+          <td class="px-3 py-2 text-right font-medium">${fmtInt(g.odo)}</td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">${escapeHtml(g.categoria)}</span></td>
+          <td class="px-3 py-2 font-medium">${escapeHtml(g.comercio)}</td>
+          <td class="px-3 py-2 text-right font-semibold">${fmtEur(g.precio)}</td>
+          <td class="px-3 py-2 text-slate-600 dark:text-slate-300 max-w-[320px] truncate" title="${escapeHtml(g.observaciones || '')}">${escapeHtml(g.observaciones || '')}</td>
+          <td class="px-3 py-2 text-center">
+            <button onclick="openGastoModal(${g.id})" class="text-emerald-600 hover:underline mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="confirmDeleteGasto(${g.id})" class="text-rose-500 hover:underline" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="8" class="px-3 py-6 text-center text-slate-500">No hay gastos registrados con ese criterio</td></tr>`;
+      const totalFiltrado = filtered.reduce((a, g) => a + (Number(g.precio) || 0), 0);
+      tfootG.innerHTML = `
+        <tr>
+          <td colspan="5" class="px-3 py-2.5 text-right uppercase text-[11px]">Total (${filtered.length} gastos):</td>
+          <td class="px-3 py-2.5 text-right">${fmtEur(totalFiltrado)}</td>
+          <td colspan="2"></td>
+        </tr>
+      `;
 
       const container = document.getElementById('gastosListContainer');
       if (filtered.length === 0) {
@@ -3963,6 +4065,7 @@
       }
 
       setCargasView('cards');
+      setGastosView('cards');
       switchTab('cargas');
       refreshAllUI();
       refreshSyncStatusUI();
