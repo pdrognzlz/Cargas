@@ -1,2 +1,3 @@
 1.1.3: Versión inicial de la aplicación.
 1.2.1: Código pulido para mejorar el funcionamiento y fluidez general de la app.
+1.2.2: Nuevo botón abajo a la derecha para añadir una carga o gasto.
