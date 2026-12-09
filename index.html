@@ -56,7 +56,7 @@
     }
     body {
       -webkit-tap-highlight-color: transparent;
-      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
     }
     @media (min-width: 768px) {
       body {
@@ -291,7 +291,7 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div class="relative flex-1 ctl-collapsible">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            <input type="text" id="searchCargas" oninput="renderCargas()" placeholder="Buscar ubicación, fecha u ODO..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+            <input type="text" id="searchCargas" oninput="renderCargas()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" name="q-cargas-busqueda" placeholder="Buscar ubicación, fecha u ODO..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
           </div>
           <div class="flex items-center gap-2">
             <button onclick="openCargaModal()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-sm shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
@@ -653,6 +653,10 @@
             <input type="number" id="cfgAnio" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
           <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Fecha de compra</label>
+            <input type="date" id="cfgFechaCompra" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Potencia (CV)</label>
             <input type="number" id="cfgPotenciaCV" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
@@ -674,7 +678,11 @@
             <input type="text" id="cfgVin" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Neumáticos</label>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Marca/Modelo de los neumáticos instalados</label>
+            <input type="text" id="cfgNeumaticosMarca" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Medida de los neumáticos</label>
             <input type="text" id="cfgNeumaticos" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
           <div>
@@ -688,10 +696,6 @@
           <div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Validez del seguro</label>
             <input type="date" id="cfgValidezSeguro" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Fecha de compra</label>
-            <input type="date" id="cfgFechaCompra" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Próxima revisión oficial</label>
@@ -792,7 +796,7 @@
               Mantén tu archivo Excel real sincronizado online en tu repositorio de GitHub o expórtalo/impórtalo en cualquier momento.
             </p>
           </div>
-          <span id="githubStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 self-start sm:self-center">
+          <span id="githubStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 self-center">
             <span class="w-2 h-2 rounded-full bg-slate-400"></span> Sin sincronizar aún
           </span>
         </div>
@@ -847,7 +851,7 @@
           </label>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
           <button onclick="pushExcelToGitHub(false, true)" id="btnPushGH" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
             <i class="fa-solid fa-cloud-arrow-up"></i>
             <span>Forzar subida a GitHub</span>
@@ -866,33 +870,33 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">App Cargas v1.0, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.1, creada por Pedro González</p>
     </section>
 
   </main>
 
   <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA PARA iOS / MÓVIL -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 safe-bottom">
-    <div class="grid grid-cols-5 h-16">
-      <button onclick="switchTab('cargas')" data-tab="cargas" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
-        <i class="fa-solid fa-charging-station text-base"></i>
-        <span>Cargas</span>
+    <div class="grid grid-cols-5 h-[4.25rem]">
+      <button onclick="switchTab('cargas')" data-tab="cargas" class="mobile-nav-btn min-w-0 px-0.5 flex flex-col items-center justify-center gap-1 text-xs font-medium transition">
+        <i class="fa-solid fa-charging-station text-xl"></i>
+        <span class="max-w-full truncate leading-tight tracking-tight">Cargas</span>
       </button>
-      <button onclick="switchTab('gastos')" data-tab="gastos" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
-        <i class="fa-solid fa-receipt text-base"></i>
-        <span>Gastos</span>
+      <button onclick="switchTab('gastos')" data-tab="gastos" class="mobile-nav-btn min-w-0 px-0.5 flex flex-col items-center justify-center gap-1 text-xs font-medium transition">
+        <i class="fa-solid fa-receipt text-xl"></i>
+        <span class="max-w-full truncate leading-tight tracking-tight">Gastos</span>
       </button>
-      <button onclick="switchTab('estadisticas')" data-tab="estadisticas" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
-        <i class="fa-solid fa-chart-pie text-base"></i>
-        <span>Estadísticas</span>
+      <button onclick="switchTab('estadisticas')" data-tab="estadisticas" class="mobile-nav-btn min-w-0 px-0.5 flex flex-col items-center justify-center gap-1 text-xs font-medium transition">
+        <i class="fa-solid fa-chart-pie text-xl"></i>
+        <span class="max-w-full truncate leading-tight tracking-tight">Estadísticas</span>
       </button>
-      <button onclick="switchTab('calculadora')" data-tab="calculadora" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
-        <i class="fa-solid fa-calculator text-base"></i>
-        <span>Calculadora</span>
+      <button onclick="switchTab('calculadora')" data-tab="calculadora" class="mobile-nav-btn min-w-0 px-0.5 flex flex-col items-center justify-center gap-1 text-xs font-medium transition">
+        <i class="fa-solid fa-calculator text-xl"></i>
+        <span class="max-w-full truncate leading-tight tracking-tight">Calculadora</span>
       </button>
-      <button onclick="switchTab('configuracion')" data-tab="configuracion" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
-        <i class="fa-solid fa-sliders text-base"></i>
-        <span>Ajustes</span>
+      <button onclick="switchTab('configuracion')" data-tab="configuracion" class="mobile-nav-btn min-w-0 px-0.5 flex flex-col items-center justify-center gap-1 text-xs font-medium transition">
+        <i class="fa-solid fa-sliders text-xl"></i>
+        <span class="max-w-full truncate leading-tight tracking-tight">Ajustes</span>
       </button>
     </div>
   </nav>
@@ -1150,6 +1154,7 @@
       matricula: "2054NLS",
       vin: "LGXCF4CD2T2115017",
       neumaticos: "235/50 R18 101 V",
+      neumaticosMarca: "",
       aseguradora: "Línea Directa",
       datosSeguro: "Todo riesgo (franquicia 240€)",
       validezSeguro: "2027-03-31",
@@ -2477,6 +2482,7 @@
       document.getElementById('cfgMatricula').value = c.matricula || '';
       document.getElementById('cfgVin').value = c.vin || '';
       document.getElementById('cfgNeumaticos').value = c.neumaticos || '';
+      document.getElementById('cfgNeumaticosMarca').value = c.neumaticosMarca || '';
       document.getElementById('cfgAseguradora').value = c.aseguradora || '';
       document.getElementById('cfgDatosSeguro').value = c.datosSeguro || '';
       document.getElementById('cfgValidezSeguro').value = c.validezSeguro || '';
@@ -2513,6 +2519,7 @@
         matricula: document.getElementById('cfgMatricula').value.trim().toUpperCase(),
         vin: document.getElementById('cfgVin').value.trim().toUpperCase(),
         neumaticos: document.getElementById('cfgNeumaticos').value.trim(),
+        neumaticosMarca: document.getElementById('cfgNeumaticosMarca').value.trim(),
         aseguradora: document.getElementById('cfgAseguradora').value.trim(),
         datosSeguro: document.getElementById('cfgDatosSeguro').value.trim(),
         validezSeguro: document.getElementById('cfgValidezSeguro').value,
@@ -2980,6 +2987,7 @@
         ['Matrícula:', cfg.matricula || ''],
         ['VIN:', cfg.vin || ''],
         ['Neumáticos:', cfg.neumaticos || ''],
+        ['Gomas instaladas:', cfg.neumaticosMarca || ''],
         ['Compañía aseguradora:', cfg.aseguradora || ''],
         ['Datos del seguro:', cfg.datosSeguro || ''],
         ['Validez del seguro:', cfg.validezSeguro || ''],
@@ -3745,7 +3753,8 @@
         state.config.capacidadBateria = Number(findVal(['capacidad'], state.config.capacidadBateria)) || 74.8;
         state.config.matricula = String(findVal(['matrícula', 'matricula'], state.config.matricula));
         state.config.vin = String(findVal(['vin', 'bastidor'], state.config.vin));
-        state.config.neumaticos = String(findVal(['neumáticos', 'neumaticos'], state.config.neumaticos));
+        state.config.neumaticos = String(map['neumáticos:'] !== undefined && map['neumáticos:'] !== '' && map['neumáticos:'] !== null ? map['neumáticos:'] : state.config.neumaticos);
+        { const nm = map['instalados (marca/modelo):']; if (nm !== undefined && nm !== null) state.config.neumaticosMarca = String(nm); }
         state.config.aseguradora = String(findVal(['aseguradora'], state.config.aseguradora));
         state.config.datosSeguro = String(findVal(['datos del seguro'], state.config.datosSeguro));
         const valSeg = findVal(['validez'], state.config.validezSeguro);
