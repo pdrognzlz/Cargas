@@ -888,7 +888,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.1, creada por Pedro González</p>
     </section>
 
   </main>
@@ -4324,7 +4324,7 @@
         crossedThreshold = false;
       }, { passive: true });
 
-      document.addEventListener('touchmove', (e) => {
+      const onPullMove = (e) => {
         if (!canPull || isRunningPullSync) return;
 
         const currentY = e.touches[0].clientY;
@@ -4358,7 +4358,23 @@
           crossedThreshold = false;
         }
         if (!pullRaf) pullRaf = requestAnimationFrame(paintPull);
-      }, { passive: false });
+      };
+
+      // Un listener 'touchmove' no pasivo obliga al navegador a esperar al hilo principal en cada gesto de scroll.
+      // Solo se mantiene registrado cuando la página está arriba (único caso en que se puede tirar para sincronizar).
+      let moveAttached = false;
+      const syncMoveListener = () => {
+        const atTop = (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
+        if (atTop && !moveAttached) {
+          document.addEventListener('touchmove', onPullMove, { passive: false });
+          moveAttached = true;
+        } else if (!atTop && moveAttached && !isPulling) {
+          document.removeEventListener('touchmove', onPullMove, { passive: false });
+          moveAttached = false;
+        }
+      };
+      window.addEventListener('scroll', syncMoveListener, { passive: true });
+      syncMoveListener();
 
       const handleTouchEnd = async () => {
         if (!isPulling) {
@@ -4627,6 +4643,7 @@
       let lastY = Math.max(0, window.pageYOffset);
       let accDown = 0, accUp = 0;
       let revealTimer = null;
+      let lastToggle = 0;
 
       const visibleCtl = () => ctls.find(c => c.offsetParent !== null) || null;
 
@@ -4670,28 +4687,26 @@
         if (!isMobileViewport()) { if (ctls.some(c => c.classList.contains('is-collapsed'))) resetAll(); return; }
         const el = visibleCtl();
         if (!el) return;
-        const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         const y = Math.max(0, window.pageYOffset);
         const dy = y - lastY;
         lastY = y;
+        if (dy === 0) return;
 
         if (y <= 4) { accDown = accUp = 0; expand(el); return; }
-        if (y >= maxY - 1 && dy < 0) return; // rebote elástico al llegar al final
+        // rebote elástico al llegar al final (la altura total solo se consulta al subir)
+        if (dy < 0 && y >= document.documentElement.scrollHeight - window.innerHeight - 1) return;
+        const now = performance.now();
         if (dy > 0) {
           accDown += dy; accUp = 0;
-          if (accDown > 12) collapse(el);
-        } else if (dy < 0) {
+          // Pausa mínima entre cambios de diseño para evitar saltos por vaivén durante la inercia
+          if (accDown > 12 && now - lastToggle > 220) { lastToggle = now; collapse(el); }
+        } else {
           accUp += -dy; accDown = 0;
-          if (accUp > 12) expand(el);
+          if (accUp > 12 && now - lastToggle > 220) { lastToggle = now; expand(el); }
         }
       }
 
-      let scrollTicking = false;
-      window.addEventListener('scroll', () => {
-        if (scrollTicking) return;
-        scrollTicking = true;
-        requestAnimationFrame(() => { scrollTicking = false; onScroll(); });
-      }, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', () => { if (!isMobileViewport()) resetAll(); });
     }
 
