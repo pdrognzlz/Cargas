@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Cargas" />
   <meta name="theme-color" content="#0f172a" id="metaThemeColor" />
   <title>Cargas · BYD Atto 3 EVO</title>
-  <script>try{if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark");}catch(e){}</script>
+  <script>try{var __tp=localStorage.getItem("ev_recargas_theme");if(__tp==="dark"||(__tp!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");}catch(e){}</script>
 
   <!-- Fuente Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -152,6 +152,42 @@
     #filterTipoCarga option, #filterUbicacionCarga option, #sortOrderCargas option, #filterCategoriaGasto option, #filterComercioGasto option, #sortOrderGastos option {
       text-align: center;
     }
+    /* Tarjeta de controles fija (buscador, botón y filtros) en Cargas y Gastos: solo se desplazan las tarjetas de la lista */
+    .sticky-controls {
+      --stk-bg: #e2e8f0;
+      position: sticky;
+      top: calc(var(--app-header-h, 64px) + 0.5rem);
+      z-index: 20;
+      box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05), 0 0 0 0.5rem var(--stk-bg);
+    }
+    .dark .sticky-controls {
+      --stk-bg: #020617;
+    }
+    /* Desplegables de filtros en escritorio: el texto se dibuja centrado sobre el propio desplegable */
+    .sel-wrap { display: contents; }
+    .sel-label { display: none; }
+    @media (min-width: 640px) {
+      .sel-wrap { display: inline-flex; position: relative; max-width: 100%; }
+      .sel-wrap > select { color: transparent; text-shadow: none; }
+      .sel-wrap > select option { color: #0f172a; }
+      .dark .sel-wrap > select option { color: #f1f5f9; }
+      .sel-label {
+        display: flex;
+        position: absolute;
+        top: 0; bottom: 0; left: 1.5rem; right: 1.5rem;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        pointer-events: none;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sel-label > span { overflow: hidden; text-overflow: ellipsis; }
+    }
     .modal-backdrop {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -223,7 +259,7 @@
     <!-- ========================================== -->
     <section id="tab-cargas" class="tab-section space-y-4">
       <!-- Barra de controles: Buscador, Filtros, Vista y Botón Nueva Carga -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+      <div class="sticky-controls bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div class="relative flex-1">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -239,22 +275,31 @@
 
         <div id="cargasFiltersBar" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div id="cargasFiltersRow" class="flex flex-wrap items-center gap-2 flex-1">
-            <select id="filterTipoCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="TODOS">Tipo</option>
-              <option value="Doméstica">Doméstica</option>
-              <option value="Lenta">Lenta</option>
-              <option value="Rápida">Rápida</option>
-              <option value="Ultrarrápida">Ultrarrápida</option>
-            </select>
+            <div class="sel-wrap">
+              <select id="filterTipoCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="TODOS">Tipo</option>
+                <option value="Doméstica">Doméstica</option>
+                <option value="Lenta">Lenta</option>
+                <option value="Rápida">Rápida</option>
+                <option value="Ultrarrápida">Ultrarrápida</option>
+              </select>
+              <span class="sel-label" aria-hidden="true"><span data-sel-label-for="filterTipoCarga"></span></span>
+            </div>
 
-            <select id="filterUbicacionCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[180px]">
-              <option value="TODAS">Ubicaciones</option>
-            </select>
+            <div class="sel-wrap">
+              <select id="filterUbicacionCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[180px]">
+                <option value="TODAS">Ubicaciones</option>
+              </select>
+              <span class="sel-label" aria-hidden="true"><span data-sel-label-for="filterUbicacionCarga"></span></span>
+            </div>
 
-            <select id="sortOrderCargas" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="desc">Descendente</option>
-              <option value="asc">Ascendente</option>
-            </select>
+            <div class="sel-wrap">
+              <select id="sortOrderCargas" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="desc">Descendente</option>
+                <option value="asc">Ascendente</option>
+              </select>
+              <span class="sel-label" aria-hidden="true"><span data-sel-label-for="sortOrderCargas"></span></span>
+            </div>
           </div>
 
           <!-- Conmutador Tarjetas / Tabla Excel -->
@@ -319,7 +364,7 @@
     <!-- ========================================== -->
     <section id="tab-gastos" class="tab-section hidden space-y-4">
       <!-- Barra de controles: Buscador, Nuevo Gasto, Filtros y Vista -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+      <div class="sticky-controls bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div class="relative flex-1">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -335,18 +380,27 @@
 
         <div id="gastosFiltersBar" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div id="gastosFiltersRow" class="flex flex-wrap items-center gap-2 flex-1">
-            <select id="filterCategoriaGasto" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="TODAS">Categorías</option>
-            </select>
+            <div class="sel-wrap">
+              <select id="filterCategoriaGasto" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="TODAS">Categorías</option>
+              </select>
+              <span class="sel-label" aria-hidden="true"><span data-sel-label-for="filterCategoriaGasto"></span></span>
+            </div>
 
-            <select id="filterComercioGasto" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[180px]">
-              <option value="TODOS">Comercios</option>
-            </select>
+            <div class="sel-wrap">
+              <select id="filterComercioGasto" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[180px]">
+                <option value="TODOS">Comercios</option>
+              </select>
+              <span class="sel-label" aria-hidden="true"><span data-sel-label-for="filterComercioGasto"></span></span>
+            </div>
 
-            <select id="sortOrderGastos" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="desc">Descendente</option>
-              <option value="asc">Ascendente</option>
-            </select>
+            <div class="sel-wrap">
+              <select id="sortOrderGastos" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="desc">Descendente</option>
+                <option value="asc">Ascendente</option>
+              </select>
+              <span class="sel-label" aria-hidden="true"><span data-sel-label-for="sortOrderGastos"></span></span>
+            </div>
           </div>
 
           <!-- Conmutador Tarjetas / Tabla Excel -->
@@ -673,13 +727,28 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
 
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-            <span class="text-xs text-slate-500 dark:text-slate-400">¿Restaurar las 82 cargas y 6 gastos iniciales del Excel?</span>
-            <button onclick="openResetConfirmModal()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-semibold transition">
-              Restaurar datos base
-            </button>
-          </div>
+      <!-- Apariencia: modo claro / oscuro / automático -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="pb-3 border-b border-slate-100 dark:border-slate-800">
+          <h2 class="text-base font-bold flex items-center gap-2">
+            <i class="fa-solid fa-circle-half-stroke text-emerald-500"></i>
+            <span>Apariencia</span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Elige cómo quieres ver la aplicación. «Automático» se adapta al modo de tu dispositivo.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Modo de visualización">
+          <button type="button" data-theme-opt="light" onclick="setThemePreference('light')" role="radio" class="theme-opt px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-sun"></i><span>Claro</span>
+          </button>
+          <button type="button" data-theme-opt="dark" onclick="setThemePreference('dark')" role="radio" class="theme-opt px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-moon"></i><span>Oscuro</span>
+          </button>
+          <button type="button" data-theme-opt="auto" onclick="setThemePreference('auto')" role="radio" class="theme-opt px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-circle-half-stroke"></i><span>Automático</span>
+          </button>
         </div>
       </div>
 
@@ -690,7 +759,7 @@
             <h2 class="text-base font-bold flex items-center gap-2 flex-wrap">
               <i class="fa-brands fa-github text-lg"></i>
               <span>Base de Datos Excel Online (<code class="text-emerald-600 dark:text-emerald-400">Recargas.xlsx</code> en GitHub)</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">v2.3</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">v0.9</span>
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Mantén tu archivo Excel real sincronizado online en tu repositorio de GitHub o expórtalo/impórtalo en cualquier momento.
@@ -878,14 +947,15 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Hora de fin *</label>
-            <input type="time" id="cargaHoraFin" required oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Hora de fin</label>
+            <input type="time" id="cargaHoraFin" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">% Batería final *</label>
-            <input type="number" id="cargaBatFinal" required min="0" max="100" step="1" placeholder="Ej. 85" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">% Batería final</label>
+            <input type="number" id="cargaBatFinal" min="0" max="100" step="1" placeholder="Ej. 85" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
         </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1.5">Si la carga aún no ha terminado, deja vacíos la hora de fin y el % final: quedará «en curso» y no contará en las estadísticas hasta que los añadas.</p>
 
         <!-- Ajustes manuales opcionales -->
         <details class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-3">
@@ -1303,6 +1373,13 @@
       return 0.11;
     }
 
+    // Una carga está "en curso" mientras le falte la hora de fin o el % de batería final
+    function isCargaEnCurso(c) {
+      const sinHora = c.horaFin === null || c.horaFin === undefined || String(c.horaFin).trim() === '';
+      const sinBat = c.batFinal === null || c.batFinal === undefined || c.batFinal === '' || Number.isNaN(Number(c.batFinal));
+      return sinHora || sinBat;
+    }
+
     function getChronologicalCargasWithCalcs() {
       const cap = Number(state.config.capacidadBateria) || 74.8;
 
@@ -1316,8 +1393,28 @@
         return (a.id || 0) - (b.id || 0);
       });
 
+      // La carga anterior de referencia es siempre la última carga finalizada (las "en curso" no cuentan)
+      let prevDone = null;
       return sorted.map((c, idx) => {
-        const prev = idx > 0 ? sorted[idx - 1] : null;
+        if (isCargaEnCurso(c)) {
+          return {
+            ...c,
+            numOrden: idx + 1,
+            enCurso: true,
+            totalCargadoPct: null,
+            energiaBateria: null,
+            energiaCargador: null,
+            hasManualRed: false,
+            duracionHoras: null,
+            potenciaMedia: null,
+            costeTotal: null,
+            distancia: null,
+            batUsadaPct: null,
+            consumo: null,
+            autonomia100: null
+          };
+        }
+        const prev = prevDone;
         const batInicial = Number(c.batInicial) || 0;
         const batFinal = Number(c.batFinal) || 0;
         const precio = Number(c.precio) || 0;
@@ -1365,9 +1462,11 @@
           autonomia100 = distancia / (batUsadaPct / 100);
         }
 
+        prevDone = c;
         return {
           ...c,
           numOrden: idx + 1,
+          enCurso: false,
           totalCargadoPct,
           energiaBateria,
           energiaCargador,
@@ -1383,7 +1482,9 @@
       });
     }
 
-    function computeAllStatistics(calcCargas) {
+    function computeAllStatistics(calcCargasAll) {
+      // Las cargas "en curso" no se tienen en cuenta en las estadísticas hasta que se completan
+      const calcCargas = (calcCargasAll || []).filter(c => !c.enCurso);
       const N = calcCargas.length;
       const totalRed = calcCargas.reduce((acc, c) => acc + (c.energiaCargador || 0), 0);
       const totalBateria = calcCargas.reduce((acc, c) => acc + (c.energiaBateria || 0), 0);
@@ -1522,6 +1623,7 @@
       renderEstadisticas(calcCargas, stats);
       renderCalculadora();
       populateConfigForm();
+      syncSelectLabels();
     }
 
     function updateHeaderInfo() {
@@ -1611,6 +1713,104 @@
       }
     }
 
+    function renderCargaEnCursoCard(c) {
+      const isExpanded = expandedCards.has(c.id);
+      const sinHora = !c.horaFin || String(c.horaFin).trim() === '';
+      const sinBat = c.batFinal === null || c.batFinal === undefined || c.batFinal === '';
+      const faltan = [sinHora ? 'la hora de fin' : null, sinBat ? 'el % de batería final' : null].filter(Boolean).join(' y ');
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-emerald-500 shadow-lg shadow-emerald-500/25 overflow-hidden transition">
+          <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-4 py-2 flex items-center justify-between gap-3">
+            <span class="flex items-center gap-2 text-xs sm:text-[13px] font-extrabold uppercase tracking-wider">
+              <span class="relative flex h-2.5 w-2.5 shrink-0"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span></span>
+              <i class="fa-solid fa-bolt"></i>
+              <span>Carga en curso</span>
+            </span>
+            <span class="text-[10px] sm:text-[11px] font-semibold opacity-95 text-right leading-tight">Aún no cuenta en las estadísticas</span>
+          </div>
+          <div onclick="toggleCardExpand(${c.id})" class="p-4 cursor-pointer bg-emerald-50/50 dark:bg-emerald-500/5 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-bold text-slate-400">${c.numOrden}</span>
+                  <span class="font-bold text-sm sm:text-base truncate">${escapeHtml(c.ubicacion)}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getTipoBadgeClasses(c.tipo)}">${escapeHtml(c.tipo)}</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <span><i class="fa-regular fa-calendar mr-1"></i>${fmtDateES(c.fecha)}</span>
+                  <span><i class="fa-solid fa-road mr-1"></i>${fmtInt(c.odo)} km</span>
+                  <span><i class="fa-regular fa-clock mr-1"></i>${c.horaInicio} → ${sinHora ? '…' : c.horaFin}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="inline-block font-extrabold text-base sm:text-lg text-emerald-600 dark:text-emerald-400">EN CURSO</span>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Pendiente de finalizar</p>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-emerald-500/20 flex items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="font-semibold text-slate-600 dark:text-slate-300 shrink-0">${c.batInicial}% → ${sinBat ? '…' : c.batFinal + '%'}</span>
+                <div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden max-w-[70px] sm:max-w-[130px] relative">
+                  <div class="h-full bg-emerald-400/70 absolute left-0 top-0 animate-pulse" style="width:${Math.min(100, Math.max(0, Number(c.batInicial) || 0))}%"></div>
+                </div>
+              </div>
+              <i id="cardChevron-${c.id}" class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-slate-400 text-xs"></i>
+            </div>
+          </div>
+
+          <div id="cardDetail-${c.id}" class="${isExpanded ? '' : 'hidden'} px-4 pb-4 pt-2 bg-emerald-50/60 dark:bg-emerald-500/5 border-t border-emerald-500/20">
+            <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-2.5"><i class="fa-solid fa-circle-info mr-1"></i>Edita la carga y añade ${faltan} para finalizarla y que cuente en las estadísticas.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
+                <span class="text-[10px] text-slate-400 block">Precio del kWh</span>
+                <span class="font-bold">${fmtPriceKwh(c.precio)}</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
+                <span class="text-[10px] text-slate-400 block">Hora de inicio</span>
+                <span class="font-bold">${c.horaInicio}</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
+                <span class="text-[10px] text-slate-400 block">% Batería inicial</span>
+                <span class="font-bold">${c.batInicial}%</span>
+              </div>
+              <div class="col-span-2 sm:col-span-1 flex items-center justify-end gap-2 pt-1">
+                <button onclick="openCargaModal(${c.id})" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-700 font-semibold text-xs flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-pen"></i> Editar
+                </button>
+                <button onclick="confirmDeleteCarga(${c.id})" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 font-semibold text-xs flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-trash"></i> Eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderCargaEnCursoRow(c) {
+      const sinHora = !c.horaFin || String(c.horaFin).trim() === '';
+      const sinBat = c.batFinal === null || c.batFinal === undefined || c.batFinal === '';
+      return `
+        <tr class="bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100/70 dark:hover:bg-emerald-500/15 transition">
+          <td class="px-3 py-2 font-semibold text-slate-400">${c.numOrden}</td>
+          <td class="px-3 py-2">${fmtDateES(c.fecha)}</td>
+          <td class="px-3 py-2 text-right font-medium">${fmtInt(c.odo)}</td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getTipoBadgeClasses(c.tipo)}">${escapeHtml(c.tipo)}</span></td>
+          <td class="px-3 py-2 font-medium">${escapeHtml(c.ubicacion)}</td>
+          <td class="px-3 py-2 text-right">${Number(c.precio) === 0 ? '0,00' : fmtNum(c.precio, 4)}</td>
+          <td class="px-3 py-2 text-center">${c.horaInicio}</td>
+          <td class="px-3 py-2 text-right">${c.batInicial}%</td>
+          <td class="px-3 py-2 text-center">${sinHora ? '—' : c.horaFin}</td>
+          <td class="px-3 py-2 text-right font-semibold">${sinBat ? '—' : c.batFinal + '%'}</td>
+          <td colspan="10" class="px-3 py-2 text-center">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold uppercase tracking-wider"><i class="fa-solid fa-bolt"></i> Carga en curso · no cuenta en estadísticas</span>
+          </td>
+          <td class="px-3 py-2 text-center">
+            <button onclick="openCargaModal(${c.id})" class="text-emerald-600 hover:underline mr-2" title="Editar"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="confirmDeleteCarga(${c.id})" class="text-rose-500 hover:underline" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`;
+    }
+
     function renderCargas(preCalc, preStats) {
       const calcCargas = preCalc || getChronologicalCargasWithCalcs();
       const stats = preStats || computeAllStatistics(calcCargas);
@@ -1634,7 +1834,8 @@
         filtered = [...filtered].reverse();
       }
 
-      document.getElementById('cargasCountLabel').textContent = `Mostrando ${filtered.length} de ${calcCargas.length} cargas`;
+      const nEnCurso = calcCargas.filter(c => c.enCurso).length;
+      document.getElementById('cargasCountLabel').textContent = `Mostrando ${filtered.length} de ${calcCargas.length} cargas` + (nEnCurso ? ` · ${nEnCurso} en curso` : '');
 
       // Render Tarjetas
       const cardsContainer = document.getElementById('cargasCardsContainer');
@@ -1646,6 +1847,7 @@
           </div>`;
       } else {
         cardsContainer.innerHTML = filtered.map(c => {
+          if (c.enCurso) return renderCargaEnCursoCard(c);
           const isExpanded = expandedCards.has(c.id);
           const isFree = Number(c.costeTotal) === 0;
           return `
@@ -1735,7 +1937,7 @@
 
       // Render Tabla Excel
       const tbody = document.getElementById('cargasTableBody');
-      tbody.innerHTML = filtered.map(c => `
+      tbody.innerHTML = filtered.map(c => c.enCurso ? renderCargaEnCursoRow(c) : `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
           <td class="px-3 py-2 font-semibold text-slate-400">${c.numOrden}</td>
           <td class="px-3 py-2">${fmtDateES(c.fecha)}</td>
@@ -1780,6 +1982,7 @@
           <td></td>
         </tr>
       `;
+      syncSelectLabels();
     }
 
     function setGastosView(mode) {
@@ -1961,7 +2164,8 @@
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
 
-    function renderEstadisticas(calcCargas, stats) {
+    function renderEstadisticas(calcCargasAll, stats) {
+      const calcCargas = calcCargasAll.filter(c => !c.enCurso);
       const compName = state.config.combustion?.nombre || 'Combustión';
       document.getElementById('statCompCarName').textContent = compName;
       document.getElementById('statAhorroCombustion').textContent = fmtEur(stats.ahorroCombustion);
@@ -2322,8 +2526,8 @@
         document.getElementById('cargaPrecio').value = item.precio;
         document.getElementById('cargaHoraInicio').value = item.horaInicio;
         document.getElementById('cargaBatInicial').value = item.batInicial;
-        document.getElementById('cargaHoraFin').value = item.horaFin;
-        document.getElementById('cargaBatFinal').value = item.batFinal;
+        document.getElementById('cargaHoraFin').value = item.horaFin || '';
+        document.getElementById('cargaBatFinal').value = item.batFinal ?? '';
         document.getElementById('cargaEnergiaManual').value = item.energiaCargadorManual ?? '';
         document.getElementById('cargaDistanciaManual').value = item.distanciaManual ?? '';
         document.getElementById('cargaBatUsadaManual').value = item.batUsadaManual ?? '';
@@ -2405,9 +2609,11 @@
       const tipo = document.getElementById('cargaTipo').value;
       const precio = Number(document.getElementById('cargaPrecio').value) || 0;
       const batIni = Number(document.getElementById('cargaBatInicial').value) || 0;
-      const batFin = Number(document.getElementById('cargaBatFinal').value) || 0;
+      const batFinRaw = document.getElementById('cargaBatFinal').value;
+      const batFin = Number(batFinRaw) || 0;
       const hIni = document.getElementById('cargaHoraInicio').value;
       const hFin = document.getElementById('cargaHoraFin').value;
+      const enCurso = batFinRaw === '' || hFin === '';
       const odo = Number(document.getElementById('cargaOdo').value) || 0;
       const manRed = document.getElementById('cargaEnergiaManual').value;
       const manDist = document.getElementById('cargaDistanciaManual').value;
@@ -2423,13 +2629,23 @@
 
       // Buscar carga previa para estimar distancia y consumo
       const editId = Number(document.getElementById('cargaIdInput').value) || null;
-      const calcCargas = getChronologicalCargasWithCalcs().filter(c => c.id !== editId);
+      const calcCargas = getChronologicalCargasWithCalcs().filter(c => c.id !== editId && !c.enCurso);
       const prev = calcCargas.length > 0 ? calcCargas[calcCargas.length - 1] : null;
 
       let dist = manDist !== '' ? Number(manDist) : (prev && odo > 0 ? odo - prev.odo : null);
       let usada = manUsada !== '' ? Number(manUsada) : (prev ? prev.batFinal - batIni : null);
       let cons = (dist && dist > 0 && usada && usada > 0) ? (((usada / 100) * cap) / (dist / 100)) : null;
 
+      if (enCurso) {
+        // Carga en curso: aún no hay datos finales para calcular
+        document.getElementById('prevBatInfo').textContent = 'En curso';
+        document.getElementById('prevRedInfo').textContent = '—';
+        document.getElementById('prevCosteInfo').textContent = '—';
+        document.getElementById('prevTiempoPot').textContent = '—';
+        document.getElementById('prevDistInfo').textContent = '—';
+        document.getElementById('prevConsumoInfo').textContent = '—';
+        return;
+      }
       document.getElementById('prevBatInfo').textContent = `${pct >= 0 ? '+' : ''}${pct}% (${fmtNum(eBat, 2)} kWh)`;
       document.getElementById('prevRedInfo').textContent = `${fmtNum(eRed, 2)} kWh`;
       document.getElementById('prevCosteInfo').textContent = fmtEur(coste);
@@ -2442,9 +2658,10 @@
       e.preventDefault();
       const editIdRaw = document.getElementById('cargaIdInput').value;
       const batIni = Number(document.getElementById('cargaBatInicial').value);
-      const batFin = Number(document.getElementById('cargaBatFinal').value);
+      const batFinRaw = document.getElementById('cargaBatFinal').value;
+      const batFin = batFinRaw === '' ? null : Number(batFinRaw);
 
-      if (batFin < batIni) {
+      if (batFin !== null && batFin < batIni) {
         showToast('El % de batería final debe ser mayor o igual al inicial', 'error');
         return;
       }
@@ -2461,7 +2678,7 @@
         ubicacion: document.getElementById('cargaUbicacion').value.trim(),
         precio: Number(document.getElementById('cargaPrecio').value) || 0,
         horaInicio: document.getElementById('cargaHoraInicio').value,
-        horaFin: document.getElementById('cargaHoraFin').value,
+        horaFin: document.getElementById('cargaHoraFin').value || '',
         batInicial: batIni,
         batFinal: batFin,
         energiaCargadorManual: manRed !== '' && Number(manRed) > 0 ? Number(manRed) : null,
@@ -2469,13 +2686,18 @@
         batUsadaManual: manUsada !== '' ? Number(manUsada) : null
       };
 
+      const quedaEnCurso = isCargaEnCurso(record);
       if (editIdRaw) {
         const idx = state.cargas.findIndex(c => c.id === Number(editIdRaw));
+        const eraEnCurso = idx !== -1 && isCargaEnCurso(state.cargas[idx]);
         if (idx !== -1) state.cargas[idx] = record;
-        showToast('Carga actualizada correctamente');
+        if (eraEnCurso && !quedaEnCurso) showToast('Carga finalizada: ya cuenta en las estadísticas');
+        else if (quedaEnCurso) showToast('Carga actualizada · sigue en curso', 'info');
+        else showToast('Carga actualizada correctamente');
       } else {
         state.cargas.push(record);
-        showToast('Nueva carga añadida');
+        if (quedaEnCurso) showToast('Carga guardada como «en curso»', 'info');
+        else showToast('Nueva carga añadida');
       }
 
       closeCargaModal();
@@ -2598,22 +2820,6 @@
       );
     }
 
-    function openResetConfirmModal() {
-      openConfirmModal(
-        'Restaurar datos originales',
-        'Se restaurarán las 82 cargas, los 6 gastos y la configuración original del BYD Atto 3 EVO del Excel.',
-        () => {
-          state.cargas = JSON.parse(JSON.stringify(INITIAL_CARGAS));
-          state.gastos = JSON.parse(JSON.stringify(INITIAL_GASTOS));
-          state.config = JSON.parse(JSON.stringify(INITIAL_CONFIG));
-          state.calculadora = [...INITIAL_CALCULADORA];
-          persistLocalState(true);
-          refreshAllUI();
-          showToast('Datos originales de Recargas.xlsx restaurados');
-        }
-      );
-    }
-
     // =========================================================================
     // 7. GENERACIÓN Y EXPORTACIÓN DEL ARCHIVO EXCEL (5 HOJAS)
     // =========================================================================
@@ -2632,7 +2838,12 @@
         'Consumo (kWh/100km)', 'Autonomía 100% (km)',
         'Manual Red (kWh)', 'Manual Distancia (km)', 'Manual % Usada'
       ];
-      const cargasRows = calcCargas.map(c => [
+      const cargasRows = calcCargas.map(c => c.enCurso ? [
+        c.numOrden, c.fecha, c.odo, c.tipo, c.ubicacion, Number(c.precio) || 0,
+        c.horaInicio, c.batInicial, c.horaFin || '', c.batFinal ?? '',
+        ...Array(10).fill(''),
+        c.energiaCargadorManual ?? '', c.distanciaManual ?? '', c.batUsadaManual ?? ''
+      ] : [
         c.numOrden,
         c.fecha,
         c.odo,
@@ -3546,8 +3757,10 @@
             const precio = Number(r[offset + 4]) || 0;
             const horaInicio = normalizeExcelTime(r[offset + 5]);
             const batInicial = normalizePctValue(r[offset + 6]);
-            const horaFin = normalizeExcelTime(r[offset + 7]);
-            const batFinal = normalizePctValue(r[offset + 8]);
+            // Hora de fin y % final vacíos = carga "en curso"
+            const finVacio = (v) => v === null || v === undefined || String(v).trim() === '';
+            const horaFin = finVacio(r[offset + 7]) ? '' : normalizeExcelTime(r[offset + 7]);
+            const batFinal = finVacio(r[offset + 8]) ? null : normalizePctValue(r[offset + 8]);
 
             // Detectar si trae columnas explícitas de manual o si comparamos energía red vs fórmula
             let energiaCargadorManual = null;
@@ -3558,7 +3771,7 @@
               energiaCargadorManual = r[offset + 19] !== null && r[offset + 19] !== '' ? Number(r[offset + 19]) : null;
               distanciaManual = r[offset + 20] !== null && r[offset + 20] !== '' ? Number(r[offset + 20]) : null;
               batUsadaManual = r[offset + 21] !== null && r[offset + 21] !== '' ? Number(r[offset + 21]) : null;
-            } else if (r[offset + 9] !== null && r[offset + 9] !== '') {
+            } else if (r[offset + 9] !== null && r[offset + 9] !== '' && batFinal !== null) {
               // Comparar con cálculo teórico para preservar lecturas reales del poste en el Excel original
               const eRedCol = Number(r[offset + 9]);
               const eBatTeorica = ((batFinal - batInicial) / 100) * (state.config.capacidadBateria || 74.8);
@@ -3719,15 +3932,86 @@
       }
     }
 
-    // El modo claro/oscuro sigue automáticamente al del dispositivo (Windows, macOS, iOS, Android...)
+    // Preferencia de apariencia: 'light' | 'dark' | 'auto' (sigue al sistema). Se guarda solo en este dispositivo.
+    function getThemePreference() {
+      try {
+        const v = localStorage.getItem(THEME_KEY);
+        return (v === 'light' || v === 'dark') ? v : 'auto';
+      } catch (e) {
+        return 'auto';
+      }
+    }
+
+    function systemPrefersDark() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+
+    function applyThemePreference() {
+      const pref = getThemePreference();
+      applyTheme(pref === 'dark' || (pref === 'auto' && systemPrefersDark()));
+    }
+
+    function updateThemeSelectorUI() {
+      const pref = getThemePreference();
+      const base = 'theme-opt px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition';
+      const on = base + ' border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+      const off = base + ' border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-500/50';
+      document.querySelectorAll('[data-theme-opt]').forEach(btn => {
+        const active = btn.dataset.themeOpt === pref;
+        btn.className = active ? on : off;
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+    }
+
+    function setThemePreference(mode) {
+      try {
+        if (mode === 'light' || mode === 'dark') localStorage.setItem(THEME_KEY, mode);
+        else localStorage.removeItem(THEME_KEY);
+      } catch (e) {}
+      applyThemePreference();
+      updateThemeSelectorUI();
+    }
+
+    // Aplica la preferencia guardada y, en modo automático, sigue al del dispositivo (Windows, macOS, iOS, Android...)
     function initAutoTheme() {
-      try { localStorage.removeItem(THEME_KEY); } catch (e) {}
+      applyThemePreference();
+      updateThemeSelectorUI();
       if (!window.matchMedia) return;
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      applyTheme(mq.matches);
-      const onChange = (e) => applyTheme(e.matches);
+      const onChange = () => { if (getThemePreference() === 'auto') applyThemePreference(); };
       if (mq.addEventListener) mq.addEventListener('change', onChange);
       else if (mq.addListener) mq.addListener(onChange);
+    }
+
+    // Altura real de la cabecera (para que las tarjetas de controles fijas queden justo debajo)
+    function setupHeaderHeightVar() {
+      const hdr = document.querySelector('header');
+      if (!hdr) return;
+      const upd = () => document.documentElement.style.setProperty('--app-header-h', hdr.offsetHeight + 'px');
+      upd();
+      window.addEventListener('resize', upd);
+      if (window.ResizeObserver) new ResizeObserver(upd).observe(hdr);
+    }
+
+    // Texto centrado de los desplegables de filtros en escritorio
+    function syncSelectLabels() {
+      document.querySelectorAll('.sel-wrap > select').forEach(sel => {
+        const lbl = document.querySelector('[data-sel-label-for="' + sel.id + '"]');
+        if (!lbl) return;
+        const opt = sel.options[sel.selectedIndex];
+        const txt = opt ? opt.textContent : '';
+        if (lbl.textContent !== txt) lbl.textContent = txt;
+      });
+    }
+
+    function setupSelectLabels() {
+      syncSelectLabels();
+      document.addEventListener('change', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.sel-wrap')) syncSelectLabels();
+      });
+      document.querySelectorAll('.sel-wrap > select').forEach(sel => {
+        new MutationObserver(syncSelectLabels).observe(sel, { childList: true, subtree: true, characterData: true });
+      });
     }
 
     function setupIOSPWAAssets() {
@@ -4035,6 +4319,8 @@
     async function initApp() {
       // Tema inicial
       initAutoTheme();
+      setupHeaderHeightVar();
+      setupSelectLabels();
 
       // Icono y Manifest para Safari iOS "Añadir a pantalla de inicio"
       setupIOSPWAAssets();
