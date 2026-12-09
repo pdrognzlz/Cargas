@@ -63,7 +63,7 @@
       * { scrollbar-width: none; }
       *::-webkit-scrollbar { display: none; width: 0; height: 0; }
       body {
-        padding-top: calc(var(--app-header-h, 4.75rem) + 24px); /* + 16px (pt-4 del main) = el contenido empieza 40px bajo la cabecera */
+        padding-top: calc(var(--app-header-h, 4.75rem) - 6px); /* + 16px (pt-4 del main) = el contenido empieza 10px bajo la cabecera */
       }
     }
     @media (min-width: 768px) {
@@ -900,7 +900,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.8, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.9, creada por Pedro González</p>
     </section>
 
   </main>
@@ -4518,8 +4518,7 @@
   </script>
 
   <script>
-    // Posición del botón flotante (+) SOLO en móvil: borde inferior 20px por encima de la barra de pestañas
-    // y borde derecho a 20px del borde derecho de la pantalla visible. En escritorio se usa el CSS original.
+    // Posición del botón flotante (+) SOLO en móvil: posición fija (no se recalcula al hacer scroll), solo al cargar o cambiar tamaño/orientación. En escritorio se usa el CSS original.
     function positionFabs() {
       const fabs = document.querySelectorAll('.fab-add');
       const nav = document.querySelector('body > nav.fixed.bottom-0');
@@ -4527,20 +4526,17 @@
       fabs.forEach(fab => {
         if (!mobile) { fab.style.left = fab.style.top = fab.style.right = fab.style.bottom = ''; return; }
         const size = 56; // 3.5rem
-        const vv = window.visualViewport;
-        const vw = vv ? vv.width : document.documentElement.clientWidth;
-        const offX = vv ? vv.offsetLeft : 0;
+        const vw = document.documentElement.clientWidth;
         const navTop = nav.getBoundingClientRect().top;
         fab.style.right = 'auto';
         fab.style.bottom = 'auto';
-        fab.style.left = (offX + vw - 20 - size) + 'px';
-        fab.style.top = (navTop - 20 - size) + 'px';
+        fab.style.left = (vw - size) + 'px'; // 0px del borde derecho (20px + 20px a la derecha)
+        fab.style.top = (navTop - 10 - size) + 'px'; // 10px sobre la barra (20px - 10px abajo)
       });
     }
     window.addEventListener('load', positionFabs);
     window.addEventListener('resize', positionFabs);
     window.addEventListener('orientationchange', positionFabs);
-    if (window.visualViewport) { visualViewport.addEventListener('resize', positionFabs); visualViewport.addEventListener('scroll', positionFabs); }
     positionFabs();
   </script>
 </body>
