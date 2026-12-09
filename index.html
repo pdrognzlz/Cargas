@@ -1,4 +1,4 @@
-<!-- EV Recargas WebApp PWA -->
+<!-- Cargas WebApp PWA -->
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="EV Recargas" />
+  <meta name="apple-mobile-web-app-title" content="Cargas" />
   <meta name="theme-color" content="#0f172a" id="metaThemeColor" />
-  <title>EV Recargas · BYD Atto 3 EVO</title>
+  <title>Cargas · BYD Atto 3 EVO</title>
   <script>try{if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark");}catch(e){}</script>
 
   <!-- Fuente Inter -->
@@ -146,7 +146,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen">
+<body class="bg-slate-200 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen">
 
   <!-- CABECERA SUPERIOR -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 safe-top-header">
@@ -158,7 +158,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
-            <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1F5FD6]">2054NLS</span>
+            <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Control de Cargas y Gastos</p>
         </div>
@@ -1126,6 +1126,7 @@
     let activeTab = 'cargas';
     let cargasViewMode = 'cards'; // 'cards' | 'table'
     let expandedCards = new Set();
+    let expandedGastos = new Set();
     let syncTimeout = null;
     let isSyncingNow = false;
     let queuedAutoPush = false;
@@ -1711,6 +1712,19 @@
       `;
     }
 
+    function toggleGastoExpand(id) {
+      if (expandedGastos.has(id)) expandedGastos.delete(id);
+      else expandedGastos.add(id);
+      const el = document.getElementById(`gastoDetail-${id}`);
+      if (el) el.classList.toggle('hidden');
+      const ch = document.getElementById(`gastoChevron-${id}`);
+      if (ch) {
+        const open = expandedGastos.has(id);
+        ch.classList.toggle('fa-chevron-up', open);
+        ch.classList.toggle('fa-chevron-down', !open);
+      }
+    }
+
     function toggleCardExpand(id) {
       if (expandedCards.has(id)) expandedCards.delete(id);
       else expandedCards.add(id);
@@ -1770,34 +1784,39 @@
         return;
       }
 
-      container.innerHTML = filtered.map(g => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1 min-w-0 sm:flex-1">
+      container.innerHTML = filtered.map(g => {
+        const isOpen = expandedGastos.has(g.id);
+        return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div onclick="toggleGastoExpand(${g.id})" class="p-4 cursor-pointer hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap min-w-0">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">${escapeHtml(g.categoria)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">${escapeHtml(g.categoria)}</span>
                 <span class="font-bold text-sm sm:text-base">${escapeHtml(g.comercio)}</span>
               </div>
-              <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap pt-0.5">
-                <span><i class="fa-regular fa-calendar mr-1"></i>${fmtDateES(g.fecha)}</span>
-                <span><i class="fa-solid fa-road mr-1"></i>${fmtInt(g.odo)} km</span>
-              </div>
+              <span class="text-lg font-extrabold text-slate-900 dark:text-white shrink-0 leading-tight">${fmtEur(g.precio)}</span>
             </div>
-            ${g.observaciones ? `<p class="text-xs text-slate-600 dark:text-slate-300 pt-1">${escapeHtml(g.observaciones)}</p>` : ''}
+            <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <span><i class="fa-regular fa-calendar mr-1"></i>${fmtDateES(g.fecha)}</span>
+              <span><i class="fa-solid fa-road mr-1"></i>${fmtInt(g.odo)} km</span>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-start justify-between gap-3">
+              <p class="text-xs text-slate-600 dark:text-slate-300 min-w-0">${g.observaciones ? escapeHtml(g.observaciones) : ''}</p>
+              <i id="gastoChevron-${g.id}" class="fa-solid fa-chevron-${isOpen ? 'up' : 'down'} text-slate-400 text-xs shrink-0 mt-0.5"></i>
+            </div>
           </div>
-          <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 border-t sm:border-t-0 pt-2.5 sm:pt-0 border-slate-100 dark:border-slate-800">
-            <span class="text-lg font-extrabold text-slate-900 dark:text-white">${fmtEur(g.precio)}</span>
-            <div class="flex items-center gap-2">
-              <button onclick="openGastoModal(${g.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center gap-1">
+          <div id="gastoDetail-${g.id}" class="${isOpen ? '' : 'hidden'} px-4 pb-4 pt-3 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-end gap-2">
+              <button onclick="openGastoModal(${g.id})" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-700 font-semibold text-xs flex items-center gap-1.5">
                 <i class="fa-solid fa-pen"></i> Editar
               </button>
-              <button onclick="confirmDeleteGasto(${g.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1">
-                <i class="fa-solid fa-trash"></i>
+              <button onclick="confirmDeleteGasto(${g.id})" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 font-semibold text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-trash"></i> Eliminar
               </button>
             </div>
           </div>
         </div>
-      `).join('');
+      `;}).join('');
     }
 
     // =========================================================================
@@ -3627,8 +3646,8 @@
 
         // Manifest PWA dinámico vía Blob
         const manifest = {
-          name: 'EV Recargas · Control Coche Eléctrico',
-          short_name: 'EV Recargas',
+          name: 'Cargas',
+          short_name: 'Cargas',
           description: 'Registro de cargas, gastos y estadísticas EV sincronizado con Excel',
           start_url: './',
           display: 'standalone',
@@ -3954,4 +3973,4 @@
   </script>
 </body>
 </html>
-<!-- Fin EV Recargas -->
+<!-- Fin Cargas -->
