@@ -188,6 +188,24 @@
       }
       .sel-label > span { overflow: hidden; text-overflow: ellipsis; }
     }
+    /* ===== Solo móvil: deslizar tarjeta para eliminar + controles que se contraen al hacer scroll ===== */
+    .swipe-row { position: relative; }
+    .swipe-del {
+      display: none;
+      position: absolute; top: 0; bottom: 0; right: 0; width: 5.5rem;
+      border-radius: 1rem;
+      align-items: center; justify-content: center; flex-direction: column; gap: 0.2rem;
+      background: #e11d48; color: #fff; font-size: 11px; font-weight: 700;
+      border: 0; cursor: pointer;
+    }
+    .swipe-del i { font-size: 1.05rem; }
+    @media (max-width: 639px) {
+      .swipe-row .swipe-front { touch-action: pan-y; will-change: transform; }
+      .swipe-row.swipe-active .swipe-del { display: flex; }
+      .sticky-controls.is-collapsed .ctl-collapsible { display: none; }
+      .sticky-controls.ctl-reveal .ctl-collapsible { animation: ctlFadeIn .22s ease both; }
+      @keyframes ctlFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    }
     .modal-backdrop {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -261,7 +279,7 @@
       <!-- Barra de controles: Buscador, Filtros, Vista y Botón Nueva Carga -->
       <div class="sticky-controls bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          <div class="relative flex-1">
+          <div class="relative flex-1 ctl-collapsible">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
             <input type="text" id="searchCargas" oninput="renderCargas()" placeholder="Buscar ubicación, fecha u ODO..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
           </div>
@@ -273,7 +291,7 @@
           </div>
         </div>
 
-        <div id="cargasFiltersBar" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+        <div id="cargasFiltersBar" class="ctl-collapsible flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div id="cargasFiltersRow" class="flex flex-wrap items-center gap-2 flex-1">
             <div class="sel-wrap">
               <select id="filterTipoCarga" onchange="renderCargas()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -366,7 +384,7 @@
       <!-- Barra de controles: Buscador, Nuevo Gasto, Filtros y Vista -->
       <div class="sticky-controls bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          <div class="relative flex-1">
+          <div class="relative flex-1 ctl-collapsible">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
             <input type="text" id="searchGastos" oninput="renderGastos()" placeholder="Buscar comercio o nota..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
           </div>
@@ -378,7 +396,7 @@
           </div>
         </div>
 
-        <div id="gastosFiltersBar" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+        <div id="gastosFiltersBar" class="ctl-collapsible flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div id="gastosFiltersRow" class="flex flex-wrap items-center gap-2 flex-1">
             <div class="sel-wrap">
               <select id="filterCategoriaGasto" onchange="renderGastos()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -1933,6 +1951,7 @@
               </div>
             </div>`;
         }).join('');
+        applySwipeRows(cardsContainer, filtered.map(c => c.id), 'carga');
       }
 
       // Render Tabla Excel
@@ -2150,6 +2169,7 @@
           </div>
         </div>
       `;}).join('');
+      applySwipeRows(container, filtered.map(g => g.id), 'gasto');
     }
 
     // =========================================================================
@@ -3917,6 +3937,7 @@
           : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 transition';
       });
 
+      if (window.__resetStickyControls) window.__resetStickyControls();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -4385,6 +4406,206 @@
         await loadServerExcel(false);
       }
     }
+
+
+    // =========================================================================
+    // SOLO MÓVIL: deslizar tarjeta a la izquierda para eliminar (con confirmación)
+    // =========================================================================
+    const SWIPE_OPEN_W = 88; // px (5.5rem)
+    const isMobileViewport = () => window.matchMedia('(max-width: 639px)').matches;
+    let swipeOpenRow = null;
+    let swipeSuppressClickUntil = 0;
+
+    function applySwipeRows(container, ids, kind) {
+      if (!container) return;
+      const kids = Array.from(container.children);
+      if (kids.length !== ids.length) return;
+      swipeOpenRow = null;
+      kids.forEach((card, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'swipe-row';
+        wrap.dataset.kind = kind;
+        wrap.dataset.id = String(ids[i]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swipe-del';
+        btn.setAttribute('aria-label', kind === 'carga' ? 'Eliminar carga' : 'Eliminar gasto');
+        btn.innerHTML = '<i class="fa-solid fa-trash"></i><span>Eliminar</span>';
+        card.classList.add('swipe-front');
+        container.replaceChild(wrap, card);
+        wrap.appendChild(btn);
+        wrap.appendChild(card);
+      });
+    }
+
+    function swipeSetX(row, x, animate) {
+      const front = row.querySelector('.swipe-front');
+      if (!front) return;
+      front.style.transition = animate ? 'transform .22s ease' : 'none';
+      front.style.transform = x ? `translateX(${x}px)` : '';
+      if (x < 0) row.classList.add('swipe-active');
+      else if (animate) setTimeout(() => { if (!row._open) row.classList.remove('swipe-active'); }, 230);
+      else row.classList.remove('swipe-active');
+    }
+
+    function swipeClose(row, animate = true) {
+      if (!row) return;
+      row._open = false;
+      swipeSetX(row, 0, animate);
+      if (swipeOpenRow === row) swipeOpenRow = null;
+    }
+
+    function setupSwipeToDelete() {
+      ['cargasCardsContainer', 'gastosListContainer'].forEach(cid => {
+        const cont = document.getElementById(cid);
+        if (!cont) return;
+        let row = null, startX = 0, startY = 0, baseX = 0, dragging = false, decided = false, pid = null;
+
+        cont.addEventListener('pointerdown', e => {
+          if (!isMobileViewport() || e.pointerType === 'mouse') return;
+          const r = e.target.closest('.swipe-row');
+          if (!r || e.target.closest('.swipe-del')) return;
+          if (swipeOpenRow && swipeOpenRow !== r) swipeClose(swipeOpenRow);
+          row = r; pid = e.pointerId;
+          startX = e.clientX; startY = e.clientY;
+          baseX = r._open ? -SWIPE_OPEN_W : 0;
+          dragging = false; decided = false;
+        });
+
+        cont.addEventListener('pointermove', e => {
+          if (!row || e.pointerId !== pid) return;
+          const dx = e.clientX - startX, dy = e.clientY - startY;
+          if (!decided) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            decided = true;
+            dragging = Math.abs(dx) > Math.abs(dy);
+            if (!dragging) { row = null; return; }
+            try { cont.setPointerCapture(pid); } catch (_) {}
+          }
+          if (!dragging) return;
+          let x = baseX + dx;
+          x = Math.max(-(SWIPE_OPEN_W + 24), Math.min(0, x));
+          swipeSetX(row, x, false);
+        });
+
+        const end = e => {
+          if (!row || (e && e.pointerId !== pid)) return;
+          const r = row; row = null;
+          if (!dragging) return;
+          swipeSuppressClickUntil = Date.now() + 350;
+          const front = r.querySelector('.swipe-front');
+          const m = /translateX\((-?[\d.]+)px\)/.exec(front.style.transform || '');
+          const x = m ? parseFloat(m[1]) : 0;
+          if (x < -SWIPE_OPEN_W / 2) {
+            r._open = true;
+            swipeOpenRow = r;
+            swipeSetX(r, -SWIPE_OPEN_W, true);
+          } else {
+            swipeClose(r);
+          }
+          dragging = false;
+        };
+        cont.addEventListener('pointerup', end);
+        cont.addEventListener('pointercancel', end);
+
+        // Evita que el "tap" posterior al gesto abra/cierre la tarjeta; un toque con la fila abierta solo la cierra
+        cont.addEventListener('click', e => {
+          const btn = e.target.closest('.swipe-del');
+          if (btn) {
+            const r = btn.closest('.swipe-row');
+            const id = Number(r.dataset.id);
+            swipeClose(r);
+            if (r.dataset.kind === 'carga') confirmDeleteCarga(id);
+            else confirmDeleteGasto(id);
+            e.stopPropagation();
+            return;
+          }
+          if (Date.now() < swipeSuppressClickUntil) { e.stopPropagation(); e.preventDefault(); return; }
+          const r = e.target.closest('.swipe-row');
+          if (r && r._open) { swipeClose(r); e.stopPropagation(); e.preventDefault(); }
+        }, true);
+      });
+
+      // Tocar fuera de la fila abierta la cierra
+      document.addEventListener('pointerdown', e => {
+        if (swipeOpenRow && !e.target.closest('.swipe-row')) swipeClose(swipeOpenRow);
+      }, true);
+      window.addEventListener('scroll', () => { if (swipeOpenRow) swipeClose(swipeOpenRow); }, { passive: true });
+    }
+
+    // =========================================================================
+    // SOLO MÓVIL: la tarjeta de controles se contrae (solo botón Nueva Carga/Gasto) al hacer scroll
+    // =========================================================================
+    function setupCollapsingControls() {
+      const ctls = Array.from(document.querySelectorAll('.sticky-controls'));
+      if (!ctls.length) return;
+      let lastY = Math.max(0, window.pageYOffset);
+      let accDown = 0, accUp = 0;
+      let revealTimer = null;
+
+      const visibleCtl = () => ctls.find(c => c.offsetParent !== null) || null;
+
+      function expand(el) {
+        if (!el.classList.contains('is-collapsed')) return;
+        el.classList.remove('is-collapsed');
+        el.style.marginBottom = '';
+        el.classList.add('ctl-reveal');
+        clearTimeout(revealTimer);
+        revealTimer = setTimeout(() => el.classList.remove('ctl-reveal'), 300);
+      }
+
+      function collapse(el) {
+        if (el.classList.contains('is-collapsed')) return;
+        // No contraer si el usuario está escribiendo o usando un filtro
+        if (el.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+        const next = el.nextElementSibling;
+        const h1 = el.offsetHeight;
+        const top1 = el.getBoundingClientRect().top;
+        const nextTop = next ? next.getBoundingClientRect().top : 0;
+        el.classList.add('is-collapsed');
+        const h2 = el.offsetHeight;
+        const delta = h1 - h2;
+        // Solo contraer cuando el contenido ya pasa por debajo (sin dejar hueco visible)
+        if (delta <= 0 || (next && nextTop > top1 + h2 + 2)) {
+          el.classList.remove('is-collapsed');
+          return;
+        }
+        // Mantiene la altura ocupada: el contenido no se mueve al contraer/expandir
+        el.style.marginBottom = delta + 'px';
+      }
+
+      function resetAll() {
+        ctls.forEach(c => { c.classList.remove('is-collapsed', 'ctl-reveal'); c.style.marginBottom = ''; });
+        accDown = accUp = 0;
+        lastY = Math.max(0, window.pageYOffset);
+      }
+      window.__resetStickyControls = resetAll;
+
+      function onScroll() {
+        if (!isMobileViewport()) { if (ctls.some(c => c.classList.contains('is-collapsed'))) resetAll(); return; }
+        const el = visibleCtl();
+        if (!el) return;
+        const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const y = Math.max(0, window.pageYOffset);
+        const dy = y - lastY;
+        lastY = y;
+
+        if (y <= 4) { accDown = accUp = 0; expand(el); return; }
+        if (y >= maxY - 1 && dy < 0) return; // rebote elástico al llegar al final
+        if (dy > 0) {
+          accDown += dy; accUp = 0;
+          if (accDown > 12) collapse(el);
+        } else if (dy < 0) {
+          accUp += -dy; accDown = 0;
+          if (accUp > 12) expand(el);
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', () => { if (!isMobileViewport()) resetAll(); });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { setupSwipeToDelete(); setupCollapsingControls(); });
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
