@@ -59,6 +59,11 @@
       padding-top: var(--app-header-h, 4.75rem);
       padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
     }
+    @media (max-width: 639px) {
+      body {
+        padding-top: calc(var(--app-header-h, 4.75rem) + 1rem);
+      }
+    }
     @media (min-width: 768px) {
       body {
         padding-bottom: 2rem;
@@ -230,11 +235,16 @@
     @media (max-width: 639px) {
       #cargaModal:not(.hidden), #gastoModal:not(.hidden) { animation: backdropIn .25s ease both; }
       #cargaModal:not(.hidden) > div, #gastoModal:not(.hidden) > div { animation: sheetUp .38s cubic-bezier(.22, 1, .36, 1) both; }
-      #cargaModal, #gastoModal { padding: 0 0.5rem max(0.5rem, env(safe-area-inset-bottom)); }
-      #cargaModal > div, #gastoModal > div { max-height: 88dvh !important; border-radius: 1.5rem; }
-      #cargaForm, #gastoForm { padding-bottom: 1.75rem; }
+      #cargaModal, #gastoModal { padding: 0 0.5rem max(0px, calc(max(0.5rem, env(safe-area-inset-bottom)) - 35px)); }
+      #cargaModal > div, #gastoModal > div { max-height: calc(88dvh + 25px) !important; border-radius: 1.5rem; }
+      #cargaForm, #gastoForm { padding-bottom: calc(1.75rem + 35px); }
     }
     #cargaForm, #gastoForm { overscroll-behavior: contain; }
+    /* Botón de sincronización de la cabecera: color de fondo momentáneo al terminar */
+    #syncStatusPill.sync-ok { background-color: #10b981 !important; border-color: #10b981 !important; color: #fff !important; }
+    #syncStatusPill.sync-err { background-color: #e11d48 !important; border-color: #e11d48 !important; color: #fff !important; }
+    #syncStatusPill.sync-ok span, #syncStatusPill.sync-err span { color: #fff !important; }
+    #syncStatusPill.sync-ok #syncDot, #syncStatusPill.sync-err #syncDot { background-color: #fff !important; }
     /* Botones flotantes (+) de Cargas y Gastos */
     .fab-add {
       position: fixed;
@@ -888,7 +898,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.4, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.5, creada por Pedro González</p>
     </section>
 
   </main>
@@ -3267,12 +3277,16 @@
     function showSyncFeedback(text, type = 'success', detail = '') {
       const status = { success: 'synced', error: 'error', info: 'pending' }[type] || 'synced';
       updateSyncBadge(status, text);
-      if (detail) document.getElementById('syncStatusPill').title = detail;
+      const pill = document.getElementById('syncStatusPill');
+      if (detail) pill.title = detail;
+      if (type === 'success') pill.classList.add('sync-ok');
+      else if (type === 'error') pill.classList.add('sync-err');
       _syncFbTimer = setTimeout(refreshSyncStatusUI, 3200);
     }
 
     function updateSyncBadge(status, customLabel = '') {
       clearTimeout(_syncFbTimer);
+      document.getElementById('syncStatusPill').classList.remove('sync-ok', 'sync-err');
       const dot = document.getElementById('syncDot');
       const spinner = document.getElementById('syncSpinner');
       const label = document.getElementById('syncLabel');
