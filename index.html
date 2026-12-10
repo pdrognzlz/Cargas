@@ -332,7 +332,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.5.4</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.5.5</p>
         </div>
       </div>
 
@@ -951,7 +951,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.5.4, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.5.5, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1127,7 +1127,7 @@
 
         <div class="flex items-center justify-end gap-2.5 pt-2">
           <button type="button" onclick="closeCargaModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold text-sm shadow-md">Guardar Carga</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold text-sm shadow-md">Guardar carga</button>
         </div>
       </form>
     </div>
@@ -1185,7 +1185,7 @@
 
         <div class="flex items-center justify-end gap-2.5 pt-2">
           <button type="button" onclick="closeGastoModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-semibold text-sm shadow-md">Guardar Gasto</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-semibold text-sm shadow-md">Guardar gasto</button>
         </div>
       </form>
     </div>
@@ -1220,7 +1220,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.5.4';
+    const APP_VERSION = '1.5.5';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -3010,7 +3010,7 @@
       if (!item) return;
       openConfirmModal(
         'Eliminar gasto',
-        `¿Quieres borrar el gasto de ${item.categoria} (${fmtEur(item.precio)})?`,
+        `¿Quieres eliminar el gasto de ${item.categoria} (${fmtEur(item.precio)})?`,
         () => {
           state.gastos = state.gastos.filter(g => g.id !== id);
           persistLocalState(true);
