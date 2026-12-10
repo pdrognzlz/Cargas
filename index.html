@@ -233,6 +233,13 @@
     /* Ventanas de nueva carga/gasto en móvil: entrada animada (hoja que sube) y botones más arriba */
     @keyframes sheetUp { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
     @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+    /* Ventana de confirmación: llega desde el fondo (pequeña y difuminada) hasta el primer plano */
+    @keyframes confirmIn {
+      from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.86); filter: blur(4px); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    }
+    #confirmModal:not(.hidden) { animation: backdropIn .25s ease both; }
+    #confirmModal:not(.hidden) > div { animation: confirmIn .38s cubic-bezier(.22, 1, .36, 1) both; }
     @media (max-width: 639px) {
       #cargaModal:not(.hidden), #gastoModal:not(.hidden) { animation: backdropIn .25s ease both; }
       #cargaModal:not(.hidden) > div, #gastoModal:not(.hidden) > div { animation: sheetUp .38s cubic-bezier(.22, 1, .36, 1) both; }
@@ -256,6 +263,12 @@
       /* Al abrir desde el botón (+) la animación la hace JS (la ventana sale del botón): se anula la hoja que sube */
       #cargaModal.fab-anim, #gastoModal.fab-anim,
       #cargaModal.fab-anim > div, #gastoModal.fab-anim > div { animation: none !important; }
+      /* Oscurecimiento a pantalla completa como capa propia: cubre también la franja inferior en la web app de iOS */
+      html.modal-dim::before {
+        content: ""; position: fixed; inset: -200px; z-index: 49; pointer-events: none;
+        background: rgba(2, 6, 23, 0.6); animation: backdropIn .25s ease both;
+      }
+      #cargaModal, #gastoModal, #confirmModal { background-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
       /* Mientras hay una ventana de carga/gasto abierta, la barra inferior no se ve bajo ella */
       body > nav.fixed.bottom-0 { transition: opacity .2s ease; }
       html.fab-modal-open body > nav.fixed.bottom-0 { opacity: 0 !important; visibility: hidden !important; pointer-events: none; }
@@ -308,7 +321,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.3.6</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.3.7</p>
         </div>
       </div>
 
@@ -919,7 +932,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3.6, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3.7, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1048,19 +1061,14 @@
           <summary class="text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
             Valores manuales opcionales
           </summary>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3">
+          <div class="grid grid-cols-1 gap-2.5 mt-3">
             <div>
               <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Energía red real (kWh)</label>
               <input type="number" step="any" min="0" id="cargaEnergiaManual" placeholder="Auto con pérdida" oninput="updateCargaPreview()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
             </div>
-            <div>
-              <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Distancia manual (km)</label>
-              <input type="number" step="any" min="0" id="cargaDistanciaManual" placeholder="Auto por ODO" oninput="updateCargaPreview()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">% Bat. usada manual</label>
-              <input type="number" step="any" min="0" max="100" id="cargaBatUsadaManual" placeholder="Auto" oninput="updateCargaPreview()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
-            </div>
+            <!-- Campos ya no visibles: se conservan ocultos para no perder valores manuales de cargas existentes -->
+            <input type="hidden" id="cargaDistanciaManual" />
+            <input type="hidden" id="cargaBatUsadaManual" />
           </div>
         </details>
 
@@ -1190,7 +1198,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.3.6';
+    const APP_VERSION = '1.3.7';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2098,21 +2106,55 @@
       tableEl.classList.toggle('hidden', mode === 'cards');
     }
 
+    // Animación suave de despliegue/plegado hacia abajo (altura + relleno + opacidad)
+    function animateCardDetail(el, open) {
+      if (!el) return;
+      if (el._cardAnim) { el._cardAnim.cancel(); el._cardAnim = null; }
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cs = getComputedStyle(el);
+      const wasHidden = el.classList.contains('hidden');
+      if (open) {
+        if (wasHidden) el.classList.remove('hidden');
+        if (reduce || !el.animate) return;
+        const pt = cs.paddingTop, pb = cs.paddingBottom;
+        const h = el.scrollHeight;
+        el.style.overflow = 'hidden';
+        const anim = el.animate([
+          { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 },
+          { height: h + 'px', paddingTop: pt, paddingBottom: pb, opacity: 1 }
+        ], { duration: 300, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        el._cardAnim = anim;
+        const done = () => { if (el._cardAnim === anim) { el._cardAnim = null; el.style.overflow = ''; } };
+        anim.onfinish = done; anim.oncancel = done;
+      } else {
+        if (wasHidden) return;
+        if (reduce || !el.animate) { el.classList.add('hidden'); return; }
+        const h = el.getBoundingClientRect().height;
+        const pt = cs.paddingTop, pb = cs.paddingBottom;
+        el.style.overflow = 'hidden';
+        const anim = el.animate([
+          { height: h + 'px', paddingTop: pt, paddingBottom: pb, opacity: 1 },
+          { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 }
+        ], { duration: 240, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+        el._cardAnim = anim;
+        anim.onfinish = () => { if (el._cardAnim === anim) { el._cardAnim = null; el.style.overflow = ''; el.classList.add('hidden'); } };
+        anim.oncancel = () => { if (el._cardAnim === anim) { el._cardAnim = null; el.style.overflow = ''; } };
+      }
+    }
+
     function toggleGastoExpand(id) {
       if (expandedGastos.has(id)) expandedGastos.delete(id);
       else {
         // Solo una tarjeta expandida a la vez: se cierran las demás
         [...expandedGastos].forEach(other => {
           expandedGastos.delete(other);
-          const oe = document.getElementById(`gastoDetail-${other}`);
-          if (oe) oe.classList.add('hidden');
+          animateCardDetail(document.getElementById(`gastoDetail-${other}`), false);
           const oc = document.getElementById(`gastoChevron-${other}`);
           if (oc) { oc.classList.remove('fa-chevron-up'); oc.classList.add('fa-chevron-down'); }
         });
         expandedGastos.add(id);
       }
-      const el = document.getElementById(`gastoDetail-${id}`);
-      if (el) el.classList.toggle('hidden');
+      animateCardDetail(document.getElementById(`gastoDetail-${id}`), expandedGastos.has(id));
       const ch = document.getElementById(`gastoChevron-${id}`);
       if (ch) {
         const open = expandedGastos.has(id);
@@ -2127,15 +2169,13 @@
         // Solo una tarjeta expandida a la vez: se cierran las demás
         [...expandedCards].forEach(other => {
           expandedCards.delete(other);
-          const oe = document.getElementById(`cardDetail-${other}`);
-          if (oe) oe.classList.add('hidden');
+          animateCardDetail(document.getElementById(`cardDetail-${other}`), false);
           const oc = document.getElementById(`cardChevron-${other}`);
           if (oc) { oc.classList.remove('fa-chevron-up'); oc.classList.add('fa-chevron-down'); }
         });
         expandedCards.add(id);
       }
-      const el = document.getElementById(`cardDetail-${id}`);
-      if (el) el.classList.toggle('hidden');
+      animateCardDetail(document.getElementById(`cardDetail-${id}`), expandedCards.has(id));
       const ch = document.getElementById(`cardChevron-${id}`);
       if (ch) {
         const open = expandedCards.has(id);
@@ -2903,7 +2943,8 @@
 
     // Modal de confirmación reutilizable (sin confirm() nativo)
     let pendingConfirmFn = null;
-    function openConfirmModal(title, message, onConfirm) {
+    function openConfirmModal(title, message, onConfirm, confirmLabel = 'Confirmar') {
+      document.getElementById('confirmModalBtn').textContent = confirmLabel;
       document.getElementById('confirmModalTitle').textContent = title;
       document.getElementById('confirmModalMessage').textContent = message;
       pendingConfirmFn = onConfirm;
@@ -2935,7 +2976,8 @@
           persistLocalState(true);
           refreshAllUI();
           showToast('Carga eliminada');
-        }
+        },
+        'Eliminar'
       );
     }
 
@@ -2950,7 +2992,8 @@
           persistLocalState(true);
           refreshAllUI();
           showToast('Gasto eliminado');
-        }
+        },
+        'Eliminar'
       );
     }
 
@@ -4125,6 +4168,7 @@
         const open = modals.some(m => !m.classList.contains('hidden'));
         const addOpen = modals.some(m => m.id !== 'confirmModal' && !m.classList.contains('hidden'));
         document.documentElement.classList.toggle('fab-modal-open', addOpen);
+        document.documentElement.classList.toggle('modal-dim', open);
         if (open && !locked) {
           savedY = window.scrollY || 0;
           body.style.position = 'fixed';
