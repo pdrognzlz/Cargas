@@ -178,8 +178,8 @@
       #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas, #filterCategoriaGasto, #filterComercioGasto, #sortOrderGastos {
         -webkit-appearance: none;
         appearance: none;
-        padding-left: 1.5rem;
-        padding-right: 1.5rem;
+        padding-left: 0.25rem;
+        padding-right: 2.75rem;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
         background-repeat: no-repeat;
         background-position: right 0.55rem center;
@@ -196,6 +196,8 @@
     @media (min-width: 640px) {
       #filterTipoCarga option, #filterUbicacionCarga option, #sortOrderCargas option, #filterCategoriaGasto option, #filterComercioGasto option, #sortOrderGastos option {
         text-align: left;
+        text-indent: 0;
+        padding-left: 0.25rem;
       }
     }
     /* Desplegables de filtros en escritorio: el texto se dibuja centrado sobre el propio desplegable */
@@ -365,7 +367,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas v1.1</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas v1.2</p>
         </div>
       </div>
 
@@ -984,7 +986,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.1, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1047,6 +1049,7 @@
               ODO (km) * <span id="lastOdoHint" class="text-[10px] font-normal text-emerald-600 dark:text-emerald-400"></span>
             </label>
             <input type="number" id="cargaOdo" required min="0" step="1" placeholder="Ej. 8120" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <p id="odoWarn" class="hidden mt-1 text-[11px] leading-tight font-semibold text-amber-600 dark:text-amber-400" role="status"></p>
           </div>
         </div>
 
@@ -1106,7 +1109,7 @@
             <input type="number" id="cargaBatFinal" min="0" max="100" step="1" placeholder="Ej. 85" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1.5">Si la carga aún no ha terminado, deja vacíos la hora de finalización y el porcentaje de batería final, la carga quedará «en curso» y no contará en las estadísticas hasta que termines de añadir los datos.</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1.5">Si la carga aún no ha terminado, deja vacíos la hora de finalización y el porcentaje de batería final. La carga quedará «en curso» y no contará en las estadísticas hasta que termines de añadir los datos.</p>
 
         <!-- Introducir kWh reales manualmente -->
         <div class="cfg-section vm-section rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-3">
@@ -1252,7 +1255,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.1';
+    const APP_VERSION = '1.2';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2293,6 +2296,24 @@
       modalSel.innerHTML = EXPENSE_CATEGORIES.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
     }
 
+    // Colores de las etiquetas de categoría (legibles en modo claro y oscuro)
+    const CATEGORIA_COLOR = {
+      'Impuesto de circulación': 'naranja', 'ITV': 'naranja', 'Seguro': 'naranja', 'Multa': 'naranja',
+      'Accesorios': 'morado', 'Batería': 'morado', 'Climatización': 'morado', 'Electrónica': 'morado',
+      'Filtros': 'morado', 'Iluminación': 'morado', 'Frenos': 'morado', 'Limpiaparabrisas': 'morado',
+      'Neumáticos': 'rojo', 'Pintura': 'rojo',
+      'Revisión oficial': 'azul', 'Reparación': 'azul'
+    };
+    function getCategoriaBadgeClasses(cat) {
+      switch (CATEGORIA_COLOR[cat]) {
+        case 'naranja': return 'bg-orange-500/10 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300 border-orange-500/30';
+        case 'morado': return 'bg-purple-500/10 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300 border-purple-500/30';
+        case 'rojo': return 'bg-red-500/10 text-red-700 dark:bg-red-500/15 dark:text-red-300 border-red-500/30';
+        case 'azul': return 'bg-blue-500/10 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 border-blue-500/30';
+        default: return 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20';
+      }
+    }
+
     function renderGastos(preStats) {
       const stats = preStats || computeAllStatistics(getChronologicalCargasWithCalcs());
       const totalOtros = state.gastos.reduce((a, g) => a + (Number(g.precio) || 0), 0);
@@ -2343,7 +2364,7 @@
           <td class="px-3 py-2 font-semibold text-slate-400">${gastoNum[g.id]}</td>
           <td class="px-3 py-2">${fmtDateES(g.fecha)}</td>
           <td class="px-3 py-2 text-right font-medium">${fmtInt(g.odo)}</td>
-          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">${escapeHtml(g.categoria)}</span></td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getCategoriaBadgeClasses(g.categoria)}">${escapeHtml(g.categoria)}</span></td>
           <td class="px-3 py-2 font-medium">${escapeHtml(g.comercio)}</td>
           <td class="px-3 py-2 text-right font-semibold">${fmtEur(g.precio)}</td>
           <td class="px-3 py-2 text-slate-600 dark:text-slate-300 max-w-[320px] truncate" title="${escapeHtml(g.observaciones || '')}">${escapeHtml(g.observaciones || '')}</td>
@@ -2381,7 +2402,7 @@
               <div class="flex items-center gap-2 flex-wrap min-w-0">
                 <span class="text-[11px] font-bold text-slate-400">${gastoNum[g.id]}</span>
                 <span class="font-bold text-sm sm:text-base">${escapeHtml(g.comercio)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">${escapeHtml(g.categoria)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getCategoriaBadgeClasses(g.categoria)}">${escapeHtml(g.categoria)}</span>
               </div>
               <span class="text-lg font-extrabold text-slate-900 dark:text-white shrink-0 leading-tight">${fmtEur(g.precio)}</span>
             </div>
@@ -2784,6 +2805,8 @@
       const lastCarga = calcCargas.length > 0 ? calcCargas[calcCargas.length - 1] : null;
 
       document.getElementById('lastOdoHint').textContent = lastCarga ? `(Último: ${fmtInt(lastCarga.odo)} km)` : '';
+      // Referencia para avisar si en una carga nueva se escribe un ODO menor que el último registrado
+      lastOdoRef = (editId === null && lastCarga) ? (Number(lastCarga.odo) || 0) : null;
 
       if (editId !== null) {
         const item = state.cargas.find(c => c.id === editId);
@@ -2825,6 +2848,7 @@
       updateCargaPreview();
     }
 
+    let lastOdoRef = null;
     const UBICACIONES_PRESET = ['Casa', 'Avenida Los Indianos', 'Barco de La Virgen', 'Centrocancajos'];
 
     function syncUbicacionUI() {
@@ -2888,6 +2912,13 @@
       const manRed = document.getElementById('cargaEnergiaManual').value;
       const manDist = document.getElementById('cargaDistanciaManual').value;
       const manUsada = document.getElementById('cargaBatUsadaManual').value;
+
+      // Aviso (no bloquea el guardado): ODO menor que el de la última carga registrada
+      const odoRaw = document.getElementById('cargaOdo').value;
+      const odoWarn = document.getElementById('odoWarn');
+      const odoMenor = lastOdoRef !== null && odoRaw !== '' && Number(odoRaw) < lastOdoRef;
+      odoWarn.textContent = odoMenor ? `Es menor que el último registrado (${fmtInt(lastOdoRef)} km)` : '';
+      odoWarn.classList.toggle('hidden', !odoMenor);
 
       const pct = batFin - batIni;
       const eBat = (pct / 100) * cap;
