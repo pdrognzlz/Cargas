@@ -52,7 +52,7 @@
     }
     /* Safe Areas para iPhone (notch e indicador inferior) y control de rebote para Pull-to-Sync */
     html, body {
-      overscroll-behavior-y: contain;
+      overscroll-behavior-y: none;
     }
     body {
       -webkit-tap-highlight-color: transparent;
@@ -62,8 +62,17 @@
     @media (max-width: 639px) {
       * { scrollbar-width: none; }
       *::-webkit-scrollbar { display: none; width: 0; height: 0; }
-      body { padding-top: 0; }
-      header.fixed { position: sticky; }
+      body { padding-top: var(--app-header-h, 6rem); }
+      header.fixed {
+        position: fixed;
+        top: 0;
+        transform: translateZ(0);
+        backface-visibility: hidden;
+      }
+    }
+    @media (max-width: 767px) {
+      header.fixed { background-color: rgb(255 255 255 / .82); }
+      .dark header.fixed { background-color: rgb(15 23 42 / .82); }
     }
     @media (min-width: 768px) {
       body {
@@ -160,51 +169,26 @@
         text-overflow: ellipsis;
       }
     }
-    #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas, #filterCategoriaGasto, #filterComercioGasto, #sortOrderGastos {
-      text-align: center;
-      text-align-last: center;
-      -moz-text-align-last: center;
-      font-size: 12px;
+    /* En móvil se conserva el centrado compacto de los filtros. */
+    @media (max-width: 639px) {
+      #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas, #filterCategoriaGasto, #filterComercioGasto, #sortOrderGastos {
+        text-align: center;
+        text-align-last: center;
+        -moz-text-align-last: center;
+        font-size: 11px !important;
+      }
+      #filterTipoCarga option, #filterUbicacionCarga option, #sortOrderCargas option, #filterCategoriaGasto option, #filterComercioGasto option, #sortOrderGastos option {
+        text-align: center;
+      }
     }
+    .sel-wrap { display: contents; }
+    .sel-label { display: none !important; }
+    /* En escritorio, los select vuelven al aspecto nativo del navegador. */
     @media (min-width: 640px) {
       #filterTipoCarga, #filterUbicacionCarga, #sortOrderCargas, #filterCategoriaGasto, #filterComercioGasto, #sortOrderGastos {
-        -webkit-appearance: none;
-        appearance: none;
-        padding-left: 1.5rem;
-        padding-right: 1.5rem;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 0.55rem center;
-        background-size: 10px 6px;
+        all: revert !important;
+        box-sizing: border-box !important;
       }
-    }
-    #filterTipoCarga option, #filterUbicacionCarga option, #sortOrderCargas option, #filterCategoriaGasto option, #filterComercioGasto option, #sortOrderGastos option {
-      text-align: center;
-    }
-    /* Desplegables de filtros en escritorio: el texto se dibuja centrado sobre el propio desplegable */
-    .sel-wrap { display: contents; }
-    .sel-label { display: none; }
-    @media (min-width: 640px) {
-      .sel-wrap { display: inline-flex; position: relative; max-width: 100%; }
-      .sel-wrap > select { color: transparent; text-shadow: none; }
-      .sel-wrap > select option { color: #0f172a; }
-      .dark .sel-wrap > select option { color: #f1f5f9; }
-      .sel-label {
-        display: flex;
-        position: absolute;
-        top: 0; bottom: 0; left: 0.75rem; right: 2rem;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        pointer-events: none;
-        font-size: 16px;
-        font-weight: 500;
-        line-height: 1;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .sel-label > span { overflow: hidden; text-overflow: ellipsis; }
     }
     /* ===== Solo móvil: deslizar tarjeta para eliminar + controles que se contraen al hacer scroll ===== */
     .swipe-row { position: relative; }
@@ -233,16 +217,22 @@
     /* Ventanas de nueva carga/gasto en móvil: entrada animada (hoja que sube) y botones más arriba */
     @keyframes sheetUp { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
     @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
-    /* Ventana de confirmación: llega desde el fondo (pequeña y difuminada) hasta el primer plano */
+    /* Ventana de confirmación: animación de entrada de escritorio. */
     @keyframes confirmIn {
       from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.86); filter: blur(4px); }
       to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
     }
+    @keyframes confirmInMobile {
+      from { opacity: 0; transform: translate3d(0, 20px, 0) scale(.94); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
     #confirmModal:not(.hidden) { animation: backdropIn .25s ease both; }
     #confirmModal:not(.hidden) > div { animation: confirmIn .38s cubic-bezier(.22, 1, .36, 1) both; }
     @media (max-width: 639px) {
-      #cargaModal:not(.hidden), #gastoModal:not(.hidden) { animation: backdropIn .25s ease both; }
-      #cargaModal:not(.hidden) > div, #gastoModal:not(.hidden) > div { animation: sheetUp .38s cubic-bezier(.22, 1, .36, 1) both; }
+      #confirmModal:not(.hidden) { animation: backdropIn .2s ease both; }
+      #confirmModal:not(.hidden) > div { animation: confirmInMobile .32s cubic-bezier(.2, .8, .2, 1) both; }
+      #cargaModal:not(.hidden), #gastoModal:not(.hidden) { animation: backdropIn .2s ease both; }
+      #cargaModal:not(.hidden) > div, #gastoModal:not(.hidden) > div { animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1) both; }
       /* La ventana queda centrada, con aire arriba y abajo */
       #cargaModal, #gastoModal {
         align-items: center;
@@ -298,6 +288,7 @@
     /* Ajustes: secciones contraíbles con animación fluida */
     .cfg-head { cursor: pointer; user-select: none; -webkit-user-select: none; display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; transition: border-color .3s ease, padding-bottom .35s cubic-bezier(.22, 1, .36, 1); }
     .cfg-head:focus-visible { outline: 2px solid #10b981; outline-offset: 4px; border-radius: .5rem; }
+    .cfg-head-static { cursor: default; }
     .cfg-chevron { flex: none; margin-top: .25rem; color: #94a3b8; font-size: .8rem; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
     .cfg-section.open .cfg-chevron { transform: rotate(180deg); }
     .cfg-section:not(.open) > .cfg-head { border-bottom-color: transparent; padding-bottom: 0; }
@@ -309,12 +300,32 @@
     .vm-section .cfg-chevron { margin-top: 0; }
     .vm-section .cfg-collapse-inner > .cfg-body { padding-top: .75rem; }
     .cfg-collapse-inner > .cfg-body > * + * { margin-top: 1rem; }
+    @media (max-width: 639px) {
+      .cfg-section > .cfg-collapse { transition-duration: .32s; }
+      .cfg-collapse-inner { transition-duration: .22s, 0s; }
+      .cfg-section.open > .cfg-collapse > .cfg-collapse-inner { transition-duration: .24s, 0s; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .cfg-head, .cfg-chevron, .cfg-section > .cfg-collapse, .cfg-collapse-inner { transition: none !important; }
+      #confirmModal:not(.hidden), #confirmModal:not(.hidden) > div,
+      #cargaModal:not(.hidden), #gastoModal:not(.hidden),
+      #cargaModal:not(.hidden) > div, #gastoModal:not(.hidden) > div { animation: none !important; }
     }
     .modal-backdrop {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
+    }
+    /* Indicador de foco nativo en iOS: evita anillos personalizados y recortados. */
+    @media (max-width: 639px) {
+      .modal-backdrop {
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+      input:focus, select:focus, textarea:focus {
+        outline: auto !important;
+        outline-offset: 0;
+        box-shadow: none !important;
+      }
     }
   </style>
 </head>
@@ -332,7 +343,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.5.5</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.5.6</p>
         </div>
       </div>
 
@@ -842,14 +853,14 @@
       </div>
 
       <!-- Apariencia: modo claro / oscuro / automático -->
-      <div class="cfg-section bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-        <div class="cfg-head pb-3 border-b border-slate-100 dark:border-slate-800" role="button" tabindex="0" aria-expanded="false" data-cfg-toggle><div>
+      <div class="cfg-section open bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4" data-cfg-static-open>
+        <div class="cfg-head cfg-head-static pb-3 border-b border-slate-100 dark:border-slate-800"><div>
           <h2 class="text-base font-bold flex items-center gap-2">
             <i class="fa-solid fa-circle-half-stroke text-emerald-500"></i>
             <span>Apariencia</span>
           </h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Elige cómo quieres ver la aplicación. «Automático» se adapta al modo de tu dispositivo.</p>
-        </div><i class="fa-solid fa-chevron-down cfg-chevron" aria-hidden="true"></i></div>
+        </div></div>
         <div class="cfg-collapse"><div class="cfg-collapse-inner"><div class="cfg-body"><div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Modo de visualización">
           <button type="button" data-theme-opt="light" onclick="setThemePreference('light')" role="radio" class="theme-opt px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
             <i class="fa-solid fa-sun"></i><span>Claro</span>
@@ -951,7 +962,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.5.5, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.5.6, creada por Pedro González</p>
     </section>
 
   </main>
@@ -961,7 +972,7 @@
   <button id="fabGasto" type="button" onclick="openGastoModal(); animateModalFromButton('gastoModal', this)" aria-label="Nuevo gasto" class="fab-add hidden bg-gradient-to-br from-rose-500 to-red-600 shadow-lg shadow-rose-500/30"><i class="fa-solid fa-plus"></i></button>
 
   <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA PARA iOS / MÓVIL -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 safe-bottom">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 safe-bottom">
     <div class="grid grid-cols-5 h-[4.25rem]">
       <button onclick="switchTab('cargas')" data-tab="cargas" class="mobile-nav-btn min-w-0 px-0.5 flex flex-col items-center justify-center gap-1 text-xs font-medium transition">
         <i class="fa-solid fa-charging-station text-xl"></i>
@@ -1084,8 +1095,7 @@
           <div class="cfg-collapse"><div class="cfg-collapse-inner"><div class="cfg-body">
           <div class="grid grid-cols-1 gap-2.5">
             <div>
-              <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Energía de la red real (kWh)</label>
-              <input type="number" step="any" min="0" id="cargaEnergiaManual" placeholder="Introduce los datos reales del cargador" oninput="updateCargaPreview()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <input type="number" step="any" min="0" id="cargaEnergiaManual" placeholder="Introduce los datos reales del cargador" aria-label="Energía de la red real en kWh" oninput="updateCargaPreview()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
             </div>
             <!-- Campos ya no visibles: se conservan ocultos para no perder valores manuales de cargas existentes -->
             <input type="hidden" id="cargaDistanciaManual" />
@@ -1220,7 +1230,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.5.5';
+    const APP_VERSION = '1.5.6';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -1243,7 +1253,7 @@
       aseguradora: "Línea Directa",
       datosSeguro: "Todo riesgo (franquicia 240€)",
       validezSeguro: "2027-03-31",
-      fechaCompra: "2027-03-17",
+      fechaCompra: "2026-03-17",
       proximaRevision: "2027-03-25",
       perdidas: {
         "Doméstica": 0.20,
@@ -1264,7 +1274,7 @@
       {"id":1,"fecha":"2026-03-31","odo":20,"categoria":"Seguro","comercio":"Línea Directa","precio":385.32,"observaciones":"Todo riesgo con franquicia de 240€"},
       {"id":2,"fecha":"2026-04-02","odo":20,"categoria":"Accesorios","comercio":"Temu","precio":14.5,"observaciones":"Parasol, tapones válvulas ruedas, pegatinas bajo puertas,funda silicona mando y tapas silicona ganchos puertas."},
       {"id":3,"fecha":"2026-04-04","odo":270,"categoria":"Accesorios","comercio":"Temu","precio":43.97,"observaciones":"Bandeja central inferior (errónea), cinta doble cara, velcro, ganchos para el respaldo, divisores maletero, caja maletero, gomas puerto de carga y bandeja organizadora reposabrazos."},
-      {"id":4,"fecha":"2026-04-27","odo":1500,"categoria":"Accesorios","comercio":"AliExpress","precio":35.99,"observaciones":"Bandeja silicona cargador, bandeja central inferior (correcta), lintera Xiaomi para la guantera y pedales metálicos."},
+      {"id":4,"fecha":"2026-04-27","odo":1500,"categoria":"Accesorios","comercio":"AliExpress","precio":35.99,"observaciones":"Bandeja silicona cargador, bandeja central inferior (correcta), linterna Xiaomi para la guantera y pedales metálicos."},
       {"id":5,"fecha":"2026-05-20","odo":2200,"categoria":"Accesorios","comercio":"AliExpress","precio":43.79,"observaciones":"Deflectores ventanas y protectores de aluminio para bajo puertas."},
       {"id":6,"fecha":"2026-07-29","odo":4200,"categoria":"Accesorios","comercio":"Hermanos Luis","precio":792.05,"observaciones":"Cargador Solplanet Apollo e instalación"}
     ];
@@ -1471,9 +1481,9 @@
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        info: 'bg-slate-800 dark:bg-slate-700 text-white'
+        success: 'bg-emerald-600/90 text-white backdrop-blur-sm',
+        error: 'bg-rose-600/90 text-white backdrop-blur-sm',
+        info: 'bg-slate-800/90 dark:bg-slate-700/90 text-white backdrop-blur-sm'
       };
       const icons = {
         success: 'fa-circle-check',
@@ -2133,18 +2143,19 @@
       if (!el) return;
       if (el._cardAnim) { el._cardAnim.cancel(); el._cardAnim = null; }
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const cs = getComputedStyle(el);
+      const mobile = window.matchMedia && window.matchMedia('(max-width: 639px)').matches;
       const wasHidden = el.classList.contains('hidden');
       if (open) {
         if (wasHidden) el.classList.remove('hidden');
         if (reduce || !el.animate) return;
+        const cs = getComputedStyle(el);
         const pt = cs.paddingTop, pb = cs.paddingBottom;
         const h = el.scrollHeight;
         el.style.overflow = 'hidden';
         const anim = el.animate([
-          { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 },
-          { height: h + 'px', paddingTop: pt, paddingBottom: pb, opacity: 1 }
-        ], { duration: 300, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+          { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0, offset: 0 },
+          { height: h + 'px', paddingTop: pt, paddingBottom: pb, opacity: 1, offset: 1 }
+        ], { duration: mobile ? 260 : 300, easing: mobile ? 'cubic-bezier(.2, .8, .2, 1)' : 'cubic-bezier(.22, 1, .36, 1)' });
         el._cardAnim = anim;
         const done = () => { if (el._cardAnim === anim) { el._cardAnim = null; el.style.overflow = ''; } };
         anim.onfinish = done; anim.oncancel = done;
@@ -2157,7 +2168,7 @@
         const anim = el.animate([
           { height: h + 'px', paddingTop: pt, paddingBottom: pb, opacity: 1 },
           { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 }
-        ], { duration: 240, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+        ], { duration: mobile ? 220 : 240, easing: 'cubic-bezier(.4, 0, .2, 1)' });
         el._cardAnim = anim;
         anim.onfinish = () => { if (el._cardAnim === anim) { el._cardAnim = null; el.style.overflow = ''; el.classList.add('hidden'); } };
         anim.oncancel = () => { if (el._cardAnim === anim) { el._cardAnim = null; el.style.overflow = ''; } };
@@ -4161,7 +4172,9 @@
       const modal = document.getElementById(modalId);
       const panel = modal && modal.firstElementChild;
       if (!panel || modal.classList.contains('hidden')) return;
-      // Móvil: anula la animación CSS de hoja que sube solo para esta apertura (se limpia al cerrar)
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) return;
+      // Móvil: anula la animación CSS de hoja que sube solo para esta apertura (se limpia al cerrar).
       if (window.matchMedia('(max-width: 639px)').matches) {
         modal.classList.add('fab-anim');
         const mo = new MutationObserver(() => {
@@ -4171,19 +4184,25 @@
       }
       const b = btn.getBoundingClientRect();
       const p = panel.getBoundingClientRect();
+      if (!p.width || !p.height) return;
       const dx = (b.left + b.width / 2) - (p.left + p.width / 2);
       const dy = (b.top + b.height / 2) - (p.top + p.height / 2);
       const sc = Math.max(b.width / p.width, b.height / p.height);
-      modal.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
-      panel.animate([
+      const mobile = window.matchMedia('(max-width: 639px)').matches;
+      const options = { duration: mobile ? 360 : 420, easing: mobile ? 'cubic-bezier(.2, .8, .2, 1)' : 'cubic-bezier(.22, 1, .36, 1)' };
+      modal.animate([{ opacity: 0 }, { opacity: 1 }], { ...options, duration: mobile ? 220 : 260 });
+      const panelAnim = panel.animate([
         { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sc})`, opacity: 0 },
-        { opacity: 1, offset: 0.3 },
         { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
-      ], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      ], options);
+      const clearPanelHint = () => { panel.style.willChange = ''; };
+      panelAnim.onfinish = clearPanelHint;
+      panelAnim.oncancel = clearPanelHint;
+      panel.style.willChange = 'transform, opacity';
     }
 
 
-    // Secciones contraíbles (Ajustes y «Introducir kWh reales manualmente»), contraídas al cargar
+    // Secciones contraíbles en Ajustes y el panel opcional de kWh; «Apariencia» permanece siempre abierta.
     function setupSearchKeyboardNav() {
       const root = document.documentElement;
       ['searchCargas', 'searchGastos'].forEach(id => {
@@ -4198,6 +4217,10 @@
       document.querySelectorAll('.cfg-section').forEach(sec => {
         const head = sec.querySelector(':scope > .cfg-head');
         if (!head) return;
+        if (sec.hasAttribute('data-cfg-static-open')) {
+          sec.classList.add('open');
+          return;
+        }
         const toggle = () => {
           const open = sec.classList.toggle('open');
           head.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -4555,7 +4578,7 @@
     function swipeSetX(row, x, animate) {
       const front = row.querySelector('.swipe-front');
       if (!front) return;
-      front.style.transition = animate ? 'transform .22s ease' : 'none';
+      front.style.transition = animate ? 'transform .26s cubic-bezier(.2, .8, .2, 1)' : 'none';
       front.style.transform = x ? `translate3d(${x}px, 0, 0)` : '';
       // Capa de GPU solo mientras la tarjeta se mueve (no de forma permanente en todas las tarjetas)
       front.style.willChange = 'transform';
