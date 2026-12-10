@@ -1141,7 +1141,7 @@
       <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2" id="gastoModalTitle">
           <i class="fa-solid fa-receipt text-emerald-500"></i>
-          <span>Nuevo Gasto</span>
+          <span>Nuevo gasto</span>
         </h3>
         <button onclick="closeGastoModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
           <i class="fa-solid fa-xmark"></i>
@@ -2919,7 +2919,7 @@
         document.getElementById('gastoPrecio').value = g.precio;
         document.getElementById('gastoObservaciones').value = g.observaciones || '';
       } else {
-        document.getElementById('gastoModalTitle').innerHTML = `<i class="fa-solid fa-receipt text-emerald-500"></i><span>Nuevo Gasto</span>`;
+        document.getElementById('gastoModalTitle').innerHTML = `<i class="fa-solid fa-receipt text-emerald-500"></i><span>Nuevo gasto</span>`;
         document.getElementById('gastoIdInput').value = '';
         document.getElementById('gastoFecha').value = new Date().toISOString().slice(0, 10);
         document.getElementById('gastoOdo').value = '';
