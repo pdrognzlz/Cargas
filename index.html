@@ -269,7 +269,7 @@
     /* Barra inferior móvil: estilo Liquid Glass (flotante, translúcida, con reflejo y lente que se desliza) */
     @media (max-width: 767px) {
       .glass-nav {
-        left: 0.75rem; right: 0.75rem; bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+        left: 0.75rem; right: 0.75rem; bottom: calc(env(safe-area-inset-bottom, 0px) + 1.1rem);
         max-width: 28rem; margin-inline: auto; padding: 0.25rem;
         border-radius: 2rem;
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.42));
@@ -999,7 +999,7 @@
 
   <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA PARA iOS / MÓVIL -->
   <nav class="glass-nav md:hidden fixed bottom-0 inset-x-0 z-30">
-    <div class="relative grid grid-cols-5 h-16">
+    <div class="relative grid grid-cols-5 h-14">
       <span id="navLens" class="nav-lens" aria-hidden="true"></span>
       <button onclick="switchTab('cargas')" data-tab="cargas" class="mobile-nav-btn min-w-0 px-0.5 flex flex-col items-center justify-center gap-1 text-xs font-medium transition">
         <i class="fa-solid fa-charging-station text-xl"></i>
