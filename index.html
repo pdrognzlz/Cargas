@@ -251,8 +251,7 @@
       #cargaModal.fab-anim > div, #gastoModal.fab-anim > div { animation: none !important; }
       /* Mientras hay una ventana de carga/gasto abierta, la barra inferior no se ve bajo ella */
       body > nav.fixed.bottom-0 { transition: opacity .2s ease; }
-      body:has(#cargaModal:not(.hidden)) > nav.fixed.bottom-0,
-      body:has(#gastoModal:not(.hidden)) > nav.fixed.bottom-0 { opacity: 0; pointer-events: none; }
+      html.fab-modal-open body > nav.fixed.bottom-0 { opacity: 0 !important; visibility: hidden !important; pointer-events: none; }
     }
     #cargaForm, #gastoForm { overscroll-behavior: contain; }
     /* Botón de sincronización de la cabecera: color de fondo momentáneo al terminar */
@@ -302,7 +301,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Control de Cargas y Gastos</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.3.4</p>
         </div>
       </div>
 
@@ -913,7 +912,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3.2, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3.4, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1183,6 +1182,8 @@
     // =========================================================================
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
+    // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
+    const APP_VERSION = '1.3.4';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -1722,7 +1723,9 @@
         plateEl.textContent = cfg.matricula;
         plateEl.classList.remove('hidden');
       }
-      document.getElementById('headerSubtitle').textContent = `${fmtNum(cfg.capacidadBateria, 1)} kWh · ${cfg.version || 'Eléctrico'}`;
+      document.getElementById('headerSubtitle').textContent = `${fmtNum(cfg.capacidadBateria, 1)} kWh · Cargas ${APP_VERSION}`;
+      const vf = document.getElementById('appVersionFooter');
+      if (vf) vf.textContent = `Aplicación Cargas v${APP_VERSION}, creada por Pedro González`;
     }
 
     function populateUbicacionesFilterAndDatalist(calcCargas) {
@@ -4093,6 +4096,8 @@
       let locked = false, savedY = 0;
       const update = () => {
         const open = modals.some(m => !m.classList.contains('hidden'));
+        const addOpen = modals.some(m => m.id !== 'confirmModal' && !m.classList.contains('hidden'));
+        document.documentElement.classList.toggle('fab-modal-open', addOpen);
         if (open && !locked) {
           savedY = window.scrollY || 0;
           body.style.position = 'fixed';
