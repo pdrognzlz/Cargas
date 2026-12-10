@@ -332,7 +332,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.5.2</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.5.3</p>
         </div>
       </div>
 
@@ -568,7 +568,7 @@
 
         <div onclick="scrollToStatsBlock(3)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Total de cargas</span>
+            <span>Nº total de cargas</span>
             <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-plug-circle-bolt"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiCargas">0</p>
@@ -581,7 +581,7 @@
             <span class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiEnergia">0 kWh</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Suministrada por la red</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Suministrados por la red</p>
         </div>
 
         <div onclick="scrollToStatsBlock(4)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
@@ -801,7 +801,7 @@
             <div>
               <label class="block text-xs font-semibold mb-1">Lenta (%)</label>
               <input type="number" step="0.5" id="cfgLossLenta" onchange="saveConfigFromForm(false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              <span class="text-[10px] text-slate-400">Wallbox / Poste AC hasta 22 kW</span>
+              <span class="text-[10px] text-slate-400">Wallbox / Poste CA hasta 22 kW</span>
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Rápida (%)</label>
@@ -922,7 +922,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 items-end">
           <div class="lg:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Personal Access Token (PAT) de GitHub <span class="text-slate-400">(guardado solo en este dispositivo)</span></label>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Personal access token (PAT) de GitHub <span class="text-slate-400">(guardado solo en este dispositivo)</span></label>
             <input type="password" id="ghToken" oninput="saveGithubSettings()" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx o github_pat_..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
           <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30 cursor-pointer select-none">
@@ -951,7 +951,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.5.2, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.5.3, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1073,7 +1073,7 @@
             <input type="number" id="cargaBatFinal" min="0" max="100" step="1" placeholder="Ej. 85" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1.5">Si la carga aún no ha terminado, deja vacíos la hora de fin y el % final: quedará «en curso» y no contará en las estadísticas hasta que los añadas.</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1.5">Si la carga aún no ha terminado, deja vacíos la hora de fin y el porcentaje de batería final: quedará «en curso» y no contará en las estadísticas hasta que los añadas.</p>
 
         <!-- Valores manuales opcionales -->
         <div class="cfg-section vm-section rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-3">
@@ -1220,7 +1220,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.5.2';
+    const APP_VERSION = '1.5.3';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -1987,7 +1987,7 @@
                       <span class="text-[11px] font-bold text-slate-400">${c.numOrden}</span>
                       <span class="font-bold text-sm sm:text-base truncate">${escapeHtml(c.ubicacion)}</span>
                       <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getTipoBadgeClasses(c.tipo)}">${escapeHtml(c.tipo)}</span>
-                      ${c.hasManualRed ? '<span title="Lectura real del cargador" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">Poste real</span>' : ''}
+                      ${c.hasManualRed ? '<span title="Lectura real del cargador" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">kWh manual</span>' : ''}
                     </div>
                     <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
                       <span><i class="fa-regular fa-calendar mr-1"></i>${fmtDateES(c.fecha)}</span>
@@ -2038,7 +2038,7 @@
                     <span class="font-bold">${fmtHoursToHM(c.duracionHoras)} · ${fmtNum(c.potenciaMedia, 2)} kW</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
-                    <span class="text-[10px] text-slate-400 block">Distancia rec. / Batería usada</span>
+                    <span class="text-[10px] text-slate-400 block">Distancia rec. (Batería usada)</span>
                     <span class="font-bold">${c.distancia !== null ? fmtInt(c.distancia) + ' km' : '—'} (${c.batUsadaPct !== null ? fmtInt(c.batUsadaPct) + '%' : '—'})</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
@@ -2464,7 +2464,7 @@
           rows: [
             ['Total de cargas gratuitas', pctGratisStr],
             ['Total de cargas pagadas', pctPagadasStr],
-            ['Total de cargas', fmtInt(stats.N)],
+            ['Número total de cargas', fmtInt(stats.N)],
             ['Media mensual', `${fmtNum(stats.mediaMensualCargas, 1)} cargas/mes`],
             ['Frecuencia media de cargas', `Cada ${fmtNum(stats.frecuenciaDias, 1)} días`],
             ['Tiempo total cargando', `${fmtHoursToDaysHM(stats.tiempoTotalHoras)} (${fmtNum(stats.tiempoTotalHoras, 1)} h)`],
@@ -2476,12 +2476,12 @@
           title: 'Costes de carga',
           icon: 'fa-euro-sign text-amber-500',
           rows: [
-            ['Gasto cada 100 km (global)', `${fmtNum(stats.gastoCada100, 2)} €/100 km`],
-            ['€/100 km (solo cargas de pago)', `${fmtNum(stats.eur100SoloPago, 2)} €/100 km`],
+            ['Gasto cada 100 km (todas)', `${fmtNum(stats.gastoCada100, 2)} €/100 km`],
+            ['Gasto cada 100 km (solo de pago)', `${fmtNum(stats.eur100SoloPago, 2)} €/100 km`],
             ['Carga más cara', stats.cargaMasCara ? `${fmtEur(stats.cargaMasCara.costeTotal)} (${stats.cargaMasCara.ubicacion})` : '—'],
-            ['Carga más barata de pago', stats.cargaMasBarataPago ? `${fmtEur(stats.cargaMasBarataPago.costeTotal)} (${stats.cargaMasBarataPago.ubicacion})` : '—'],
+            ['Carga más barata (de pago)', stats.cargaMasBarataPago ? `${fmtEur(stats.cargaMasBarataPago.costeTotal)} (${stats.cargaMasBarataPago.ubicacion})` : '—'],
             ['Gasto total en cargas', fmtEur(stats.gastoTotalCargas)],
-            ['Gasto mensual en cargas', `${fmtEur(stats.gastoMensualCargas)}/mes`]
+            ['Gasto medio mensual en cargas', `${fmtEur(stats.gastoMensualCargas)}/mes`]
           ]
         },
         {
@@ -2490,7 +2490,7 @@
           rows: [
             ['Gasto en casa cada 100 km', `${fmtNum(stats.gastoCasa100, 2)} €/100 km`],
             ['Gasto total de cargas en casa', fmtEur(stats.gastoTotalCasa)],
-            ['Gasto en casa últimos 30 días', fmtEur(stats.gastoCasa30d)]
+            ['Gasto en casa los últimos 30 días', fmtEur(stats.gastoCasa30d)]
           ]
         },
         {
@@ -3439,7 +3439,7 @@
           dotClass = 'bg-emerald-500';
           pill.title = 'Sincronizado con GitHub. Toca para comprobar cambios ahora.';
         } else if (status === 'pending') {
-          text = customLabel || (navigator.onLine ? 'Pendiente sync' : 'Offline · Pendiente');
+          text = customLabel || (navigator.onLine ? 'Pendiente sinc,' : 'Offline · Pendiente');
           dotClass = 'bg-amber-500';
           pill.title = 'Cambios guardados en el dispositivo. Se subirán solos al tener conexión (o toca para reintentar).';
         } else if (status === 'error') {
@@ -3637,7 +3637,7 @@
           localStorage.setItem(GH_STORAGE_KEY, JSON.stringify(githubConfig));
           isSyncingNow = false;
           updateSyncBadge('synced');
-          if (manualTrigger) showSyncFeedback('Ya estás al día', 'success');
+          if (manualTrigger) showSyncFeedback('Sincronización OK', 'success');
           return;
         }
 
@@ -3990,7 +3990,7 @@
             const precio = Number(r[offset + 4]) || 0;
             const horaInicio = normalizeExcelTime(r[offset + 5]);
             const batInicial = normalizePctValue(r[offset + 6]);
-            // Hora de fin y % final vacíos = carga "en curso"
+            // Hora de fin y porcentaje final vacíos = carga "en curso"
             const finVacio = (v) => v === null || v === undefined || String(v).trim() === '';
             const horaFin = finVacio(r[offset + 7]) ? '' : normalizeExcelTime(r[offset + 7]);
             const batFinal = finVacio(r[offset + 8]) ? null : normalizePctValue(r[offset + 8]);
