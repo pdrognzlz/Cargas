@@ -479,7 +479,7 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div class="relative flex-1">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            <input type="text" id="searchGastos" oninput="scheduleRender(renderGastos)" placeholder="Buscar por categoría, comercio o notas..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+            <input type="text" id="searchGastos" oninput="scheduleRender(renderGastos)" placeholder="Buscar por categoría, comercio, notas..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
           </div>
         </div>
 
@@ -559,7 +559,7 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div onclick="scrollToStatsBlock(1)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Consumo Medio</span>
+            <span>Consumo medio</span>
             <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-gauge-high"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiConsumo">0,00</p>
@@ -568,7 +568,7 @@
 
         <div onclick="scrollToStatsBlock(3)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Total Cargas</span>
+            <span>Total de cargas</span>
             <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-plug-circle-bolt"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiCargas">0</p>
@@ -577,7 +577,7 @@
 
         <div onclick="scrollToStatsBlock(2)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Energía Red</span>
+            <span>Energía red</span>
             <span class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiEnergia">0 kWh</p>
@@ -586,7 +586,7 @@
 
         <div onclick="scrollToStatsBlock(4)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Coste Total</span>
+            <span>Coste total</span>
             <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-euro-sign"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiCoste">0,00 €</p>
@@ -622,7 +622,7 @@
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
           <h3 class="text-sm font-bold flex items-center gap-2 mb-3">
             <i class="fa-solid fa-bolt-lightning text-cyan-500"></i>
-            <span>Reparto por Tipo de Carga (Red kWh)</span>
+            <span>Reparto por tipo de carga</span>
           </h3>
           <div id="chartTiposContainer" class="space-y-3"></div>
         </div>
@@ -631,11 +631,11 @@
       <!-- Los 8 Bloques Exactos de la Hoja Estadísticas del Excel -->
       <div id="statsBlocksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
-      <!-- Energía y Gasto Mensual (al final) -->
+      <!-- Energía y gasto mensual (al final) -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <h3 class="text-sm font-bold flex items-center gap-2 mb-3">
           <i class="fa-solid fa-chart-column text-emerald-500"></i>
-          <span>Energía y Gasto Mensual en Cargas</span>
+          <span>Energía y gasto mensual en cargas</span>
         </h3>
         <div id="chartMensualContainer" class="space-y-2.5"></div>
       </div>
@@ -650,7 +650,7 @@
           <div>
             <h2 class="text-lg font-bold flex items-center gap-2">
               <i class="fa-solid fa-calculator text-emerald-500"></i>
-              <span>Calculadora de Precio Medio (€/kWh)</span>
+              <span>Calculadora de precio medio (€/kWh)</span>
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Introduce los precios horarios PVPC / tarifa por tramos de las horas en las que estuvo cargando el coche en casa (admite 0 €/kWh para excedentes solares).
@@ -692,15 +692,15 @@
     <!-- ========================================== -->
     <section id="tab-configuracion" class="tab-section hidden space-y-5">
 
-      <!-- 1. Datos del Vehículo (Hoja Configuración del Excel) -->
+      <!-- 1. Datos del vehículo (Hoja Configuración del Excel) -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm cfg-section space-y-4">
         <div class="cfg-head pb-3 border-b border-slate-100 dark:border-slate-800" role="button" tabindex="0" aria-expanded="false" data-cfg-toggle>
           <div>
             <h2 class="text-base font-bold flex items-center gap-2">
               <i class="fa-solid fa-car-side text-emerald-500"></i>
-              <span>Datos del Vehículo Eléctrico</span>
+              <span>Datos del vehículo eléctrico</span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">La capacidad de batería en kWh actualiza automáticamente todas las cargas y estadísticas.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Aquí se especifícan los datos de información del vehículo eléctrico y algunos de sus componentes. Ten en cuenta que la capacidad de la batería en kWh actualiza automáticamente todas las cargas y estadísticas.</p>
           </div>
           <i class="fa-solid fa-chevron-down cfg-chevron" aria-hidden="true"></i>
         </div>
@@ -787,9 +787,9 @@
           <div class="cfg-head" role="button" tabindex="0" aria-expanded="false" data-cfg-toggle><div class="space-y-3">
           <h3 class="text-base font-bold flex items-center gap-2">
             <i class="fa-solid fa-percent text-cyan-500"></i>
-            <span>Pérdidas Estimadas de Carga (%)</span>
+            <span>Pérdidas estimadas de carga (%)</span>
           </h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Se aplican cuando no se indica lectura manual del cargador: <code class="text-[11px]">Energía Red = Energía Batería / (1 - pérdida)</code>.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Se aplican cuando no se indica lectura manual del cargador: <code class="text-[11px]">Energía red = Energía Batería / (1 - pérdida)</code>.</p>
           </div><i class="fa-solid fa-chevron-down cfg-chevron" aria-hidden="true"></i></div>
 
           <div class="cfg-collapse"><div class="cfg-collapse-inner"><div class="cfg-body"><div class="grid grid-cols-2 gap-3 pt-1">
@@ -820,7 +820,7 @@
           <div class="cfg-head" role="button" tabindex="0" aria-expanded="false" data-cfg-toggle><div class="space-y-3">
             <h3 class="text-base font-bold flex items-center gap-2">
               <i class="fa-solid fa-gas-pump text-amber-500"></i>
-              <span>Coche Combustión de Referencia</span>
+              <span>Coche combustión de referencia</span>
             </h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">Usado en Estadísticas para calcular cuánto dinero llevas ahorrado frente a gasolina/diésel.</p>
           </div><i class="fa-solid fa-chevron-down cfg-chevron" aria-hidden="true"></i></div>
@@ -994,7 +994,7 @@
       <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2" id="cargaModalTitle">
           <i class="fa-solid fa-bolt text-emerald-500"></i>
-          <span>Nueva Carga</span>
+          <span>Nueva carga</span>
         </h3>
         <button onclick="closeCargaModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white">
           <i class="fa-solid fa-xmark"></i>
@@ -1058,7 +1058,7 @@
             <input type="time" id="cargaHoraInicio" required oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">% Batería inicial *</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Porcentaje de batería inicial *</label>
             <input type="number" id="cargaBatInicial" required min="0" max="100" step="1" placeholder="Ej. 40" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
         </div>
@@ -1069,7 +1069,7 @@
             <input type="time" id="cargaHoraFin" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">% Batería final</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Porcentaje de batería final</label>
             <input type="number" id="cargaBatFinal" min="0" max="100" step="1" placeholder="Ej. 85" oninput="updateCargaPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
         </div>
@@ -1103,11 +1103,11 @@
               <span class="font-bold" id="prevBatInfo">+0% (0,0 kWh)</span>
             </div>
             <div>
-              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Energía Red</span>
+              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Energía red</span>
               <span class="font-bold" id="prevRedInfo">0,00 kWh</span>
             </div>
             <div>
-              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Coste Total</span>
+              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Coste total</span>
               <span class="font-bold text-emerald-700 dark:text-emerald-300" id="prevCosteInfo">0,00 €</span>
             </div>
             <div>
@@ -1499,7 +1499,7 @@
       return 0.11;
     }
 
-    // Una carga está "en curso" mientras le falte la hora de fin o el % de batería final
+    // Una carga está "en curso" mientras le falte la hora de fin o el porcentaje de batería final
     function isCargaEnCurso(c) {
       const sinHora = c.horaFin === null || c.horaFin === undefined || String(c.horaFin).trim() === '';
       const sinBat = c.batFinal === null || c.batFinal === undefined || c.batFinal === '' || Number.isNaN(Number(c.batFinal));
@@ -1845,7 +1845,7 @@
       const isExpanded = expandedCards.has(c.id);
       const sinHora = !c.horaFin || String(c.horaFin).trim() === '';
       const sinBat = c.batFinal === null || c.batFinal === undefined || c.batFinal === '';
-      const faltan = [sinHora ? 'la hora de fin' : null, sinBat ? 'el % de batería final' : null].filter(Boolean).join(' y ');
+      const faltan = [sinHora ? 'la hora de fin' : null, sinBat ? 'el porcentaje de batería final' : null].filter(Boolean).join(' y ');
       return `
         <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-emerald-500 shadow-lg shadow-emerald-500/25 overflow-hidden transition">
           <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-4 py-2 flex items-center justify-between gap-3">
@@ -1898,7 +1898,7 @@
                 <span class="font-bold">${c.horaInicio}</span>
               </div>
               <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
-                <span class="text-[10px] text-slate-400 block">% Batería inicial</span>
+                <span class="text-[10px] text-slate-400 block">Porcentaje de batería inicial</span>
                 <span class="font-bold">${c.batInicial}%</span>
               </div>
               <div class="col-span-2 sm:col-span-1 flex items-center justify-end gap-2 pt-1">
@@ -2042,7 +2042,7 @@
                     <span class="font-bold">${c.distancia !== null ? fmtInt(c.distancia) + ' km' : '—'} (${c.batUsadaPct !== null ? fmtInt(c.batUsadaPct) + '%' : '—'})</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
-                    <span class="text-[10px] text-slate-400 block">Consumo tramo</span>
+                    <span class="text-[10px] text-slate-400 block">Consumo en este tramo</span>
                     <span class="font-bold">${c.consumo !== null ? fmtNum(c.consumo, 2) + ' kWh/100km' : '—'}</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
@@ -2438,7 +2438,7 @@
 
       const blocks = [
         {
-          title: '1. Autonomía',
+          title: 'Autonomía',
           icon: 'fa-gauge-high text-indigo-500',
           rows: [
             ['Consumo medio', `${fmtNum(stats.consumoMedio, 2)} kWh/100 km`],
@@ -2447,7 +2447,7 @@
           ]
         },
         {
-          title: '2. Energía',
+          title: 'Energía',
           icon: 'fa-bolt text-cyan-500',
           rows: [
             ['Total cargado en batería', `${fmtNum(stats.totalBateria, 2)} kWh`],
@@ -2459,7 +2459,7 @@
           ]
         },
         {
-          title: '3. Uso y Frecuencia',
+          title: 'Uso y frecuencia',
           icon: 'fa-plug-circle-check text-emerald-500',
           rows: [
             ['Total de cargas gratuitas', pctGratisStr],
@@ -2473,7 +2473,7 @@
           ]
         },
         {
-          title: '4. Costes de Carga',
+          title: 'Costes de carga',
           icon: 'fa-euro-sign text-amber-500',
           rows: [
             ['Gasto cada 100 km (global)', `${fmtNum(stats.gastoCada100, 2)} €/100 km`],
@@ -2485,7 +2485,7 @@
           ]
         },
         {
-          title: '5. Costes de Cargas en Casa',
+          title: 'Costes de cargas en casa',
           icon: 'fa-house-chimney text-teal-500',
           rows: [
             ['Gasto en casa cada 100 km', `${fmtNum(stats.gastoCasa100, 2)} €/100 km`],
@@ -2494,7 +2494,7 @@
           ]
         },
         {
-          title: '6. Precios (€/kWh)',
+          title: 'Precios (€/kWh)',
           icon: 'fa-tags text-purple-500',
           rows: [
             ['Precio medio real', `${fmtNum(stats.precioMedioReal, 4)} €/kWh`],
@@ -2505,7 +2505,7 @@
           ]
         },
         {
-          title: '7. Otros Gastos (Mantenimiento y Seguro)',
+          title: 'Otros gastos',
           icon: 'fa-screwdriver-wrench text-rose-500',
           fullWidth: true,
           rows: [
@@ -2713,7 +2713,7 @@
       if (editId !== null) {
         const item = state.cargas.find(c => c.id === editId);
         if (!item) return;
-        document.getElementById('cargaModalTitle').innerHTML = `<i class="fa-solid fa-pen text-emerald-500"></i><span>Editar Carga</span>`;
+        document.getElementById('cargaModalTitle').innerHTML = `<i class="fa-solid fa-pen text-emerald-500"></i><span>Editar carga</span>`;
         document.getElementById('cargaIdInput').value = item.id;
         document.getElementById('cargaFecha').value = item.fecha;
         document.getElementById('cargaOdo').value = item.odo;
@@ -2728,7 +2728,7 @@
         document.getElementById('cargaDistanciaManual').value = item.distanciaManual ?? '';
         document.getElementById('cargaBatUsadaManual').value = item.batUsadaManual ?? '';
       } else {
-        document.getElementById('cargaModalTitle').innerHTML = `<i class="fa-solid fa-bolt text-emerald-500"></i><span>Nueva Carga</span>`;
+        document.getElementById('cargaModalTitle').innerHTML = `<i class="fa-solid fa-bolt text-emerald-500"></i><span>Nueva carga</span>`;
         document.getElementById('cargaIdInput').value = '';
         const today = new Date().toISOString().slice(0, 10);
         document.getElementById('cargaFecha').value = today;
@@ -2858,7 +2858,7 @@
       const batFin = batFinRaw === '' ? null : Number(batFinRaw);
 
       if (batFin !== null && batFin < batIni) {
-        showToast('El % de batería final debe ser mayor o igual al inicial', 'error');
+        showToast('El porcentaje de batería final debe ser mayor o igual al inicial', 'error');
         return;
       }
 
@@ -3033,7 +3033,7 @@
       // 1. Hoja Cargas
       const cargasHeader = [
         'Nº', 'Fecha', 'ODO (km)', 'Tipo de carga', 'Ubicación', 'Precio (€/kWh)',
-        'Hora inicio', '% Batería inicial', 'Hora fin', '% Batería final',
+        'Hora inicio', 'Porcentaje de batería inicial', 'Hora fin', 'Porcentaje de batería final',
         'Energía cargador (kWh)', 'Energía batería (kWh)', 'Duración', '% Total cargado',
         'Potencia media (kW)', 'Coste total (€)', 'Distancia (km)', '% Batería usada',
         'Consumo (kWh/100km)', 'Autonomía 100% (km)',
