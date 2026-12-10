@@ -246,6 +246,13 @@
       #cargaModal, #gastoModal { padding: 0 0.5rem max(0px, calc(max(0.5rem, env(safe-area-inset-bottom)) - 35px)); }
       #cargaModal > div, #gastoModal > div { max-height: calc(88dvh + 25px) !important; border-radius: 1.5rem; }
       #cargaForm, #gastoForm { padding-bottom: calc(1.75rem + 35px); }
+      /* Al abrir desde el botón (+) la animación la hace JS (la ventana sale del botón): se anula la hoja que sube */
+      #cargaModal.fab-anim, #gastoModal.fab-anim,
+      #cargaModal.fab-anim > div, #gastoModal.fab-anim > div { animation: none !important; }
+      /* Mientras hay una ventana de carga/gasto abierta, la barra inferior no se ve bajo ella */
+      body > nav.fixed.bottom-0 { transition: opacity .2s ease; }
+      body:has(#cargaModal:not(.hidden)) > nav.fixed.bottom-0,
+      body:has(#gastoModal:not(.hidden)) > nav.fixed.bottom-0 { opacity: 0; pointer-events: none; }
     }
     #cargaForm, #gastoForm { overscroll-behavior: contain; }
     /* Botón de sincronización de la cabecera: color de fondo momentáneo al terminar */
@@ -906,7 +913,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3.2, creada por Pedro González</p>
     </section>
 
   </main>
@@ -4051,12 +4058,20 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Escritorio: la ventana emerge desde el botón flotante que se ha tocado (en móvil se usa la hoja que sube por CSS)
+    // La ventana emerge desde el botón flotante que se ha tocado (escritorio y móvil)
     function animateModalFromButton(modalId, btn) {
-      if (!window.matchMedia('(min-width: 640px)').matches || !btn || !btn.animate) return;
+      if (!btn || !btn.animate) return;
       const modal = document.getElementById(modalId);
       const panel = modal && modal.firstElementChild;
       if (!panel || modal.classList.contains('hidden')) return;
+      // Móvil: anula la animación CSS de hoja que sube solo para esta apertura (se limpia al cerrar)
+      if (window.matchMedia('(max-width: 639px)').matches) {
+        modal.classList.add('fab-anim');
+        const mo = new MutationObserver(() => {
+          if (modal.classList.contains('hidden')) { modal.classList.remove('fab-anim'); mo.disconnect(); }
+        });
+        mo.observe(modal, { attributes: true, attributeFilter: ['class'] });
+      }
       const b = btn.getBoundingClientRect();
       const p = panel.getBoundingClientRect();
       const dx = (b.left + b.width / 2) - (p.left + p.width / 2);
