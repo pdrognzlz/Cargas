@@ -62,15 +62,8 @@
     @media (max-width: 639px) {
       * { scrollbar-width: none; }
       *::-webkit-scrollbar { display: none; width: 0; height: 0; }
-      body {
-        padding-top: calc(var(--app-header-h, 4.75rem) - 6px); /* + 16px (pt-4 del main) = el contenido empieza 10px bajo la cabecera */
-      }
-    }
-    /* Móvil en vertical: contenido 10px más abajo que en 1.2.9 */
-    @media (max-width: 639px) and (orientation: portrait) {
-      body {
-        padding-top: calc(var(--app-header-h, 4.75rem) + 4px);
-      }
+      body { padding-top: 0; }
+      header.fixed { position: sticky; }
     }
     @media (min-width: 768px) {
       body {
@@ -243,10 +236,23 @@
     @media (max-width: 639px) {
       #cargaModal:not(.hidden), #gastoModal:not(.hidden) { animation: backdropIn .25s ease both; }
       #cargaModal:not(.hidden) > div, #gastoModal:not(.hidden) > div { animation: sheetUp .38s cubic-bezier(.22, 1, .36, 1) both; }
-      /* bottom negativo + mismo relleno extra: el fondo oscuro cubre hasta el borde real inferior (iOS web app) y la ventana queda en el mismo sitio */
-      #cargaModal, #gastoModal { bottom: -120px; padding: 0 0.5rem calc(max(0px, calc(max(0.5rem, env(safe-area-inset-bottom)) - 35px)) + 120px); }
-      #cargaModal > div, #gastoModal > div { max-height: calc(88dvh + 25px) !important; border-radius: 1.5rem; }
-      #cargaForm, #gastoForm { padding-bottom: calc(1.75rem + 35px); }
+      /* El fondo oscuro se extiende 200px más allá de cada borde (cubre todo el alto real en iOS) y la ventana queda centrada, con aire arriba y abajo */
+      #cargaModal, #gastoModal {
+        inset: -200px; align-items: center;
+        padding: calc(200px + env(safe-area-inset-top, 0px) + 0.75rem) calc(200px + 0.5rem) calc(200px + env(safe-area-inset-bottom, 0px) + 0.75rem);
+      }
+      #cargaModal > div, #gastoModal > div {
+        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1.5rem) !important;
+        border-radius: 1.5rem;
+      }
+      /* Menos espaciado vertical: cabecera de la ventana, campos y etiquetas */
+      #cargaModal > div > div:first-child, #gastoModal > div > div:first-child { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+      #cargaForm, #gastoForm { padding: 0.75rem 1.25rem 1rem; }
+      #cargaForm > * + *, #gastoForm > * + * { margin-top: 0.625rem !important; }
+      #cargaForm > input[type="hidden"] + *, #gastoForm > input[type="hidden"] + * { margin-top: 0 !important; }
+      #cargaForm .mb-1, #gastoForm .mb-1 { margin-bottom: 0.1875rem !important; }
+      #cargaForm input:not([type="checkbox"]):not([type="radio"]), #cargaForm select, #cargaForm textarea,
+      #gastoForm input:not([type="checkbox"]):not([type="radio"]), #gastoForm select, #gastoForm textarea { padding-top: 0.4rem; padding-bottom: 0.4rem; }
       /* Al abrir desde el botón (+) la animación la hace JS (la ventana sale del botón): se anula la hoja que sube */
       #cargaModal.fab-anim, #gastoModal.fab-anim,
       #cargaModal.fab-anim > div, #gastoModal.fab-anim > div { animation: none !important; }
@@ -302,7 +308,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.3.5</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.3.6</p>
         </div>
       </div>
 
@@ -913,7 +919,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3.5, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3.6, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1184,7 +1190,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.3.5';
+    const APP_VERSION = '1.3.6';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
