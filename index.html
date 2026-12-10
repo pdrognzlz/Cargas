@@ -367,7 +367,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas v1.2</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas v1.3</p>
         </div>
       </div>
 
@@ -986,7 +986,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1194,6 +1194,7 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">ODO (km) * <span id="gastoLastOdoHint" class="text-[10px] font-normal text-emerald-600 dark:text-emerald-400"></span></label>
             <input type="number" id="gastoOdo" required min="0" step="1" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <p id="gastoOdoWarn" class="hidden mt-1 text-[11px] leading-tight font-semibold text-amber-600 dark:text-amber-400" role="status"></p>
           </div>
         </div>
 
@@ -1255,7 +1256,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.2';
+    const APP_VERSION = '1.3';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2806,7 +2807,8 @@
 
       document.getElementById('lastOdoHint').textContent = lastCarga ? `(Último: ${fmtInt(lastCarga.odo)} km)` : '';
       // Referencia para avisar si en una carga nueva se escribe un ODO menor que el último registrado
-      lastOdoRef = (editId === null && lastCarga) ? (Number(lastCarga.odo) || 0) : null;
+      odoChecks.carga.ref = (editId === null && lastCarga) ? (Number(lastCarga.odo) || 0) : null;
+      hideOdoWarn('carga');
 
       if (editId !== null) {
         const item = state.cargas.find(c => c.id === editId);
@@ -2848,7 +2850,53 @@
       updateCargaPreview();
     }
 
-    let lastOdoRef = null;
+    // Aviso (no bloquea el guardado) cuando el ODO de una carga o gasto nuevo es menor que el último registrado.
+    // No aparece mientras se escribe: solo al salir del campo o al intentar guardar.
+    // Si se pulsa «Guardar» sin haberlo visto, se muestra y la ventana no se cierra; al volver a pulsar se guarda igualmente.
+    const odoChecks = {
+      carga: { input: 'cargaOdo', warn: 'odoWarn', ref: null, shownAt: 0 },
+      gasto: { input: 'gastoOdo', warn: 'gastoOdoWarn', ref: null, shownAt: 0 }
+    };
+    function odoIsLower(kind) {
+      const c = odoChecks[kind];
+      const v = document.getElementById(c.input).value;
+      return c.ref !== null && v !== '' && Number(v) < c.ref;
+    }
+    function hideOdoWarn(kind) {
+      const c = odoChecks[kind];
+      const el = document.getElementById(c.warn);
+      if (el) { el.classList.add('hidden'); el.textContent = ''; }
+      c.shownAt = 0;
+    }
+    function showOdoWarn(kind) {
+      const c = odoChecks[kind];
+      if (!odoIsLower(kind)) { hideOdoWarn(kind); return false; }
+      const el = document.getElementById(c.warn);
+      el.textContent = `Es menor que el último registrado (${fmtInt(c.ref)} km)`;
+      el.classList.remove('hidden');
+      if (!c.shownAt) c.shownAt = Date.now();
+      return true;
+    }
+    // Devuelve true si hay que detener el guardado para que se vea el aviso
+    function odoWarnBlocksSave(kind) {
+      const c = odoChecks[kind];
+      if (!odoIsLower(kind)) { hideOdoWarn(kind); return false; }
+      const visto = c.shownAt && (Date.now() - c.shownAt) > 600;
+      if (visto) return false;
+      showOdoWarn(kind);
+      c.shownAt = Date.now();
+      const el = document.getElementById(c.warn);
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return true;
+    }
+    function setupOdoWarnings() {
+      Object.keys(odoChecks).forEach(kind => {
+        const inp = document.getElementById(odoChecks[kind].input);
+        if (!inp) return;
+        inp.addEventListener('input', () => hideOdoWarn(kind));
+        inp.addEventListener('blur', () => showOdoWarn(kind));
+      });
+    }
     const UBICACIONES_PRESET = ['Casa', 'Avenida Los Indianos', 'Barco de La Virgen', 'Centrocancajos'];
 
     function syncUbicacionUI() {
@@ -2913,13 +2961,6 @@
       const manDist = document.getElementById('cargaDistanciaManual').value;
       const manUsada = document.getElementById('cargaBatUsadaManual').value;
 
-      // Aviso (no bloquea el guardado): ODO menor que el de la última carga registrada
-      const odoRaw = document.getElementById('cargaOdo').value;
-      const odoWarn = document.getElementById('odoWarn');
-      const odoMenor = lastOdoRef !== null && odoRaw !== '' && Number(odoRaw) < lastOdoRef;
-      odoWarn.textContent = odoMenor ? `Es menor que el último registrado (${fmtInt(lastOdoRef)} km)` : '';
-      odoWarn.classList.toggle('hidden', !odoMenor);
-
       const pct = batFin - batIni;
       const eBat = (pct / 100) * cap;
       const loss = getLossForType(tipo);
@@ -2966,6 +3007,7 @@
         showToast('El porcentaje de batería final debe ser mayor o igual al inicial', 'error', 'carga');
         return;
       }
+      if (odoWarnBlocksSave('carga')) return;
 
       const manRed = document.getElementById('cargaEnergiaManual').value;
       const manDist = document.getElementById('cargaDistanciaManual').value;
@@ -3011,6 +3053,9 @@
       const calcCargas = getChronologicalCargasWithCalcs();
       const lastCarga = calcCargas.length > 0 ? calcCargas[calcCargas.length - 1] : null;
       document.getElementById('gastoLastOdoHint').textContent = lastCarga ? `(Último: ${fmtInt(lastCarga.odo)} km)` : '';
+      // Aviso de ODO menor que el último registrado: solo en gastos nuevos (misma referencia que «Último: …»)
+      odoChecks.gasto.ref = (editId === null && lastCarga) ? (Number(lastCarga.odo) || 0) : null;
+      hideOdoWarn('gasto');
 
       if (editId !== null) {
         const g = state.gastos.find(x => x.id === editId);
@@ -3045,6 +3090,7 @@
 
     function saveGastoForm(e) {
       e.preventDefault();
+      if (odoWarnBlocksSave('gasto')) return;
       const editIdRaw = document.getElementById('gastoIdInput').value;
       const record = {
         id: editIdRaw ? Number(editIdRaw) : (state.gastos.reduce((m, g) => Math.max(m, g.id || 0), 0) + 1),
@@ -4598,6 +4644,7 @@
       setupConfigCollapsibles();
       setupSearchKeyboardNav();
       setupSelectLabels();
+      setupOdoWarnings();
 
       // Icono y Manifest para Safari iOS "Añadir a pantalla de inicio"
       setupIOSPWAAssets();
