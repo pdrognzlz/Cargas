@@ -265,6 +265,43 @@
       #cargaModal.fab-anim > div, #gastoModal.fab-anim > div { animation: none !important; }
     }
     #cargaForm, #gastoForm { overscroll-behavior: contain; }
+
+    /* Barra inferior móvil: estilo Liquid Glass (flotante, translúcida, con reflejo y lente que se desliza) */
+    @media (max-width: 767px) {
+      .glass-nav {
+        left: 0.75rem; right: 0.75rem; bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+        max-width: 28rem; margin-inline: auto; padding: 0.25rem;
+        border-radius: 2rem;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.42));
+        -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+      }
+      html.dark .glass-nav {
+        background: linear-gradient(180deg, rgba(51, 65, 85, 0.5), rgba(15, 23, 42, 0.42));
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      }
+      .glass-nav .mobile-nav-btn { position: relative; z-index: 1; background: none; border: 0; transition: transform .2s ease, color .2s ease; -webkit-tap-highlight-color: transparent; }
+      .glass-nav .mobile-nav-btn:active { transform: scale(0.92); }
+      .nav-lens {
+        position: absolute; top: 0; bottom: 0; left: 0; width: 20%; border-radius: 1.75rem;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.45));
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+        transition: transform .5s cubic-bezier(.34, 1.4, .64, 1);
+        will-change: transform; pointer-events: none;
+      }
+      html.dark .nav-lens {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+        border-color: rgba(255, 255, 255, 0.22);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+    }
+    @media (min-width: 768px) { .nav-lens { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .nav-lens, .glass-nav .mobile-nav-btn { transition: none !important; } }
     /* Con el teclado de los buscadores abierto, la barra inferior no se muestra (así no aparece sobre el teclado) */
     html.search-kb body > nav.fixed.bottom-0 { opacity: 0 !important; visibility: hidden !important; pointer-events: none; }
     /* Botón de sincronización de la cabecera: color de fondo momentáneo al terminar */
@@ -961,8 +998,9 @@
   <button id="fabGasto" type="button" onclick="openGastoModal(); animateModalFromButton('gastoModal', this)" aria-label="Nuevo gasto" class="fab-add hidden bg-gradient-to-br from-rose-500 to-red-600 shadow-lg shadow-rose-500/30"><i class="fa-solid fa-plus"></i></button>
 
   <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA PARA iOS / MÓVIL -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 safe-bottom">
-    <div class="grid grid-cols-5 h-[4.25rem]">
+  <nav class="glass-nav md:hidden fixed bottom-0 inset-x-0 z-30">
+    <div class="relative grid grid-cols-5 h-16">
+      <span id="navLens" class="nav-lens" aria-hidden="true"></span>
       <button onclick="switchTab('cargas')" data-tab="cargas" class="mobile-nav-btn min-w-0 px-0.5 flex flex-col items-center justify-center gap-1 text-xs font-medium transition">
         <i class="fa-solid fa-charging-station text-xl"></i>
         <span class="max-w-full truncate leading-tight tracking-tight">Cargas</span>
@@ -4143,8 +4181,10 @@
       });
 
       // Botones barra inferior móvil iOS
-      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+      const navLens = document.getElementById('navLens');
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn, i) => {
         const isAct = btn.dataset.tab === tabName;
+        if (isAct && navLens) navLens.style.transform = `translate3d(${i * 100}%, 0, 0)`;
         btn.className = isAct
           ? 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition'
           : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 transition';
