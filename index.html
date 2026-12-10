@@ -577,7 +577,7 @@
 
         <div onclick="scrollToStatsBlock(2)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Energía red</span>
+            <span>Energía de la red</span>
             <span class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiEnergia">0 kWh</p>
@@ -789,7 +789,7 @@
             <i class="fa-solid fa-percent text-cyan-500"></i>
             <span>Pérdidas estimadas de carga (%)</span>
           </h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Estos porcentajes se aplican cuando no se introduce la lectura manual y real del cargador: <code class="text-[11px]">Energía red = Energía Batería / (1 - pérdida)</code>.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Estos porcentajes se aplican cuando no se introduce la lectura manual y real del cargador: <code class="text-[11px]">Energía de la red = Energía a la batería / (1 - pérdida)</code>.</p>
           </div><i class="fa-solid fa-chevron-down cfg-chevron" aria-hidden="true"></i></div>
 
           <div class="cfg-collapse"><div class="cfg-collapse-inner"><div class="cfg-body"><div class="grid grid-cols-2 gap-3 pt-1">
@@ -1075,16 +1075,16 @@
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1.5">Si la carga aún no ha terminado, deja vacíos la hora de finalización y el porcentaje de batería final, quedará «en curso» y no contará en las estadísticas hasta que termines de añadir los datos.</p>
 
-        <!-- Valores manuales opcionales -->
+        <!-- Introducir kWh reales manualmente -->
         <div class="cfg-section vm-section rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-3">
           <div class="cfg-head text-xs font-semibold text-slate-600 dark:text-slate-300" role="button" tabindex="0" aria-expanded="false" data-cfg-toggle>
-            <span>Valores manuales opcionales</span>
+            <span>Introducir kWh reales manualmente</span>
             <i class="fa-solid fa-chevron-down cfg-chevron" aria-hidden="true"></i>
           </div>
           <div class="cfg-collapse"><div class="cfg-collapse-inner"><div class="cfg-body">
           <div class="grid grid-cols-1 gap-2.5">
             <div>
-              <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Energía red real (kWh)</label>
+              <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Energía de la red real (kWh)</label>
               <input type="number" step="any" min="0" id="cargaEnergiaManual" placeholder="Introduce los datos reales del cargador" oninput="updateCargaPreview()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
             </div>
             <!-- Campos ya no visibles: se conservan ocultos para no perder valores manuales de cargas existentes -->
@@ -1103,7 +1103,7 @@
               <span class="font-bold" id="prevBatInfo">+0% (0,0 kWh)</span>
             </div>
             <div>
-              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Energía red</span>
+              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Energía de la red</span>
               <span class="font-bold" id="prevRedInfo">0,00 kWh</span>
             </div>
             <div>
@@ -1111,7 +1111,7 @@
               <span class="font-bold text-emerald-700 dark:text-emerald-300" id="prevCosteInfo">0,00 €</span>
             </div>
             <div>
-              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Duración / Pot. media</span>
+              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Duración / Poten. media</span>
               <span class="font-bold" id="prevTiempoPot">0h 00m · 0 kW</span>
             </div>
             <div>
@@ -1999,7 +1999,7 @@
                     <span class="inline-block font-extrabold text-base sm:text-lg ${isFree ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">
                       ${isFree ? 'GRATIS' : fmtEur(c.costeTotal)}
                     </span>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${fmtNum(c.energiaCargador, 2)} kWh red</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${fmtNum(c.energiaCargador, 2)} kWh de red</p>
                   </div>
                 </div>
 
@@ -2038,11 +2038,11 @@
                     <span class="font-bold">${fmtHoursToHM(c.duracionHoras)} · ${fmtNum(c.potenciaMedia, 2)} kW</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
-                    <span class="text-[10px] text-slate-400 block">Distancia rec. (Batería usada)</span>
+                    <span class="text-[10px] text-slate-400 block">Distancia recorrida (Batería usada)</span>
                     <span class="font-bold">${c.distancia !== null ? fmtInt(c.distancia) + ' km' : '—'} (${c.batUsadaPct !== null ? fmtInt(c.batUsadaPct) + '%' : '—'})</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
-                    <span class="text-[10px] text-slate-400 block">Consumo en este tramo</span>
+                    <span class="text-[10px] text-slate-400 block">Consumo medio</span>
                     <span class="font-bold">${c.consumo !== null ? fmtNum(c.consumo, 2) + ' kWh/100km' : '—'}</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
@@ -3010,7 +3010,7 @@
       if (!item) return;
       openConfirmModal(
         'Eliminar gasto',
-        `¿Quieres eliminar el gasto de ${item.categoria} (${fmtEur(item.precio)})?`,
+        `¿Quieres eliminar el gasto de ${item.categoria} con importe de ${fmtEur(item.precio)}.?`,
         () => {
           state.gastos = state.gastos.filter(g => g.id !== id);
           persistLocalState(true);
@@ -3995,7 +3995,7 @@
             const horaFin = finVacio(r[offset + 7]) ? '' : normalizeExcelTime(r[offset + 7]);
             const batFinal = finVacio(r[offset + 8]) ? null : normalizePctValue(r[offset + 8]);
 
-            // Detectar si trae columnas explícitas de manual o si comparamos energía red vs fórmula
+            // Detectar si trae columnas explícitas de manual o si comparamos energía de la red vs fórmula
             let energiaCargadorManual = null;
             let distanciaManual = null;
             let batUsadaManual = null;
@@ -4183,7 +4183,7 @@
     }
 
 
-    // Secciones contraíbles (Ajustes y «Valores manuales opcionales»), contraídas al cargar
+    // Secciones contraíbles (Ajustes y «Introducir kWh reales manualmente»), contraídas al cargar
     function setupSearchKeyboardNav() {
       const root = document.documentElement;
       ['searchCargas', 'searchGastos'].forEach(id => {
