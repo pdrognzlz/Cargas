@@ -66,6 +66,12 @@
         padding-top: calc(var(--app-header-h, 4.75rem) - 6px); /* + 16px (pt-4 del main) = el contenido empieza 10px bajo la cabecera */
       }
     }
+    /* Móvil en vertical: contenido 10px más abajo que en 1.2.9 */
+    @media (max-width: 639px) and (orientation: portrait) {
+      body {
+        padding-top: calc(var(--app-header-h, 4.75rem) + 4px);
+      }
+    }
     @media (min-width: 768px) {
       body {
         padding-bottom: 2rem;
@@ -900,7 +906,7 @@
         <div id="ghDiagnosticPanel" class="hidden rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"></div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.9, creada por Pedro González</p>
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.3, creada por Pedro González</p>
     </section>
 
   </main>
@@ -4530,7 +4536,8 @@
         const navTop = nav.getBoundingClientRect().top;
         fab.style.right = 'auto';
         fab.style.bottom = 'auto';
-        fab.style.left = (vw - size) + 'px'; // 0px del borde derecho (20px + 20px a la derecha)
+        const portrait = window.matchMedia('(orientation: portrait)').matches;
+        fab.style.left = (vw - size - (portrait ? 5 : 0)) + 'px'; // vertical: 5px del borde derecho; horizontal: 0px
         fab.style.top = (navTop - 10 - size) + 'px'; // 10px sobre la barra (20px - 10px abajo)
       });
     }
