@@ -365,7 +365,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas 1.5.7</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas v1.1</p>
         </div>
       </div>
 
@@ -394,7 +394,7 @@
         <button id="syncStatusPill" onclick="handleHeaderSyncClick()" title="Toca para sincronizar ahora con GitHub" class="flex items-center gap-1.5 px-2.5 py-1.5 w-[9.75rem] h-[2.75rem] shrink-0 overflow-hidden rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 active:scale-95 transition">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
           <i id="syncSpinner" class="fa-solid fa-arrows-rotate fa-spin text-[11px] text-cyan-500 hidden"></i>
-          <span class="flex flex-col items-start leading-tight min-w-0 flex-1 overflow-hidden"><span class="text-[10px] font-normal text-slate-400 dark:text-slate-500 whitespace-nowrap">Toca para sincronizar</span><span id="syncLabel" class="block w-full overflow-hidden whitespace-nowrap text-left">Sin configurar</span></span>
+          <span class="flex flex-col items-start leading-tight min-w-0 flex-1 overflow-hidden"><span id="syncHint" class="text-[10px] font-normal text-slate-400 dark:text-slate-500 whitespace-nowrap">Toca para sincronizar</span><span id="syncLabel" class="block w-full overflow-hidden whitespace-nowrap text-left">Sin configurar</span></span>
         </button>
       </div>
     </div>
@@ -984,7 +984,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.5.7, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.1, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1143,7 +1143,7 @@
               <span class="font-bold text-emerald-700 dark:text-emerald-300" id="prevCosteInfo">0,00 €</span>
             </div>
             <div>
-              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Duración / Poten. media</span>
+              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Duración / Pot. media</span>
               <span class="font-bold" id="prevTiempoPot">0h 00m · 0 kW</span>
             </div>
             <div>
@@ -1245,14 +1245,14 @@
   </div>
 
   <!-- TOAST NOTIFICACIONES (SIN USAR alert()) -->
-  <div id="toastContainer" style="top: calc(max(0.5rem, env(safe-area-inset-top)) + 0.25rem + 30px);" class="fixed right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none space-y-2"></div>
+  <div id="toastContainer" class="fixed top-0 inset-x-0 z-50 pointer-events-none"></div>
 
   <script>
     // =========================================================================
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.5.7';
+    const APP_VERSION = '1.1';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -1514,27 +1514,52 @@
       root.style.scrollBehavior = prev;
     }
 
-    function showToast(message, type = 'success') {
+    // Banner superior con la misma forma y tamaño que la cabecera: se despliega desde arriba y se recoge hacia arriba.
+    // Color según el tema del aviso: 'carga' = verde, 'gasto' = rojo, cualquier otro = gris. El icono indica el tipo (éxito, error, info).
+    let _currentToast = null;
+    function hideToast(toast) {
+      if (!toast || toast._leaving) return;
+      toast._leaving = true;
+      clearTimeout(toast._timer);
+      if (_currentToast === toast) _currentToast = null;
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !toast.animate) { toast.remove(); return; }
+      const anim = toast.animate([
+        { transform: 'translate3d(0, 0, 0)' },
+        { transform: 'translate3d(0, -100%, 0)' }
+      ], { duration: 300, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+      anim.onfinish = () => toast.remove();
+    }
+
+    function showToast(message, type = 'success', topic = '') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       const colors = {
-        success: 'bg-emerald-600/85 text-white',
-        error: 'bg-rose-600/85 text-white',
-        info: 'bg-slate-800/85 dark:bg-slate-700/85 text-white'
+        carga: 'bg-emerald-600/85',
+        gasto: 'bg-rose-600/85',
+        other: 'bg-slate-800/85 dark:bg-slate-700/85'
       };
       const icons = {
         success: 'fa-circle-check',
         error: 'fa-circle-xmark',
         info: 'fa-circle-info'
       };
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium transition duration-300 ${colors[type] || colors.info}`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span class="flex-1">${message}</span>`;
+      toast.className = `absolute top-0 inset-x-0 safe-top-header text-white backdrop-blur-md border-b border-white/15 shadow-lg ${colors[topic] || colors.other}`;
+      toast.style.height = 'var(--app-header-h, 4.75rem)';
+      toast.style.willChange = 'transform';
+      toast.setAttribute('role', 'status');
+      toast.innerHTML = `<div class="max-w-7xl mx-auto px-4 pb-2 h-full flex items-center gap-3"><i class="fa-solid ${icons[type] || icons.info} text-xl shrink-0"></i><span class="flex-1 min-w-0 text-sm sm:text-base font-semibold leading-snug">${message}</span></div>`;
+      // Si ya había un banner visible, se recoge mientras baja el nuevo
+      if (_currentToast) hideToast(_currentToast);
       container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3400);
+      _currentToast = toast;
+      if (toast.animate && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        toast.animate([
+          { transform: 'translate3d(0, -100%, 0)' },
+          { transform: 'translate3d(0, 0, 0)' }
+        ], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      }
+      toast._timer = setTimeout(() => hideToast(toast), 3400);
     }
 
     // =========================================================================
@@ -1807,7 +1832,7 @@
         plateEl.textContent = cfg.matricula;
         plateEl.classList.remove('hidden');
       }
-      document.getElementById('headerSubtitle').textContent = `${fmtNum(cfg.capacidadBateria, 1)} kWh · Cargas ${APP_VERSION}`;
+      document.getElementById('headerSubtitle').textContent = `${fmtNum(cfg.capacidadBateria, 1)} kWh · Cargas v${APP_VERSION}`;
       const vf = document.getElementById('appVersionFooter');
       if (vf) vf.textContent = `Aplicación Cargas v${APP_VERSION}, creada por Pedro González`;
     }
@@ -2660,7 +2685,7 @@
       syncUbicacionUI();
       document.getElementById('cargaPrecio').value = avg;
       updateCargaPreview();
-      showToast(`Precio medio (${fmtNum(avg, 5)} €/kWh) aplicado a Nueva Carga`);
+      showToast(`Precio medio (${fmtNum(avg, 5)} €/kWh) aplicado a Nueva Carga`, 'success', 'carga');
     }
 
     // =========================================================================
@@ -2907,7 +2932,7 @@
       const batFin = batFinRaw === '' ? null : Number(batFinRaw);
 
       if (batFin !== null && batFin < batIni) {
-        showToast('El porcentaje de batería final debe ser mayor o igual al inicial', 'error');
+        showToast('El porcentaje de batería final debe ser mayor o igual al inicial', 'error', 'carga');
         return;
       }
 
@@ -2936,13 +2961,13 @@
         const idx = state.cargas.findIndex(c => c.id === Number(editIdRaw));
         const eraEnCurso = idx !== -1 && isCargaEnCurso(state.cargas[idx]);
         if (idx !== -1) state.cargas[idx] = record;
-        if (eraEnCurso && !quedaEnCurso) showToast('Carga finalizada: ya cuenta en las estadísticas');
-        else if (quedaEnCurso) showToast('Carga actualizada · sigue en curso', 'info');
-        else showToast('Carga actualizada correctamente');
+        if (eraEnCurso && !quedaEnCurso) showToast('Carga finalizada: ya cuenta en las estadísticas', 'success', 'carga');
+        else if (quedaEnCurso) showToast('Carga actualizada · sigue en curso', 'info', 'carga');
+        else showToast('Carga actualizada correctamente', 'success', 'carga');
       } else {
         state.cargas.push(record);
-        if (quedaEnCurso) showToast('Carga guardada como «en curso»', 'info');
-        else showToast('Nueva carga añadida');
+        if (quedaEnCurso) showToast('Carga guardada como «en curso»', 'info', 'carga');
+        else showToast('Nueva carga añadida', 'success', 'carga');
       }
 
       closeCargaModal();
@@ -3003,10 +3028,10 @@
       if (editIdRaw) {
         const idx = state.gastos.findIndex(g => g.id === Number(editIdRaw));
         if (idx !== -1) state.gastos[idx] = record;
-        showToast('Gasto actualizado');
+        showToast('Gasto actualizado', 'success', 'gasto');
       } else {
         state.gastos.push(record);
-        showToast('Nuevo gasto registrado');
+        showToast('Nuevo gasto registrado', 'success', 'gasto');
       }
 
       closeGastoModal();
@@ -3048,7 +3073,7 @@
           state.cargas = state.cargas.filter(c => c.id !== id);
           persistLocalState(true);
           refreshAllUI();
-          showToast('Carga eliminada');
+          showToast('Carga eliminada', 'success', 'carga');
         },
         'Eliminar'
       );
@@ -3064,7 +3089,7 @@
           state.gastos = state.gastos.filter(g => g.id !== id);
           persistLocalState(true);
           refreshAllUI();
-          showToast('Gasto eliminado');
+          showToast('Gasto eliminado', 'success', 'gasto');
         },
         'Eliminar'
       );
@@ -3440,6 +3465,9 @@
       updateSyncBadge(status, text);
       const pill = document.getElementById('syncStatusPill');
       if (detail) pill.title = detail;
+      // Mientras se muestra un aviso (éxito, error, info) se oculta «Toca para sincronizar»
+      const hint = document.getElementById('syncHint');
+      if (hint) hint.classList.add('hidden');
       if (type === 'success') pill.classList.add('sync-ok');
       else if (type === 'error') pill.classList.add('sync-err');
       _syncFbTimer = setTimeout(refreshSyncStatusUI, 3200);
@@ -3471,6 +3499,9 @@
 
       let text = customLabel;
       let dotClass = 'bg-slate-400';
+      // «Toca para sincronizar» solo se ve con el botón en espera; mientras sincroniza se oculta
+      const hint = document.getElementById('syncHint');
+      if (hint) hint.classList.toggle('hidden', status === 'syncing');
 
       if (status === 'syncing') {
         dot.classList.add('hidden');
@@ -4183,7 +4214,28 @@
     // =========================================================================
     // 9. NAVEGACIÓN, TEMA CLARO/OSCURO E ICONO / MANIFEST PWA iOS
     // =========================================================================
+    // Contrae al instante las tarjetas desplegadas de Cargas y Gastos (al cambiar de pestaña)
+    function collapseExpandedCards() {
+      const close = (set, detailPrefix, chevronPrefix) => {
+        set.forEach(id => {
+          const d = document.getElementById(detailPrefix + id);
+          if (d) {
+            if (d._cardAnim) { d._cardAnim.cancel(); d._cardAnim = null; }
+            d.classList.add('hidden');
+            d.style.overflow = ''; d.style.willChange = '';
+          }
+          const ch = document.getElementById(chevronPrefix + id);
+          if (ch) { ch.classList.remove('fa-chevron-up'); ch.classList.add('fa-chevron-down'); }
+        });
+        set.clear();
+      };
+      close(expandedCards, 'cardDetail-', 'cardChevron-');
+      close(expandedGastos, 'gastoDetail-', 'gastoChevron-');
+      if (swipeOpenRow) swipeClose(swipeOpenRow, false);
+    }
+
     function switchTab(tabName) {
+      if (tabName !== activeTab) collapseExpandedCards();
       activeTab = tabName;
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabName}`);
