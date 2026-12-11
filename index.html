@@ -45,6 +45,8 @@
     }
     /* Móvil: cabecera y barra inferior algo más transparentes */
     @media (max-width: 767px) {
+      /* Móvil: tarjetas y cuadros de todas las pestañas 16 px más anchos (8 px de margen a cada lado en lugar de 16 px) */
+      #mainContent { padding-left: 0.5rem; padding-right: 0.5rem; }
       header.fixed { background-color: rgb(255 255 255 / 0.8); }
       .dark header.fixed { background-color: rgb(15 23 42 / 0.8); }
       body > nav.fixed.bottom-0 { background-color: rgb(255 255 255 / 0.85); }
@@ -346,7 +348,7 @@
             <h1 class="font-bold text-base sm:text-lg tracking-tight truncate" id="headerCarTitle">Atto 3 EVO</h1>
             <span id="headerPlateBadge" class="hidden sm:inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-white text-black dark:bg-black dark:text-white border-2 border-[#2F7BFF] dark:border-[#1A4FB8]">2054NLS</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas v1.2.5</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">74,8 kWh · Cargas v1.2.6</p>
         </div>
       </div>
 
@@ -587,7 +589,7 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div onclick="scrollToStatsBlock(1)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Consumo medio</span>
+            <span class="text-sm">Consumo medio</span>
             <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-gauge-high"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiConsumo">0,00</p>
@@ -596,7 +598,7 @@
 
         <div onclick="scrollToStatsBlock(3)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Nº total de cargas</span>
+            <span class="text-sm">Nº total de cargas</span>
             <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-plug-circle-bolt"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiCargas">0</p>
@@ -605,7 +607,7 @@
 
         <div onclick="scrollToStatsBlock(2)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Energía de la red</span>
+            <span class="text-sm">Energía de la red</span>
             <span class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiEnergia">0 kWh</p>
@@ -614,7 +616,7 @@
 
         <div onclick="scrollToStatsBlock(4)" role="button" tabindex="0" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Coste total</span>
+            <span class="text-sm">Coste total</span>
             <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-euro-sign"></i></span>
           </div>
           <p class="text-xl sm:text-2xl font-bold mt-1.5" id="statKpiCoste">0,00 €</p>
@@ -992,7 +994,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.5, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.2.6, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1156,7 +1158,7 @@
               <span class="font-bold" id="prevTiempoPot">0h 00m · 0 kW</span>
             </div>
             <div>
-              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Distancia</span>
+              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Recorrido</span>
               <span class="font-bold" id="prevDistInfo">—</span>
             </div>
             <div>
@@ -1262,7 +1264,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.2.5';
+    const APP_VERSION = '1.2.6';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2180,7 +2182,7 @@
                     <span class="font-bold">${fmtHoursToHM(c.duracionHoras)} · ${fmtNum(c.potenciaMedia, 2)} kW</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
-                    <span class="text-[10px] text-slate-400 block">Distancia recorrida (Batería usada)</span>
+                    <span class="text-[10px] text-slate-400 block">Recorrido (Batería usada)</span>
                     <span class="font-bold">${c.distancia !== null ? fmtInt(c.distancia) + ' km' : '—'} (${c.batUsadaPct !== null ? fmtInt(c.batUsadaPct) + '%' : '—'})</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
