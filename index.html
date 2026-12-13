@@ -47,9 +47,9 @@
     .bat-cargado { background-image: linear-gradient(to right, rgba(21, 128, 61, 0.6) 0, #30de55 5px); }
     .dark .bat-cargado { background-image: linear-gradient(to right, rgba(134, 239, 172, 0.3) 0, #34d399 5px); }
 
-    /* Barra de las cargas en curso: el mismo verde de la parte cargada del resto de tarjetas, un poco más pálido (sigue parpadeando) */
-    .bat-encurso { background-color: #4fe36e; }
-    .dark .bat-encurso { background-color: #53daa8; }
+    /* Barra de las cargas en curso: el mismo verde oscuro de la batería que ya tenía el coche en el resto de tarjetas (sigue parpadeando) */
+    .bat-encurso { background-color: rgba(21, 128, 61, 0.6); }
+    .dark .bat-encurso { background-color: rgba(134, 239, 172, 0.3); }
 
     /* Matrícula de la cabecera con aspecto de placa española (igual en modo claro y oscuro, como una placa real) */
     .plate-es { display: inline-flex; align-items: stretch; flex-shrink: 0; height: 1.6rem; border-radius: 5px; overflow: hidden;
@@ -1032,7 +1032,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.4.1, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.5.1, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1305,7 +1305,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.4.1';
+    const APP_VERSION = '1.5.1';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -1447,15 +1447,15 @@
       return diffMin / 60;
     }
 
-    // Formato de duración de toda la app: menos de una hora «25m.»; una hora o más «5:32h.»
+    // Formato de duración de toda la app: menos de una hora «25 m.»; una hora o más «5:32 h.»
     function fmtHoursToHM(hours) {
       if (hours === null || hours === undefined || Number.isNaN(hours)) return '0m.';
       const totalMinutes = Math.max(0, Math.round(hours * 60));
-      if (totalMinutes < 60) return `${totalMinutes}m.`;
-      return `${Math.floor(totalMinutes / 60)}:${String(totalMinutes % 60).padStart(2, '0')}h.`;
+      if (totalMinutes < 60) return `${totalMinutes} m.`;
+      return `${Math.floor(totalMinutes / 60)}:${String(totalMinutes % 60).padStart(2, '0')} h.`;
     }
 
-    // Duración y potencia media para el pie de las tarjetas: «28m. a 10,10 kW», «5:32h. a 1,92 kW»
+    // Duración y potencia media para el pie de las tarjetas: «28 m. a 10,10 kW», «5:32 h. a 1,92 kW»
     function fmtDuracionPotencia(horas, potencia) {
       const dur = Math.round((Number(horas) || 0) * 60) <= 0 ? '—' : fmtHoursToHM(Number(horas));
       const pot = potencia > 0 ? `${fmtNum(potencia, 2)} kW` : '—';
@@ -1467,7 +1467,7 @@
       const d = Math.floor(totalMinutes / 1440);
       const remH = Math.floor((totalMinutes % 1440) / 60);
       const m = totalMinutes % 60;
-      if (d > 0) return `${d}d ${remH}:${String(m).padStart(2, '0')}h.`;
+      if (d > 0) return `${d} d ${remH}:${String(m).padStart(2, '0')} h.`;
       return fmtHoursToHM(hours || 0);
     }
 
@@ -2144,7 +2144,7 @@
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
                     <span class="text-[10px] text-slate-400 block">Duración / Potencia media</span>
-                    <span class="font-bold">${fmtHoursToHM(c.duracionHoras)} · ${fmtNum(c.potenciaMedia, 2)} kW</span>
+                    <span class="font-bold">${fmtHoursToHM(c.duracionHoras)} / ${fmtNum(c.potenciaMedia, 2)} kW</span>
                   </div>
                   <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
                     <span class="text-[10px] text-slate-400 block">Recorrido (Batería usada)</span>
@@ -3170,7 +3170,7 @@
       document.getElementById('prevBatInfo').textContent = `${pct >= 0 ? '+' : ''}${pct}% (${fmtNum(eBat, 2)} kWh)`;
       document.getElementById('prevRedInfo').textContent = `${fmtNum(eRed, 2)} kWh`;
       document.getElementById('prevCosteInfo').textContent = fmtEur(coste);
-      document.getElementById('prevTiempoPot').textContent = `${fmtHoursToHM(dur)} · ${fmtNum(pot, 2)} kW`;
+      document.getElementById('prevTiempoPot').textContent = `${fmtHoursToHM(dur)} / ${fmtNum(pot, 2)} kW`;
       document.getElementById('prevDistInfo').textContent = dist !== null && dist >= 0 ? `${fmtInt(dist)} km` : '—';
       document.getElementById('prevConsumoInfo').textContent = cons !== null ? `${fmtNum(cons, 2)} kWh/100` : '—';
     }
