@@ -1093,7 +1093,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.6, creada por Pedro González.</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.6.1, creada por Pedro González.</p>
     </section>
 
   </main>
@@ -1366,7 +1366,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.6';
+    const APP_VERSION = '1.6.1';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -3477,7 +3477,7 @@
           "Ultrarrápida": (Number(document.getElementById('cfgLossUltrarrapida').value) || 0) / 100
         },
         combustion: {
-          nombre: document.getElementById('cfgCompNombre').value.trim() || 'Combustión',
+          nombre: document.getElementById('cfgCompNombre').value.trim(),
           litros100: Number(document.getElementById('cfgCompLitros').value) || 8.0,
           precioLitro: Number(document.getElementById('cfgCompPrecio').value) || 1.50,
           combustible: document.getElementById('cfgCompCombustible').value === 'Diésel' ? 'Diésel' : 'Gasolina'
@@ -4019,8 +4019,8 @@
         ['Marca:', cfg.marca || ''],
         ['Modelo:', cfg.modelo || ''],
         ['Versión:', cfg.version || ''],
-        ['Año de fabricación:', Number(cfg.anio) || 2026],
-        ['Potencia:', Number(cfg.potenciaCV) || 0],
+        ['Año de fabricación:', Number(cfg.anio) || ''],
+        ['Potencia:', Number(cfg.potenciaCV) || ''],
         ['Capacidad de batería:', Number(cfg.capacidadBateria) || 0],
         ['Matrícula:', cfg.matricula || ''],
         ['VIN:', cfg.vin || ''],
@@ -4897,8 +4897,8 @@
         state.config.marca = String(findVal(['marca'], state.config.marca));
         state.config.modelo = String(findVal(['modelo'], state.config.modelo));
         state.config.version = String(findVal(['versión', 'version'], state.config.version));
-        state.config.anio = Number(findVal(['año', 'anio'], state.config.anio)) || 2026;
-        state.config.potenciaCV = Number(findVal(['potencia'], state.config.potenciaCV)) || 449;
+        state.config.anio = Number(findVal(['año', 'anio'], state.config.anio)) || null;
+        state.config.potenciaCV = Number(findVal(['potencia'], state.config.potenciaCV)) || 0;
         state.config.capacidadBateria = Number(findVal(['capacidad'], state.config.capacidadBateria)) || 0;
         state.config.matricula = String(findVal(['matrícula', 'matricula'], state.config.matricula));
         state.config.vin = String(findVal(['vin', 'bastidor'], state.config.vin));
@@ -5392,7 +5392,7 @@
           description: 'Registro de cargas, gastos y estadísticas EV sincronizado con Excel',
           start_url: './',
           display: 'standalone',
-          background_color: '#0f172a',
+          background_color: '#000000',
           theme_color: '#10b981',
           icons: [
             { src: iconDataUrl, sizes: '180x180', type: 'image/png' },
