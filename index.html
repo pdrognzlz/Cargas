@@ -1091,7 +1091,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.6.9, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.6.9, creada por Pedro González.</p>
     </section>
 
   </main>
@@ -2190,7 +2190,7 @@
       const capH = Number(cfg.capacidadBateria) || 0;
       document.getElementById('headerSubtitle').textContent = capH > 0 ? `${fmtNum(capH, 1)} kWh` : 'Configura tu vehículo en Ajustes';
       const vf = document.getElementById('appVersionFooter');
-      if (vf) vf.textContent = `Aplicación Cargas v${APP_VERSION}, creada por Pedro González`;
+      if (vf) vf.textContent = `Aplicación Cargas v${APP_VERSION}, creada por Pedro González.`;
     }
 
     function populateUbicacionesFilterAndDatalist(calcCargas) {
