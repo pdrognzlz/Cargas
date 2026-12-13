@@ -1091,7 +1091,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.6.8, creada por Pedro González</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.6.9, creada por Pedro González</p>
     </section>
 
   </main>
@@ -1364,7 +1364,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.6.8';
+    const APP_VERSION = '1.6.9';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2227,13 +2227,32 @@
     }
 
     let olderMonthsOpen = false;
+    // Despliega o pliega un bloque con animación de altura (para los botones «Ver más» de Estadísticas)
+    function animateCollapse(el, open) {
+      if (!el) return;
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (el.getAnimations) el.getAnimations().forEach(a => a.cancel());
+      if (reduce || !el.animate) { el.classList.toggle('hidden', !open); return; }
+      el.style.overflow = 'hidden';
+      if (open) {
+        el.classList.remove('hidden');
+        const h = el.scrollHeight;
+        const a = el.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        a.onfinish = () => { el.style.overflow = ''; };
+      } else {
+        const h = el.scrollHeight;
+        const a = el.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.4, 0, 1, 1)' });
+        a.onfinish = () => { el.classList.add('hidden'); el.style.overflow = ''; };
+      }
+    }
+
     function toggleOlderMonths() {
       olderMonthsOpen = !olderMonthsOpen;
       const wrap = document.getElementById('olderMonthsWrap');
       const icon = document.getElementById('olderMonthsIcon');
       const label = document.getElementById('olderMonthsLabel');
       if (!wrap) return;
-      wrap.classList.toggle('hidden', !olderMonthsOpen);
+      animateCollapse(wrap, olderMonthsOpen);
       icon.classList.toggle('rotate-180', olderMonthsOpen);
       label.textContent = olderMonthsOpen ? 'Ocultar meses anteriores' : `Ver meses anteriores (${wrap.dataset.count})`;
     }
@@ -3115,7 +3134,7 @@
       moreUbicOpen = !moreUbicOpen;
       const wrap = document.getElementById('moreUbicWrap');
       if (!wrap) return;
-      wrap.classList.toggle('hidden', !moreUbicOpen);
+      animateCollapse(wrap, moreUbicOpen);
       document.getElementById('moreUbicIcon').classList.toggle('rotate-180', moreUbicOpen);
       document.getElementById('moreUbicLabel').textContent = moreUbicOpen ? 'Ocultar ubicaciones' : `Ver el resto de ubicaciones (${wrap.dataset.count})`;
     }
@@ -3124,7 +3143,7 @@
       olderConsumoOpen = !olderConsumoOpen;
       const wrap = document.getElementById('olderConsumoWrap');
       if (!wrap) return;
-      wrap.classList.toggle('hidden', !olderConsumoOpen);
+      animateCollapse(wrap, olderConsumoOpen);
       document.getElementById('olderConsumoIcon').classList.toggle('rotate-180', olderConsumoOpen);
       document.getElementById('olderConsumoLabel').textContent = olderConsumoOpen ? 'Ocultar meses anteriores' : `Ver meses anteriores (${wrap.dataset.count})`;
     }
@@ -3191,7 +3210,7 @@
       const cell = (label, val) => `<div class="ubic-cell shrink-0"><span class="block text-[10px] text-slate-400 whitespace-nowrap">${label}</span><b class="block text-[11px] sm:text-xs text-slate-700 dark:text-slate-200 whitespace-nowrap">${val}</b></div>`;
       const filaUbic = ([u, o]) => `
         <div class="ubic-box rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 px-2.5 sm:px-3 py-2.5 text-xs">
-          <div class="text-sm font-semibold truncate"><span class="text-rose-600 dark:text-rose-400">${escapeHtml(u)}</span> <span class="text-xs font-normal text-slate-400">(${o.n} ${o.n === 1 ? 'carga' : 'cargas'})</span></div>
+          <div class="text-sm font-semibold truncate"><span class="text-rose-600 dark:text-rose-400">${escapeHtml(u)}</span> <span class="text-xs font-normal text-slate-500 dark:text-slate-300">(${o.n} ${o.n === 1 ? 'carga' : 'cargas'})</span></div>
           <div class="flex justify-between gap-x-2 sm:gap-x-3 mt-1">
             ${cell('Energía red', `${fmtNum(o.kwh, 1)} kWh`)}
             ${cell('Gasto', o.gasto > 0 ? fmtEur(o.gasto) : 'Gratis')}
