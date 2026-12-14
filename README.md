@@ -8,4 +8,4 @@ v1.6: Se añaden avisos para las fechas de validez. Más datos en estadísticas.
 
 v1.7: Se añade estilo Liquid Glass a varios elementos de la app. Correcciones visuales.
 
-v1.8: Se añade versión para tables y teléfonos en horizontal. Correcciones visuales y de funcionamiento.
+v1.8: Se añade compatibilidad para tablets y también para el modo horizontal de los teléfonos móviles. Correcciones visuales y de funcionamiento.
