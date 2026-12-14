@@ -88,7 +88,7 @@
       #toastContainer .toast-bar { padding-left: 0.75rem; padding-right: 0.75rem; justify-content: center; }
       #toastContainer .toast-bar > span { flex: 0 1 auto; text-align: center; }
       header.fixed { background-color: rgb(255 255 255 / 0.65); -webkit-backdrop-filter: blur(8px) saturate(180%) brightness(1.08); backdrop-filter: blur(8px) saturate(180%) brightness(1.08); }
-      .dark header.fixed { background-color: rgb(30 30 32 / 0.65); -webkit-backdrop-filter: blur(8px) saturate(180%); backdrop-filter: blur(8px) saturate(180%); border-bottom-color: rgb(255 255 255 / 0.08); }
+      .dark header.fixed { background-color: rgba(56, 56, 60, 0.5); -webkit-backdrop-filter: blur(8px) saturate(180%); backdrop-filter: blur(8px) saturate(180%); border-bottom-color: rgb(255 255 255 / 0.08); }
       /* Barra de pestañas flotante tipo cristal (liquid glass): transparencia + desenfoque en toda la píldora */
       body > nav.glass-nav-wrap { padding: 0 14px max(11px, calc(env(safe-area-inset-bottom) - 10px)); pointer-events: none; }
       .glass-nav {
@@ -99,7 +99,7 @@
         box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08), 0 -4px 14px rgba(15, 23, 42, 0.10), inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(255, 255, 255, 0.35), inset 0 0 14px rgba(15, 23, 42, 0.13), inset 0 -6px 12px rgba(15, 23, 42, 0.06);
       }
       .dark .glass-nav {
-        background-color: rgba(34, 34, 36, 0.32);
+        background-color: rgba(56, 56, 60, 0.5);
         border-color: rgba(255, 255, 255, 0.14);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 -4px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 1px rgba(255, 255, 255, 0.08), inset 0 0 16px rgba(255, 255, 255, 0.05);
       }
@@ -108,7 +108,7 @@
       .glass-nav .mobile-nav-btn::before { display: none; }
       /* Selector (globo verde) que se desliza entre pestañas y sigue al dedo */
       .nav-indicator {
-        position: absolute; top: 6px; bottom: 6px; left: 0; width: 70px; z-index: 0; pointer-events: none;
+        position: absolute; top: 4px; bottom: 4px; left: 0; width: 74px; z-index: 0; pointer-events: none;
         border-radius: 26px; background: rgba(0, 0, 0, 0.11); border: 0;
         box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(0, 0, 0, 0.08);
         transition: transform 0.32s cubic-bezier(0.3, 0.75, 0.3, 1), width 0.32s cubic-bezier(0.3, 0.75, 0.3, 1), background-color 0.2s;
@@ -1132,7 +1132,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.7, creada por Pedro González.</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-1 pb-2">Aplicación Cargas v1.7.1, creada por Pedro González.</p>
     </section>
 
   </main>
@@ -1406,7 +1406,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.7';
+    const APP_VERSION = '1.7.1';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -5751,14 +5751,14 @@
       const pill = btn.parentElement;
       const pr = pill.getBoundingClientRect(), br = btn.getBoundingClientRect();
       const label = btn.querySelector('span');
-      const w = Math.max(br.width - 2, (label ? label.scrollWidth : 0) + 18);
+      const w = Math.max(br.width - 2, (label ? label.scrollWidth : 0) + 18) + 4; // 2px más por cada lado
       const cx = br.left - pr.left - pill.clientLeft + br.width / 2;
       return { cx, w, max: pill.clientWidth };
     }
     function placeNavIndicator(cx, w, max) {
       const ind = document.getElementById('navIndicator');
       if (!ind) return;
-      const x = Math.min(Math.max(cx - w / 2, 3), max - 3 - w);
+      const x = Math.min(Math.max(cx - w / 2, 1), max - 1 - w);
       ind.style.width = w + 'px';
       ind.style.transform = `translateX(${x}px)`;
     }
