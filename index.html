@@ -104,6 +104,9 @@
       .dark header.fixed { background-color: rgba(56, 56, 60, 0.5); -webkit-backdrop-filter: blur(8px) saturate(180%); backdrop-filter: blur(8px) saturate(180%); border-bottom-color: rgb(255 255 255 / 0.08); }
       /* Barra de pestañas flotante tipo cristal (liquid glass): transparencia + desenfoque en toda la píldora */
       body > nav.glass-nav-wrap { padding: 0 14px max(11px, calc(env(safe-area-inset-bottom) - 10px)); pointer-events: none; }
+      /* Con el teclado del iPhone abierto, la barra de pestañas y los botones (+) se ocultan: así Safari
+         no puede subirlos y dejarlos encima del teclado al desplazar la página */
+      body.kb-open > nav.glass-nav-wrap, body.kb-open .fab-add { visibility: hidden; opacity: 0; pointer-events: none; transition: none; }
       .glass-nav {
         pointer-events: auto; padding: 0 4px; border-radius: 30px;
         background-color: rgba(255, 255, 255, 0.28);
@@ -1140,7 +1143,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-500 dark:text-slate-400 pt-1 pb-2">Aplicación Cargas v1.7.8, creada por Pedro González.</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-500 dark:text-slate-400 pt-1 pb-2">Aplicación Cargas v1.7.9, creada por Pedro González.</p>
     </section>
 
   </main>
@@ -1415,7 +1418,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.7.8';
+    const APP_VERSION = '1.7.9';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -6007,6 +6010,28 @@
     window.addEventListener('resize', () => updateNavIndicator(false));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateNavIndicator(false));
     updateNavIndicator(false);
+
+    // ===== Móvil: detectar el teclado abierto (campo de texto con el foco o pantalla visible reducida) =====
+    (function initKeyboardGuard() {
+      const isTextField = el => {
+        if (!el) return false;
+        if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+        if (el.tagName !== 'INPUT') return false;
+        return !['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color', 'hidden'].includes((el.type || '').toLowerCase());
+      };
+      let blurTimer = null;
+      const update = () => {
+        const vv = window.visualViewport;
+        const viewportShrunk = vv ? (window.innerHeight - vv.height > 150) : false;
+        const open = isMobileViewport() && (isTextField(document.activeElement) || viewportShrunk);
+        document.body.classList.toggle('kb-open', open);
+        if (!open) positionFabs();
+      };
+      document.addEventListener('focusin', e => { if (isTextField(e.target)) { clearTimeout(blurTimer); update(); } });
+      // Pequeña espera al perder el foco: al pasar de un campo a otro no parpadea la barra
+      document.addEventListener('focusout', () => { clearTimeout(blurTimer); blurTimer = setTimeout(update, 120); });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', update);
+    })();
 
     window.addEventListener('load', positionFabs);
     window.addEventListener('resize', positionFabs);
