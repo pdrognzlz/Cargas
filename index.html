@@ -1123,7 +1123,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-500 dark:text-slate-400 pt-1 pb-2">Aplicación Cargas v1.7.0, creada por Pedro González.</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-500 dark:text-slate-400 pt-1 pb-2">Aplicación Cargas v1.7.1, creada por Pedro González.</p>
     </section>
 
   </main>
@@ -1398,7 +1398,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.7.0';
+    const APP_VERSION = '1.7.1';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2361,6 +2361,7 @@
             <span class="text-[10px] sm:text-[11px] font-semibold opacity-95 text-right leading-tight">Aún no cuenta en las estadísticas</span>
           </div>
           <div onclick="toggleCardExpand(${c.id})" class="p-4 cursor-pointer bg-emerald-50/50 dark:bg-emerald-500/5 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition">
+            <!-- Fila 1: número, ubicación y etiquetas | importe (las etiquetas solo bajan de línea si no caben junto al importe) -->
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 max-sm:gap-x-1.5 max-sm:gap-y-1 flex-wrap">
@@ -2368,16 +2369,21 @@
                   <span class="font-bold text-sm sm:text-base sm:truncate">${escapeHtml(c.ubicacion)}</span>
                   <span class="text-[11px] max-sm:text-[10px] font-semibold px-2 max-sm:px-1.5 py-0.5 max-sm:py-px shrink-0 whitespace-nowrap rounded-full border ${getTipoBadgeClasses(c.tipo)}">${escapeHtml(c.tipo)}</span>
                 </div>
-                <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
+              </div>
+              <div class="text-right shrink-0">
+                <span class="inline-block font-extrabold text-base sm:text-lg text-emerald-600 dark:text-emerald-400 animate-pulse">EN CURSO</span>
+              </div>
+            </div>
+            <!-- Fila 2: fecha, km y horas | kWh de red -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                   <span><i class="fa-regular fa-calendar mr-1"></i>${fmtDateES(c.fecha)}</span>
                   <span><i class="fa-solid fa-road mr-1"></i>${fmtInt(c.odo)} km</span>
                   <span><i class="fa-regular fa-clock mr-1"></i>${c.horaInicio} → ${sinHora ? '…' : c.horaFin}</span>
                 </div>
               </div>
-              <div class="text-right shrink-0">
-                <span class="inline-block font-extrabold text-base sm:text-lg text-emerald-600 dark:text-emerald-400 animate-pulse">EN CURSO</span>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Pendiente de finalizar</p>
-              </div>
+              <p class="shrink-0 text-right text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Pendiente de finalizar</p>
             </div>
             <div class="mt-3 pt-2.5 border-t border-emerald-500/20 flex items-center justify-between gap-3 text-xs">
               <div class="flex items-center gap-2 flex-1 min-w-0">
@@ -2519,6 +2525,7 @@
           return `
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden transition">
               <div onclick="toggleCardExpand(${c.id})" class="p-4 cursor-pointer hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                <!-- Fila 1: número, ubicación y etiquetas | importe (las etiquetas solo bajan de línea si no caben junto al importe) -->
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-2 max-sm:gap-x-1.5 max-sm:gap-y-1 flex-wrap">
@@ -2527,18 +2534,23 @@
                       <span class="text-[11px] max-sm:text-[10px] font-semibold px-2 max-sm:px-1.5 py-0.5 max-sm:py-px shrink-0 whitespace-nowrap rounded-full border ${getTipoBadgeClasses(c.tipo)}">${escapeHtml(c.tipo)}</span>
                       ${c.hasManualRed ? '<span title="Lectura real del cargador" class="text-[10px] max-sm:text-[9px] px-1.5 max-sm:px-1 py-0.5 max-sm:py-px shrink-0 whitespace-nowrap inline-flex items-center gap-[3px] rounded border border-slate-300 dark:border-slate-500 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"><i class="fa-solid fa-pencil text-[8px]" aria-hidden="true"></i>manual</span>' : ''}
                     </div>
-                    <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      <span><i class="fa-regular fa-calendar mr-1"></i>${fmtDateES(c.fecha)}</span>
-                      <span><i class="fa-solid fa-road mr-1"></i>${fmtInt(c.odo)} km</span>
-                      <span><i class="fa-regular fa-clock mr-1"></i>${c.horaInicio} → ${c.horaFin}</span>
-                    </div>
                   </div>
                   <div class="text-right shrink-0">
                     <span class="inline-block font-extrabold text-base sm:text-lg ${isFree ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">
                       ${isFree ? 'GRATIS' : fmtEur(c.costeTotal)}
                     </span>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${fmtNum(c.energiaCargador, 2)} kWh de red</p>
                   </div>
+                </div>
+                <!-- Fila 2: fecha, km y horas | kWh de red -->
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                      <span><i class="fa-regular fa-calendar mr-1"></i>${fmtDateES(c.fecha)}</span>
+                      <span><i class="fa-solid fa-road mr-1"></i>${fmtInt(c.odo)} km</span>
+                      <span><i class="fa-regular fa-clock mr-1"></i>${c.horaInicio} → ${c.horaFin}</span>
+                    </div>
+                  </div>
+                  <p class="shrink-0 text-right text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${fmtNum(c.energiaCargador, 2)} kWh de red</p>
                 </div>
 
                 <!-- Barra visual batería -->
