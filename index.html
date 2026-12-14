@@ -86,9 +86,9 @@
 
     /* ===== Tablets táctiles (iPad) y móviles en horizontal: diseño de móvil centrado ===== */
     @media (min-width: 640px) and (hover: none), (min-width: 640px) and (pointer: coarse) {
-      #mainContent, header > div:first-child, .toast-bar.toast-bar { max-width: 560px; }
-      html body > nav.glass-nav-wrap { padding-left: calc((100% - 560px) / 2 + 14px); padding-right: calc((100% - 560px) / 2 + 14px); padding-bottom: calc(max(11px, calc(env(safe-area-inset-bottom) - 10px)) + 8px); }
-      #cargaModal > div, #gastoModal > div { max-width: 560px; }
+      #mainContent, header > div:first-child, .toast-bar.toast-bar { max-width: 635px; }
+      html body > nav.glass-nav-wrap { padding-left: calc((100% - 635px) / 2 + 14px); padding-right: calc((100% - 635px) / 2 + 14px); padding-bottom: calc(max(11px, calc(env(safe-area-inset-bottom) - 10px)) + 8px); }
+      #cargaModal > div, #gastoModal > div { max-width: 635px; }
       /* Cabecera más baja: sin el margen extra que necesita el iPhone en vertical (isla dinámica) */
       .safe-top-header.safe-top-header { padding-top: max(0.5rem, calc(env(safe-area-inset-top) + 8px)); }
     }
@@ -1150,7 +1150,7 @@
         </div></div></div>
       </div>
 
-      <p id="appVersionFooter" class="text-center text-[11px] text-slate-500 dark:text-slate-400 pt-1 pb-2">Aplicación Cargas v1.8.6, creada por Pedro González.</p>
+      <p id="appVersionFooter" class="text-center text-[11px] text-slate-500 dark:text-slate-400 pt-1 pb-2">Aplicación Cargas v1.8.7, creada por Pedro González.</p>
     </section>
 
   </main>
@@ -1419,7 +1419,7 @@
     // 1. DATOS REALES PRECARGADOS DEL ARCHIVO Recargas.xlsx
     // =========================================================================
     // Versión de la app: única fuente de verdad (cabecera y pie de Ajustes)
-    const APP_VERSION = '1.8.6';
+    const APP_VERSION = '1.8.7';
     const EXPENSE_CATEGORIES = [
       "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
       "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
