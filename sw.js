@@ -1,13 +1,14 @@
-/* Service worker de la app Cargas
+/* Service worker de la app Cargas (versión 0.0.1 en adelante)
  * - Guarda la app en el dispositivo para que abra sin conexión y más rápido.
+ * - Los iconos y el manifest se guardan la primera vez y luego se usan desde el dispositivo.
  * - La página (index.html) se pide primero a internet para tener siempre la última versión;
  *   si no hay conexión o tarda más de 4 s, se usa la copia guardada.
  * - La librería del Excel (SheetJS) se guarda la primera vez y luego se usa desde el dispositivo.
  * - Las peticiones a GitHub (sincronización) y a Recargas.xlsx nunca se guardan: siempre van a internet.
  */
-const CACHE = 'cargas-v1';
+const CACHE = 'cargas-v2';
 const XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
-const PRECACHE = ['./', './index.html'];
+const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-32.png', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -76,6 +77,7 @@ self.addEventListener('fetch', event => {
     if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
       event.respondWith(networkFirst(req));
     }
-    // Otros archivos del sitio (sw.js, iconos...): comportamiento normal del navegador
+    else if (/\.(png|webmanifest)$/.test(url.pathname)) event.respondWith(cacheFirst(req));
+    // Otros archivos del sitio (sw.js...): comportamiento normal del navegador
   }
 });
