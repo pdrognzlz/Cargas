@@ -505,6 +505,16 @@ body.kb .dock{display:none}
 :root[data-theme="dark"] .chip:not(.on),:root[data-theme="dark"] .abtn{background:var(--card);box-shadow:inset 0 0 0 1px #48484a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip:not(.on),:root:not([data-theme="light"]) .abtn{background:var(--card);box-shadow:inset 0 0 0 1px #48484a}}
 .comp h2{font-size:24px}
+/* Efecto al pulsar en todos los botones (se oscurecen en claro y se aclaran en oscuro) */
+:root{--press:rgba(0,0,0,.1)}
+:root[data-theme="dark"]{--press:rgba(255,255,255,.14)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--press:rgba(255,255,255,.14)}}
+:is(button,summary,.chip,.status,[role="button"]):not(:disabled):not(.tab):not(.main):active{background-image:linear-gradient(var(--press),var(--press))!important;transition:none!important}
+/* En táctil, mantener pulsado no selecciona texto ni abre el menú de copiar (salvo en campos de texto) */
+@media (pointer:coarse){
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+}
 </style>
 </head>
 <body>
@@ -815,7 +825,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
