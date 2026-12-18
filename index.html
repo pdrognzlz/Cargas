@@ -490,6 +490,17 @@ body.kb .dock{display:none}
 .sclr svg{width:12px;height:12px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round}
 .sclr:active{opacity:.55}
 @keyframes sclrIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* Estadísticas: menos aire arriba en el ahorro acumulado */
+.comp{padding-top:10px}
+.comp h2{margin-top:0;line-height:1.2}
+/* Modo claro: filtros y Editar/Eliminar blancos con borde, para que se vean como botones */
+:root:not([data-theme="dark"]) .chip:not(.on),:root:not([data-theme="dark"]) .abtn{background:#fff;box-shadow:inset 0 0 0 1px #d1d1d6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip:not(.on),:root:not([data-theme="light"]) .abtn{background:#000;box-shadow:none}}
+:root[data-theme="dark"] .chip:not(.on),:root[data-theme="dark"] .abtn{box-shadow:none}
+/* Móvil en horizontal: barra de pestañas 10 px más arriba */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){ .dock{bottom:calc(max(6px, calc(env(safe-area-inset-bottom) - 13px)) + 10px)} }
+@media (max-width:380px){ .r2 .l{gap:6px;font-size:11.5px} .r2 .l .i{margin-right:3px} }
 </style>
 </head>
 <body>
@@ -800,7 +811,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2928,7 +2939,7 @@ function cargaCardHtml(c) {
   return `<div class="sw" data-k="c" data-id="${c.id}"><button class="sbtn sedit" data-act="edit" tabindex="-1">${ic('pen')}Editar</button><button class="sbtn sdel" data-act="del" tabindex="-1">${ic('trash')}Eliminar</button>
 <div class="card${open ? ' open' : ''}"><div class="main" data-act="toggle" role="button" tabindex="0" aria-expanded="${open}">
 <div class="r1"><div class="l"><span class="idx">${c.numOrden}</span><span class="name">${esc(c.ubicacion)}</span>${tipoBadge(c.tipo)}${c.hasManualRed ? `<span class="badge man" title="Lectura manual de kWh del cargador" aria-label="Lectura manual">${ic('pen')}</span>` : ''}</div><div class="price${free ? ' free' : ''}">${free ? 'GRATIS' : fmtEur(c.costeTotal)}</div></div>
-<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio}→${c.horaFin}</span></div><span class="rt"><span class="dur">${dur}</span></span></div>
+<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio}→${c.horaFin}${dur !== '—' ? ` (${dur})` : ''}</span></div></div>
 <div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${fin}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new" style="left:${ini}%;width:${add}%"></i></span><span class="plus">+${c.totalCargadoPct}%</span></div><div class="rt"><span><b class="kw">${fmtNum(c.energiaCargador, 2)} kWh</b> red</span>${ic('chev', 'chev')}</div></div>
 </div><div class="det"><div><div class="in"><div class="tiles">
 <div class="tile"><span>Precio del kWh</span><b>${fmtPriceKwh(c.precio)}</b></div>
