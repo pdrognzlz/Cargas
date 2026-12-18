@@ -120,7 +120,7 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 .hint a,.hint button{color:var(--accent);font-weight:600}
 
 /* Buscador y filtros */
-.search{display:flex;align-items:center;gap:7px;background:var(--fill);border-radius:11px;padding:0 10px;height:38px}
+.search{display:flex;align-items:center;gap:7px;background:var(--fill);border-radius:11px;padding:0 10px;height:38px;cursor:text}
 .search .i{color:var(--muted);width:17px;height:17px}
 .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:16px;height:100%}
 .search input::-webkit-search-cancel-button{opacity:.5}
@@ -450,8 +450,7 @@ body.kb .dock{display:none}
 .segic button{padding:3px 8px;border-radius:7px}
 .segic .i{width:15px;height:15px}
 .comp,.comp .k{text-align:center;justify-content:center}
-.chip{height:28px;padding:0 10px;font-size:13px;gap:4px}
-.chip .i{width:12px;height:12px}
+.chip{height:26px;padding:0 9px;font-size:12.5px;gap:3px;font-weight:600;border-radius:13px;background:var(--card2)}
 .row select.strong{color:var(--text)}
 .badge{align-self:center}
 .r2 .l span{display:inline-block}
@@ -467,6 +466,13 @@ body.kb .dock{display:none}
 /* Detalle de tarjetas en oscuro */
 :root[data-theme="dark"] .tile,:root[data-theme="dark"] .abtn{background:#000}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tile,:root:not([data-theme="light"]) .abtn{background:#000}}
+
+/* Buscador y filtros dentro de una tarjeta */
+.sbox{background:var(--card);border-radius:16px;padding:10px 10px 10px}
+.sbox .filters{margin-top:9px}
+.chip .i{width:11px;height:11px}
+:root[data-theme="dark"] .chip:not(.on){background:#000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip:not(.on){background:#000}}
 </style>
 </head>
 <body>
@@ -529,6 +535,7 @@ body.kb .dock{display:none}
 
   <!-- ============ CARGAS ============ -->
   <section class="tab-sec" id="tab-cargas">
+    <div class="sbox">
     <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qCargas" placeholder="Buscar por ubicación, fecha, ODO…" enterkeyhint="search" autocomplete="off"></label>
     <div class="filters">
       <label class="chip" id="chipTipo"><span>Tipo</span><svg class="i"><use href="#i-chev"/></svg>
@@ -537,6 +544,7 @@ body.kb .dock{display:none}
         <select id="fUbi" aria-label="Ubicación"><option value="TODAS">Todas las ubicaciones</option></select></label>
       <label class="chip" id="chipOrdC"><span>Recientes</span><svg class="i"><use href="#i-chev"/></svg>
         <select id="fOrdC" aria-label="Orden"><option value="desc">Más recientes primero</option><option value="asc">Más antiguas primero</option></select></label>
+    </div>
     </div>
     <div class="count"><span id="countC"></span><div class="seg segic" id="segViewC"><button data-v="cards" class="on" aria-label="Vista de tarjetas" title="Tarjetas"><svg class="i"><use href="#i-cards"/></svg></button><button data-v="table" aria-label="Vista de tabla" title="Tabla"><svg class="i"><use href="#i-table"/></svg></button></div></div>
     <div class="list" id="listC"></div>
@@ -548,6 +556,7 @@ body.kb .dock{display:none}
 
   <!-- ============ GASTOS ============ -->
   <section class="tab-sec" id="tab-gastos" hidden>
+    <div class="sbox">
     <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qGastos" placeholder="Buscar por categoría, comercio, notas…" enterkeyhint="search" autocomplete="off"></label>
     <div class="filters">
       <label class="chip" id="chipCat"><span>Categoría</span><svg class="i"><use href="#i-chev"/></svg>
@@ -556,6 +565,7 @@ body.kb .dock{display:none}
         <select id="fCom" aria-label="Comercio"><option value="TODOS">Todos los comercios</option></select></label>
       <label class="chip" id="chipOrdG"><span>Recientes</span><svg class="i"><use href="#i-chev"/></svg>
         <select id="fOrdG" aria-label="Orden"><option value="desc">Más recientes primero</option><option value="asc">Más antiguos primero</option></select></label>
+    </div>
     </div>
     <div class="count"><span id="countG"></span><div class="seg segic" id="segViewG"><button data-v="cards" class="on" aria-label="Vista de tarjetas" title="Tarjetas"><svg class="i"><use href="#i-cards"/></svg></button><button data-v="table" aria-label="Vista de tabla" title="Tabla"><svg class="i"><use href="#i-table"/></svg></button></div></div>
     <div class="list" id="listG"></div>
@@ -773,7 +783,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
