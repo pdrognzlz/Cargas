@@ -568,6 +568,23 @@ html body :is(.btn:not(.primary):not(.danger):not(.blue),.more,.toggle,.abtn,.ch
 :root[data-theme="dark"] .pill{background:rgba(0,0,0,.62)}
 :root[data-theme="dark"] .pill.drag{background:rgba(0,0,0,.75)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill{background:rgba(0,0,0,.62)} :root:not([data-theme="light"]) .pill.drag{background:rgba(0,0,0,.75)}}
+
+/* Tarjetas de carga: horas en su propia línea */
+.r2t{margin-top:3px}
+/* Selector de vista tarjetas/tabla más pequeño */
+.segic{padding:2px}
+.segic button{padding:2px 7px}
+.segic .i{width:13px;height:13px}
+/* Escritorio: los botones cambian un poco al pasar el cursor */
+:root{--hov:rgba(0,0,0,.05)}
+:root[data-theme="dark"]{--hov:rgba(255,255,255,.07)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hov:rgba(255,255,255,.07)}}
+@media (hover:hover) and (pointer:fine){
+  :is(button,summary,.chip,.status,[role="button"]):not(:disabled):not(.main){cursor:pointer}
+  :is(button,summary,.chip,.status,[role="button"]):not(:disabled):not(.tab):not(.main):not(:active):hover{background-image:linear-gradient(var(--hov),var(--hov))!important}
+  html body :is(.btn:not(.primary):not(.danger):not(.blue),.more,.toggle,.abtn,.chip:not(.on),.iconbtn,.rowdel,.tb,.td,.link,.seg button.on):not(:active):hover{background:linear-gradient(var(--hov),var(--hov)),var(--gN)!important}
+  .tab:not(.on):hover{color:var(--accent)}
+}
 </style>
 </head>
 <body>
@@ -878,7 +895,7 @@ html body :is(.btn:not(.primary):not(.danger):not(.blue),.more,.toggle,.abtn,.ch
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.5';
+const APP_VERSION = '1.0.6';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -3006,8 +3023,9 @@ function cargaCardHtml(c) {
   return `<div class="sw" data-k="c" data-id="${c.id}"><button class="sbtn sedit" data-act="edit" tabindex="-1">${ic('pen')}Editar</button><button class="sbtn sdel" data-act="del" tabindex="-1">${ic('trash')}Eliminar</button>
 <div class="card${open ? ' open' : ''}"><div class="main" data-act="toggle" role="button" tabindex="0" aria-expanded="${open}">
 <div class="r1"><div class="l"><span class="idx">${c.numOrden}</span><span class="name">${esc(c.ubicacion)}</span>${tipoBadge(c.tipo)}${c.hasManualRed ? `<span class="badge man" title="Lectura manual de kWh del cargador" aria-label="Lectura manual">${ic('pen')}</span>` : ''}</div><div class="price${free ? ' free' : ''}">${free ? 'GRATIS' : fmtEur(c.costeTotal)}</div></div>
-<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio}→${c.horaFin}${dur !== '—' ? ` (${dur})` : ''}</span></div></div>
-<div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${fin}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new" style="left:${ini}%;width:${add}%"></i></span><span class="plus">+${c.totalCargadoPct}%</span></div><div class="rt"><span><b class="kw">${fmtNum(c.energiaCargador, 2)} kWh</b> red</span>${ic('chev', 'chev')}</div></div>
+<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span></div><span class="rt"><b class="kw">${fmtNum(c.energiaCargador, 2)} kWh</b> de red</span></div>
+<div class="r2 r2t"><div class="l"><span>${ic('clock')}${c.horaInicio}→${c.horaFin}${dur !== '—' ? ` (${dur})` : ''}</span></div></div>
+<div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${fin}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new" style="left:${ini}%;width:${add}%"></i></span><span class="plus">+${c.totalCargadoPct}%</span></div><div class="rt">${ic('chev', 'chev')}</div></div>
 </div><div class="det"><div><div class="in"><div class="tiles">
 <div class="tile"><span>Precio del kWh</span><b>${fmtPriceKwh(c.precio)}</b></div>
 <div class="tile"><span>Energía a batería</span><b>${fmtNum(c.energiaBateria, 2)} kWh</b></div>
