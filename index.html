@@ -473,6 +473,15 @@ body.kb .dock{display:none}
 .chip .i{width:11px;height:11px}
 :root[data-theme="dark"] .chip:not(.on){background:#000}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip:not(.on){background:#000}}
+
+/* Grises del fondo dentro de tarjetas (claro) y negro (oscuro) */
+.search,.chip:not(.on),.tile,.abtn{background:var(--bg)}
+:root[data-theme="dark"] .search{background:#000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .search{background:#000}}
+.r2 .rt .dur{color:var(--text)}
+.r3 .rt .kw{font-weight:600}
+.r3 .rt>span{color:var(--muted);font-weight:400}
+.r3 .rt>span .kw{color:var(--text)}
 </style>
 </head>
 <body>
@@ -2911,8 +2920,8 @@ function cargaCardHtml(c) {
   return `<div class="sw" data-k="c" data-id="${c.id}"><button class="sbtn sedit" data-act="edit" tabindex="-1">${ic('pen')}Editar</button><button class="sbtn sdel" data-act="del" tabindex="-1">${ic('trash')}Eliminar</button>
 <div class="card${open ? ' open' : ''}"><div class="main" data-act="toggle" role="button" tabindex="0" aria-expanded="${open}">
 <div class="r1"><div class="l"><span class="idx">${c.numOrden}</span><span class="name">${esc(c.ubicacion)}</span>${tipoBadge(c.tipo)}${c.hasManualRed ? `<span class="badge man" title="Lectura manual de kWh del cargador" aria-label="Lectura manual">${ic('pen')}</span>` : ''}</div><div class="price${free ? ' free' : ''}">${free ? 'GRATIS' : fmtEur(c.costeTotal)}</div></div>
-<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio}→${c.horaFin}</span></div><span class="rt"><b class="kw">${fmtNum(c.energiaCargador, 2)} kWh</b> red</span></div>
-<div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${fin}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new" style="left:${ini}%;width:${add}%"></i></span><span class="plus">+${c.totalCargadoPct}%</span></div><div class="rt"><span class="dur">${dur}</span>${ic('chev', 'chev')}</div></div>
+<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio}→${c.horaFin}</span></div><span class="rt"><span class="dur">${dur}</span></span></div>
+<div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${fin}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new" style="left:${ini}%;width:${add}%"></i></span><span class="plus">+${c.totalCargadoPct}%</span></div><div class="rt"><span><b class="kw">${fmtNum(c.energiaCargador, 2)} kWh</b> red</span>${ic('chev', 'chev')}</div></div>
 </div><div class="det"><div><div class="in"><div class="tiles">
 <div class="tile"><span>Precio del kWh</span><b>${fmtPriceKwh(c.precio)}</b></div>
 <div class="tile"><span>Energía a batería</span><b>${fmtNum(c.energiaBateria, 2)} kWh</b></div>
