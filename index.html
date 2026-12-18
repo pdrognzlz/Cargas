@@ -479,6 +479,15 @@ body.kb .dock{display:none}
 .r3 .rt .dur{font-weight:400}
 .tile b .a{color:var(--muted);font-weight:400}
 .tile b .a{display:inline;font-size:inherit;margin:0}
+
+/* 0.0.6 */
+.r3{border-top:0;position:relative}
+.r3::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--sep);transform:scaleY(.5);transform-origin:0 0}
+@media (max-resolution:1dppx){.r3::before{transform:none}}
+.det .in{background:var(--card)}
+.det .in .tile,.det .in .abtn{background:var(--card2)}
+.dockin .add{right:-22px}
+.sheet{overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -787,7 +796,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '0.0.5';
+const APP_VERSION = '0.0.6';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2632,9 +2641,26 @@ $('asCancel').onclick = $('overlay2').onclick = () => { closeActionSheet(); cons
 // HOJAS QUE SUBEN DESDE ABAJO (como Anexo)
 // =========================================================================
 let openSheet = null;
+// Bloquea el fondo mientras hay una hoja abierta (iOS no respeta overflow:hidden en body)
+let _lockY = null;
+function lockBg() {
+  if (_lockY !== null) return;
+  _lockY = window.scrollY;
+  const b = document.body.style;
+  b.position = 'fixed'; b.top = `-${_lockY}px`; b.left = '0'; b.right = '0'; b.overflow = 'hidden';
+}
+function unlockBg() {
+  if (_lockY === null) return;
+  const y = _lockY; _lockY = null;
+  const b = document.body.style;
+  b.position = b.top = b.left = b.right = b.overflow = '';
+  window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+}
+$('overlay').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 function showSheet(el) {
   el.style.translate = '';
   el.scrollTop = 0;
+  lockBg();
   openSheet = el;
   $('overlay').classList.add('on');
   el.classList.add('on');
@@ -2646,6 +2672,7 @@ function hideSheet() {
   openSheet.classList.remove('on');
   $('overlay').classList.remove('on');
   openSheet = null;
+  unlockBg();
   setBarColor();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
