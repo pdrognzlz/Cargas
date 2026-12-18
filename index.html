@@ -29,7 +29,7 @@ if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)
   --glass:rgba(255,255,255,.62); --glassBorder:rgba(255,255,255,.75);
   --glassShadow:0 0 18px rgba(0,0,0,.16),0 0 3px rgba(0,0,0,.08); --tabsBorder:#fff; --tabsBW:2px; --tabsGlow:inset 0 0 8px rgba(255,255,255,.95),;
   --head:rgba(255,255,255,.62); --dimBg:rgba(0,0,0,.58); --sheetBorder:0; --sheetGlow:none;
-  --segOn:#fff; --kpiBg:#fff; --compBg:#1f9d48;
+  --segOn:#fff; --kpiBg:#fff; --compBg:#1f9d48; --catAcc:#6741d9;
   --batTrack:#c0c0c0; --batOld:#49946b; --batNew:#7ce3a9;
   --tDom:#1f9d48; --tLen:#0a84ff; --tRap:#f08300; --tUlt:#a03fd8;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -46,7 +46,7 @@ if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)
     --glass:rgba(38,38,38,.55); --glassBorder:rgba(255,255,255,.12);
     --glassShadow:inset 0 0 10px rgba(255,255,255,.09),0 8px 26px rgba(0,0,0,.7); --tabsBorder:rgba(255,255,255,.28); --tabsBW:1px; --tabsGlow:0 0 0 transparent,;
     --head:rgba(44,44,46,.72); --dimBg:rgba(255,255,255,.14); --sheetBorder:.5px solid rgba(255,255,255,.22); --sheetGlow:0 0 28px rgba(255,255,255,.09);
-    --segOn:#48484a; --kpiBg:#1c1c1e; --compBg:#1d8a3e;
+    --segOn:#48484a; --kpiBg:#1c1c1e; --compBg:#1d8a3e; --catAcc:#a58bff;
     --batTrack:#5e5e5e; --batOld:#356d4e; --batNew:#6fca93;
     --tDom:#30d158; --tLen:#409cff; --tRap:#ff9f0a; --tUlt:#c56cf0;
   }
@@ -59,7 +59,7 @@ if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)
   --glass:rgba(38,38,38,.55); --glassBorder:rgba(255,255,255,.12);
   --glassShadow:inset 0 0 10px rgba(255,255,255,.09),0 8px 26px rgba(0,0,0,.7); --tabsBorder:rgba(255,255,255,.28); --tabsBW:1px; --tabsGlow:0 0 0 transparent,;
   --head:rgba(44,44,46,.72); --dimBg:rgba(255,255,255,.14); --sheetBorder:.5px solid rgba(255,255,255,.22); --sheetGlow:0 0 28px rgba(255,255,255,.09);
-  --segOn:#48484a; --kpiBg:#1c1c1e; --compBg:#1d8a3e;
+  --segOn:#48484a; --kpiBg:#1c1c1e; --compBg:#1d8a3e; --catAcc:#a58bff;
   --batTrack:#5e5e5e; --batOld:#356d4e; --batNew:#6fca93;
   --tDom:#30d158; --tLen:#409cff; --tRap:#ff9f0a; --tUlt:#c56cf0;
 }
@@ -471,6 +471,14 @@ body.kb .dock{display:none}
 .r2 .rt{font-size:12px}
 .row.dated>label{flex:1 1 auto}
 .row.dated .datebox{flex:0 0 auto}
+
+/* 0.0.5 */
+.dockin .add,:root[data-theme="dark"] .add{box-shadow:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .add{box-shadow:none}}
+.r2 .rt .kw{font-weight:600;color:var(--text)}
+.r3 .rt .dur{font-weight:400}
+.tile b .a{color:var(--muted);font-weight:400}
+.tile b .a{display:inline;font-size:inherit;margin:0}
 </style>
 </head>
 <body>
@@ -580,7 +588,6 @@ body.kb .dock{display:none}
       <button class="kpi" data-go="blk-4" style="--c:#ff9f0a"><div class="h">Coste total<svg class="i"><use href="#i-euro"/></svg></div><div class="v" id="kCoste">0,00 €</div><div class="u">en cargas</div></button>
     </div>
     <div class="comp">
-      <div class="k"><svg class="i"><use href="#i-fuel"/></svg><span>Comparativa vs. combustión (<span id="cmpName">coche de referencia</span>)</span></div>
       <h2>Ahorro acumulado: <span id="cmpAhorro" class="num">0,00 €</span></h2>
       <p id="cmpTxt"></p>
       <div class="two"><div><span>Gasto eléctrico</span><b id="cmpEv">0,00 €</b></div><div><span id="cmpEqL">Equivalente gasolina</span><b id="cmpGas">0,00 €</b></div></div>
@@ -627,9 +634,9 @@ body.kb .dock{display:none}
           <div class="row"><label for="cfgNeumaticos">Medida neumáticos</label><input id="cfgNeumaticos"></div>
           <div class="row"><label for="cfgAseguradora">Aseguradora</label><input id="cfgAseguradora"></div>
           <div class="row"><label for="cfgDatosSeguro">Datos del seguro</label><input id="cfgDatosSeguro"></div>
-          <div class="row tall dated"><label for="cfgValidezSeguro">Validez del seguro<span class="sub">Te avisa 30 días antes y si caduca</span></label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgValidezSeguro"></div></div>
-          <div class="row tall dated"><label for="cfgValidezITV">Validez de la ITV<span class="sub">Te avisa 30 días antes y si caduca</span></label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgValidezITV"></div></div>
-          <div class="row tall dated"><label for="cfgProximaRevision">Próxima revisión oficial<span class="sub">Te avisa 30 días antes y si caduca</span></label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgProximaRevision"></div></div>
+          <div class="row tall dated"><label for="cfgValidezSeguro">Validez del seguro<span class="sub">La app avisa 30 días antes y si caduca.</span></label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgValidezSeguro"></div></div>
+          <div class="row tall dated"><label for="cfgValidezITV">Validez de la ITV<span class="sub">La app avisa 30 días antes y si caduca.</span></label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgValidezITV"></div></div>
+          <div class="row tall dated"><label for="cfgProximaRevision">Próxima revisión oficial<span class="sub">La app avisa 30 días antes y si caduca.</span></label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgProximaRevision"></div></div>
         </div>
       </div>
     </details>
@@ -780,7 +787,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '0.0.4';
+const APP_VERSION = '0.0.5';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2905,9 +2912,9 @@ const tipoBadge = t => `<span class="badge" style="--c:${TIPO_COLOR[t] || 'var(-
 const CAT_COLOR = {
   'Seguro': '#d48806', 'Impuesto de circulación': '#d48806', 'ITV': '#d48806', 'Multa': '#e5352b',
   'Revisión oficial': '#2f6fed', 'Filtros': '#2f6fed', 'Frenos': '#2f6fed', 'Climatización': '#2f6fed', 'Iluminación': '#2f6fed', 'Limpiaparabrisas': '#2f6fed',
-  'Reparación': '#d6336c', 'Pintura': '#d6336c', 'Electrónica': '#d6336c', 'Neumáticos': '#8e8e93', 'Batería': '#5c940d', 'Accesorios': '#6741d9'
+  'Reparación': '#d6336c', 'Pintura': '#d6336c', 'Electrónica': '#d6336c', 'Neumáticos': '#8e8e93', 'Batería': '#5c940d', 'Accesorios': 'var(--catAcc)'
 };
-const catBadge = c => `<span class="badge" style="--c:${CAT_COLOR[c] || '#6741d9'}">${esc(c)}</span>`;
+const catBadge = c => `<span class="badge" style="--c:${CAT_COLOR[c] || 'var(--catAcc)'}">${esc(c)}</span>`;
 const clampPct = v => Math.min(100, Math.max(0, Number(v) || 0));
 
 function setChip(chipId, sel, defVal, defLabel, shortMap) {
@@ -2927,12 +2934,12 @@ function cargaCardHtml(c) {
   return `<div class="sw" data-k="c" data-id="${c.id}"><button class="sbtn sedit" data-act="edit" tabindex="-1">${ic('pen')}Editar</button><button class="sbtn sdel" data-act="del" tabindex="-1">${ic('trash')}Eliminar</button>
 <div class="card${open ? ' open' : ''}"><div class="main" data-act="toggle" role="button" tabindex="0" aria-expanded="${open}">
 <div class="r1"><div class="l"><span class="idx">${c.numOrden}</span><span class="name">${esc(c.ubicacion)}</span>${tipoBadge(c.tipo)}${c.hasManualRed ? `<span class="badge man" title="Lectura manual de kWh del cargador" aria-label="Lectura manual">${ic('pen')}</span>` : ''}</div><div class="price${free ? ' free' : ''}">${free ? 'GRATIS' : fmtEur(c.costeTotal)}</div></div>
-<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio} → ${c.horaFin}</span></div><span class="rt">${fmtNum(c.energiaCargador, 2)} kWh red</span></div>
-<div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${fin}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new" style="left:${ini}%;width:${add}%"></i></span><span class="plus">+${c.totalCargadoPct}%</span></div><div class="rt"><span><b>${dur}</b> <span class="muted">a</span> <b>${pot}</b></span>${ic('chev', 'chev')}</div></div>
+<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio}→${c.horaFin}</span></div><span class="rt"><b class="kw">${fmtNum(c.energiaCargador, 2)} kWh</b> red</span></div>
+<div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${fin}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new" style="left:${ini}%;width:${add}%"></i></span><span class="plus">+${c.totalCargadoPct}%</span></div><div class="rt"><span class="dur">${dur}</span>${ic('chev', 'chev')}</div></div>
 </div><div class="det"><div><div class="in"><div class="tiles">
 <div class="tile"><span>Precio del kWh</span><b>${fmtPriceKwh(c.precio)}</b></div>
 <div class="tile"><span>Energía a batería</span><b>${fmtNum(c.energiaBateria, 2)} kWh</b></div>
-<div class="tile"><span>Duración / potencia media</span><b>${fmtHoursToHM(c.duracionHoras)} / ${fmtNum(c.potenciaMedia, 2)} kW</b></div>
+<div class="tile"><span>Duración y potencia media</span><b>${fmtHoursToHM(c.duracionHoras)} <span class="a">a</span> ${fmtNum(c.potenciaMedia, 2)} kW</b></div>
 <div class="tile"><span>Recorrido (batería usada)</span><b>${c.distancia !== null ? fmtInt(c.distancia) + ' km' : '—'} (${c.batUsadaPct !== null ? fmtInt(c.batUsadaPct) + '%' : '—'})</b></div>
 <div class="tile"><span>Consumo medio</span><b>${c.consumo !== null ? fmtNum(c.consumo, 2) + ' kWh/100 km' : '—'}</b></div>
 <div class="tile"><span>Autonomía con 100 %</span><b>${c.autonomia100 !== null ? fmtInt(c.autonomia100) + ' km' : '—'}</b></div>
@@ -2949,7 +2956,7 @@ function cargaRunHtml(c) {
 <div class="card run${open ? ' open' : ''}"><div class="runhead"><span class="l"><span class="ping"></span>${ic('bolt')}Carga en curso</span><small>Aún no cuenta en las estadísticas</small></div>
 <div class="main" data-act="toggle" role="button" tabindex="0" aria-expanded="${open}">
 <div class="r1"><div class="l"><span class="idx">${c.numOrden}</span><span class="name">${esc(c.ubicacion)}</span>${tipoBadge(c.tipo)}</div><div class="price running">EN CURSO</div></div>
-<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio} → ${sinHora ? '…' : c.horaFin}</span></div><span class="rt">Pendiente de finalizar</span></div>
+<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio}→${sinHora ? '…' : c.horaFin}</span></div><span class="rt">Pendiente de finalizar</span></div>
 <div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${sinBat ? '…' : c.batFinal + '%'}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new run" style="left:${ini}%"></i></span></div><div class="rt">${ic('chev', 'chev')}</div></div>
 </div><div class="det"><div><div class="in"><p class="dethint">Edita la carga y añade ${faltan} para finalizarla y que cuente en las estadísticas.</p><div class="tiles">
 <div class="tile"><span>Precio del kWh</span><b>${fmtPriceKwh(c.precio)}</b></div>
@@ -3428,12 +3435,11 @@ function renderEstadisticas(calcAll, stats) {
   $('kN').textContent = fmtInt(stats.N);
   setKpiEnergia(stats.totalRed);
   $('kCoste').textContent = fmtEur(stats.gastoTotalCargas);
-  $('cmpName').textContent = comb.nombre || 'coche de referencia';
   $('cmpAhorro').textContent = fmtEur(stats.ahorroCombustion);
   $('cmpEv').textContent = fmtEur(stats.gastoTotalCargas);
   $('cmpGas').textContent = fmtEur(stats.gastoEquivCombustion);
   $('cmpEqL').textContent = `Equivalente ${combustible}`;
-  $('cmpTxt').innerHTML = `En <b>${fmtInt(stats.distanciaTotal)} km</b> habrías gastado ${fmtEur(stats.gastoEquivCombustion)} en ${combustible} (${fmtNum(comb.litros100, 1)} L/100 km a ${fmtNum(comb.precioLitro, 2)} €/L) frente a solo ${fmtEur(stats.gastoTotalCargas)} en electricidad.`;
+  $('cmpTxt').innerHTML = `En <b>${fmtInt(stats.distanciaTotal)} km</b> habrías gastado ${fmtEur(stats.gastoEquivCombustion)} en poner ${combustible} a tu ${esc((comb.nombre || '').trim() || 'coche de combustión')} frente a solo ${fmtEur(stats.gastoTotalCargas)} en electricidad.`;
 
   let html = '';
   // Reparto por tipo
