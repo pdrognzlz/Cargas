@@ -488,6 +488,9 @@ body.kb .dock{display:none}
 .det .in .tile,.det .in .abtn{background:var(--card2)}
 .dockin .add{right:-22px}
 .sheet{overscroll-behavior:contain}
+/* 0.0.7 */
+:root[data-theme="dark"] .det .in .tile,:root[data-theme="dark"] .det .in .abtn{background:#000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .det .in .tile,:root:not([data-theme="light"]) .det .in .abtn{background:#000}}
 </style>
 </head>
 <body>
@@ -796,7 +799,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '0.0.6';
+const APP_VERSION = '0.0.7';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
