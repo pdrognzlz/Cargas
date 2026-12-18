@@ -106,12 +106,13 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 /* ---------- Contenido ---------- */
 /* Espacio al final para que lo último (p. ej. «Mostrar más») quede por encima de la barra de pestañas y del botón + */
 #main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
+/* Móvil: se desplaza la página entera (no una caja interior), así al tocar la barra de estado (hora, batería…)
+   el contenido vuelve arriba, como en las apps nativas de iOS */
 @media (pointer:coarse){
-  html,body{height:100%;overflow:hidden}
   header{position:fixed;left:0;right:0;top:0}
-  #scroller{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-top:calc(var(--headH,64px) + 4px)}
-  html,body,#scroller,.sheet,textarea,.tablewrap{scrollbar-width:none}
-  #scroller::-webkit-scrollbar,.sheet::-webkit-scrollbar,.tablewrap::-webkit-scrollbar{display:none}
+  #scroller{padding-top:calc(var(--headH,64px) + 4px)}
+  html,body,.sheet,textarea,.tablewrap{scrollbar-width:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar,.sheet::-webkit-scrollbar,.tablewrap::-webkit-scrollbar{display:none}
 }
 @media not all and (pointer:coarse){ #scroller{padding-top:4px} }
 .tab-sec{padding-top:12px}
@@ -292,7 +293,9 @@ details.fold>summary .ic .i{width:17px;height:17px}
 details.fold>summary .t{flex:1;min-width:0;font-size:16px;font-weight:500}
 details.fold>summary .t small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 details.fold>summary .chev{transform:rotate(-90deg)}
-details.fold[open]>summary{border-radius:14px 14px 0 0;border-bottom:.5px solid var(--sep)}
+details.fold[open]>summary{border-radius:14px 14px 0 0}
+details.fold.nodesc[open]>summary{border-bottom:.5px solid var(--sep)}
+details.fold>.body>.desc:first-child{border-bottom:.5px solid var(--sep);padding:0 16px 12px;margin-bottom:4px}
 details.fold[open]>summary .chev{transform:rotate(0)}
 details.fold>.body{background:var(--card);border-radius:0 0 14px 14px;padding:4px 0 2px;overflow:hidden}
 details.fold>.body .group{margin:0;border-radius:0}
@@ -445,7 +448,14 @@ body.kb .dock{display:none}
 .newread .group{margin:0 10px;border-radius:12px}
 .newread .nrbtn{display:flex;justify-content:flex-end;padding:10px 10px 0}
 .newread .nrbtn .btn{width:auto;margin:0;padding:9px 16px;font-size:15px;border-radius:12px}
-#sohList{border-bottom:.5px solid var(--sep);border-radius:0}
+
+/* 0.0.3 */
+.comp .two div{text-align:center}
+#statsAll .secttl{font-weight:700}
+.segic button{padding:5px 12px;display:grid;place-items:center}
+.segic .i{width:17px;height:17px}
+.badge.man{padding:0 5px}
+.badge.man .i{width:10px;height:10px}
 </style>
 </head>
 <body>
@@ -486,6 +496,8 @@ body.kb .dock{display:none}
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M9 13l6 6M15 13l-6 6"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
   <symbol id="i-road" viewBox="0 0 24 24"><path d="M4 21 8 3M20 21 16 3M12 5v2M12 11v2M12 17v2"/></symbol>
 </svg>
 
@@ -499,7 +511,6 @@ body.kb .dock{display:none}
         </div>
         <div class="status" id="status" role="button" tabindex="0"><span class="dot"></span><span>—</span></div>
       </div>
-      <span class="plate" id="hPlate" hidden title="Matrícula"><b>E</b><span id="hPlateTxt"></span></span>
       <button class="iconbtn" id="btnSync" aria-label="Sincronizar con GitHub"><svg class="i"><use href="#i-sync"/></svg></button>
     </div>
   </div>
@@ -518,7 +529,7 @@ body.kb .dock{display:none}
       <label class="chip" id="chipOrdC"><span>Recientes</span><svg class="i"><use href="#i-chev"/></svg>
         <select id="fOrdC" aria-label="Orden"><option value="desc">Más recientes primero</option><option value="asc">Más antiguas primero</option></select></label>
     </div>
-    <div class="count"><span id="countC"></span><div class="seg" id="segViewC"><button data-v="cards" class="on">Tarjetas</button><button data-v="table">Tabla</button></div></div>
+    <div class="count"><span id="countC"></span><div class="seg segic" id="segViewC"><button data-v="cards" class="on" aria-label="Vista de tarjetas" title="Tarjetas"><svg class="i"><use href="#i-cards"/></svg></button><button data-v="table" aria-label="Vista de tabla" title="Tabla"><svg class="i"><use href="#i-table"/></svg></button></div></div>
     <div class="list" id="listC"></div>
     <div class="tablewrap" id="tableC" hidden><table>
       <thead><tr><th class="l">#</th><th class="l">Fecha</th><th>ODO (km)</th><th class="l">Tipo</th><th class="l">Ubicación</th><th>Precio</th><th class="c">Inicio</th><th>% Ini</th><th class="c">Fin</th><th>% Fin</th><th>Red (kWh)</th><th>Bat. (kWh)</th><th class="c">Tiempo</th><th>+%</th><th>Pot. (kW)</th><th>Coste (€)</th><th>Dist. (km)</th><th>% Usado</th><th>Consumo</th><th>Auton. 100%</th><th class="c">Acciones</th></tr></thead>
@@ -537,7 +548,7 @@ body.kb .dock{display:none}
       <label class="chip" id="chipOrdG"><span>Recientes</span><svg class="i"><use href="#i-chev"/></svg>
         <select id="fOrdG" aria-label="Orden"><option value="desc">Más recientes primero</option><option value="asc">Más antiguos primero</option></select></label>
     </div>
-    <div class="count"><span id="countG"></span><div class="seg" id="segViewG"><button data-v="cards" class="on">Tarjetas</button><button data-v="table">Tabla</button></div></div>
+    <div class="count"><span id="countG"></span><div class="seg segic" id="segViewG"><button data-v="cards" class="on" aria-label="Vista de tarjetas" title="Tarjetas"><svg class="i"><use href="#i-cards"/></svg></button><button data-v="table" aria-label="Vista de tabla" title="Tabla"><svg class="i"><use href="#i-table"/></svg></button></div></div>
     <div class="list" id="listG"></div>
     <div class="tablewrap" id="tableG" hidden><table>
       <thead><tr><th class="l">Nº</th><th class="l">Fecha</th><th>ODO (km)</th><th class="l">Categoría</th><th class="l">Comercio</th><th>Precio (€)</th><th class="l">Observaciones</th><th class="c">Acciones</th></tr></thead>
@@ -578,7 +589,7 @@ body.kb .dock{display:none}
 
   <!-- ============ AJUSTES ============ -->
   <section class="tab-sec" id="tab-configuracion" hidden>
-    <div class="secttl" style="margin-top:6px">Apariencia</div>
+    <div class="secttl" style="margin-top:6px;font-weight:700">Apariencia</div>
     <div class="seg" id="segTheme" style="margin-bottom:8px"><button data-theme="light">Claro</button><button data-theme="dark">Oscuro</button><button data-theme="auto">Automático</button></div>
     <p class="hint" style="margin-top:0">«Automático» sigue la configuración del dispositivo.</p>
 
@@ -651,7 +662,7 @@ body.kb .dock{display:none}
       </div>
     </details>
 
-    <details class="fold">
+    <details class="fold nodesc">
       <summary><span class="ic" style="background:#1c1c1e"><svg class="i"><use href="#i-cloud"/></svg></span><span class="t">Sincronización con GitHub<small id="ghTag"></small></span><svg class="i chev"><use href="#i-chev"/></svg></summary>
       <div class="body">
     <div class="group">
@@ -662,20 +673,14 @@ body.kb .dock{display:none}
     </div>
     <div class="group">
       <div class="row"><label for="ghToken">Token</label><input id="ghToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></div>
-      <div class="row"><label for="ghAutoSync">Sincronización automática<span class="sub">Al abrir la app y al guardar</span></label><label class="switch"><input type="checkbox" id="ghAutoSync"><span></span></label></div>
     </div>
     <p class="desc" style="padding-top:2px">El token solo se guarda en este dispositivo.</p>
-    <div class="pad"><div class="btns2"><button class="btn" id="btnPush" style="background:var(--fill)"><svg class="i"><use href="#i-up"/></svg><span>Forzar subida</span></button><button class="btn primary" id="btnPull"><svg class="i"><use href="#i-down"/></svg><span>Forzar descarga</span></button></div>
-    <button class="btn blue" id="btnDiag" style="margin-top:10px"><svg class="i"><use href="#i-pulse"/></svg>Diagnosticar conexión</button>
+    <div class="pad"><button class="btn primary" id="btnExport"><svg class="i"><use href="#i-down"/></svg>Descargar Excel</button>
+    <button class="btn blue" id="btnDiag" style="margin-bottom:0"><svg class="i"><use href="#i-pulse"/></svg>Diagnosticar conexión</button>
     <div class="diag" id="diag" hidden></div></div>
       </div>
     </details>
 
-    <div class="secttl">Archivo Excel</div>
-    <div class="group">
-      <div class="row"><button class="rowbtn" id="btnExport"><svg class="i" style="margin-right:8px"><use href="#i-down"/></svg>Descargar Recargas.xlsx</button></div>
-      <div class="row"><label class="rowbtn" style="cursor:pointer"><svg class="i" style="margin-right:8px"><use href="#i-up"/></svg>Importar un .xlsx<input type="file" id="importFile" accept=".xlsx,.xls" hidden></label></div>
-    </div>
     <p class="ver" id="verTxt"></p>
   </section>
 </main></div>
@@ -760,7 +765,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '0.0.2';
+const APP_VERSION = '0.0.3';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2699,12 +2704,6 @@ function updateHeaderInfo() {
   $('hTitle').textContent = (cfg.modelo || '').trim() || 'EV';
   const cap = Number(cfg.capacidadBateria) || 0;
   $('hVer').textContent = `v${APP_VERSION}`;
-  const mat = String(cfg.matricula || '').trim().toUpperCase();
-  if (mat) {
-    const m = mat.replace(/[\s-]+/g, '').match(/^(\d{4})([A-Z]{3})$/);
-    $('hPlateTxt').textContent = m ? `${m[1]} ${m[2]}` : mat;
-    $('hPlate').hidden = false;
-  } else $('hPlate').hidden = true;
 }
 
 let _syncFbTimer = null;
@@ -2742,7 +2741,7 @@ $('status').onclick = () => {
 let activeTab = 'cargas';
 const scrollPos = {};
 const dirty = new Set();
-const scroller = () => isTouchUI() ? $('scroller') : (document.scrollingElement || document.documentElement);
+const scroller = () => document.scrollingElement || document.documentElement;
 
 function placePill(animate) {
   const pill = $('pill'), on = document.querySelector('.tab.on');
@@ -2912,7 +2911,7 @@ function cargaCardHtml(c) {
   const pot = c.potenciaMedia > 0 ? `${fmtNum(c.potenciaMedia, 2)} kW` : '—';
   return `<div class="sw" data-k="c" data-id="${c.id}"><button class="sbtn sedit" data-act="edit" tabindex="-1">${ic('pen')}Editar</button><button class="sbtn sdel" data-act="del" tabindex="-1">${ic('trash')}Eliminar</button>
 <div class="card${open ? ' open' : ''}"><div class="main" data-act="toggle" role="button" tabindex="0" aria-expanded="${open}">
-<div class="r1"><div class="l"><span class="idx">${c.numOrden}</span><span class="name">${esc(c.ubicacion)}</span>${tipoBadge(c.tipo)}${c.hasManualRed ? `<span class="badge man" title="Lectura real del cargador">${ic('pen')}manual</span>` : ''}</div><div class="price${free ? ' free' : ''}">${free ? 'GRATIS' : fmtEur(c.costeTotal)}</div></div>
+<div class="r1"><div class="l"><span class="idx">${c.numOrden}</span><span class="name">${esc(c.ubicacion)}</span>${tipoBadge(c.tipo)}${c.hasManualRed ? `<span class="badge man" title="Lectura manual de kWh del cargador" aria-label="Lectura manual">${ic('pen')}</span>` : ''}</div><div class="price${free ? ' free' : ''}">${free ? 'GRATIS' : fmtEur(c.costeTotal)}</div></div>
 <div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio} → ${c.horaFin}</span></div><span class="rt">${fmtNum(c.energiaCargador, 2)} kWh de red</span></div>
 <div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${fin}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new" style="left:${ini}%;width:${add}%"></i></span><span class="plus">+${c.totalCargadoPct}%</span></div><div class="rt"><span><b>${dur}</b> <span class="muted">a</span> <b>${pot}</b></span>${ic('chev', 'chev')}</div></div>
 </div><div class="det"><div><div class="in"><div class="tiles">
@@ -3183,7 +3182,7 @@ function closeSwipe(sw, anim = true) {
   list.addEventListener('touchcancel', end);
 });
 document.addEventListener('touchstart', e => { if (swipeOpen && !e.target.closest('.sw')) closeSwipe(swipeOpen); }, { passive: true });
-$('scroller').addEventListener('scroll', () => { if (swipeOpen) closeSwipe(swipeOpen); }, { passive: true });
+window.addEventListener('scroll', () => { if (swipeOpen) closeSwipe(swipeOpen); }, { passive: true });
 
 function confirmDeleteCarga(id) {
   const item = state.cargas.find(c => c.id === id);
@@ -3589,7 +3588,6 @@ function populateConfigForm() {
   put('cfgCompPrecio', toField(c.combustion?.precioLitro ?? 1.50)); put('cfgCompCombustible', getCombustible());
   put('ghOwner', githubConfig.owner || ''); put('ghRepo', githubConfig.repo || ''); put('ghBranch', githubConfig.branch || 'datos');
   put('ghPath', githubConfig.path || 'Recargas.xlsx'); put('ghToken', githubConfig.token || '');
-  $('ghAutoSync').checked = githubConfig.autoSync !== false;
   syncDates($('tab-configuracion'));
 }
 function renderConfigSummaries() {
@@ -3673,24 +3671,18 @@ function checkLossSuggestions(calc) {
 
 // GitHub
 function saveGithubSettings() {
-  const prev = isGithubConfigured();
   const clean = sanitizeGithubFields($('ghOwner').value, $('ghRepo').value, $('ghPath').value, $('ghToken').value);
   Object.assign(githubConfig, { owner: clean.owner, repo: clean.repo, path: clean.path, token: clean.token, branch: $('ghBranch').value.trim() || 'datos' });
-  if (!prev && isGithubConfigured()) $('ghAutoSync').checked = true;
-  githubConfig.autoSync = $('ghAutoSync').checked;
+  githubConfig.autoSync = true; // la sincronización es siempre automática
   saveLocal(GH_STORAGE_KEY, JSON.stringify(githubConfig));
   refreshSyncStatusUI();
 }
 ['ghOwner', 'ghRepo', 'ghBranch', 'ghPath', 'ghToken'].forEach(id => $(id).addEventListener('input', saveGithubSettings));
-$('ghAutoSync').addEventListener('change', saveGithubSettings);
-$('btnPush').onclick = () => pushExcelToGitHub(false, true);
-$('btnPull').onclick = () => pullExcelFromGitHub(false, true);
 $('btnDiag').onclick = () => runGithubDiagnostics();
 $('btnExport').onclick = () => {
   try { XLSX.writeFile(buildExcelWorkbook(), 'Recargas.xlsx'); showToast('Recargas.xlsx descargado'); }
   catch (err) { console.error(err); showToast('No se pudo generar el Excel', 'error'); }
 };
-$('importFile').addEventListener('change', handleImportExcelFile);
 
 function askFirstSyncDownload(remoteData) {
   updateSyncBadge('pending', 'Revisar GitHub');
@@ -3720,7 +3712,7 @@ function loadSavedState() {
     const savedGH = localStorage.getItem(GH_STORAGE_KEY);
     if (savedGH) {
       const p = JSON.parse(savedGH);
-      githubConfig = { ...githubConfig, ...p, autoSync: p.autoSync !== undefined ? Boolean(p.autoSync) : true };
+      githubConfig = { ...githubConfig, ...p, autoSync: true }; // la sincronización es siempre automática
     }
   } catch (e) {}
   // Abierta desde GitHub Pages sin configurar: se rellenan usuario y repositorio solos
