@@ -90,9 +90,6 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 .ttlrow{display:flex;align-items:center;gap:8px;min-width:0}
 .top h1{font-size:21px;font-weight:700;margin:0;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top h1 small{font-size:11px;font-weight:500;color:var(--muted);margin-left:6px;letter-spacing:0}
-.plate{display:inline-flex;align-self:center;align-items:stretch;height:19px;border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,.55);background:#fff;color:#111;flex:0 0 auto}
-.plate b{display:grid;place-items:center;width:11px;background:#003399;color:#fff;font-size:7.5px;font-weight:700;padding-top:5px}
-.plate span{display:grid;place-items:center;padding:0 5px;font-size:12px;font-weight:700;letter-spacing:.6px;font-variant-numeric:tabular-nums}
 .status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;margin-top:2px;min-width:0;cursor:pointer;width:fit-content;max-width:100%}
 .status span:last-child{overflow:hidden;text-overflow:ellipsis}
 .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--muted)}
@@ -159,7 +156,9 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 .r2 .l span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .r2 .l .i{width:12px;height:12px}
 .r2 .rt{font-size:11.5px;white-space:nowrap}
-.r3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;padding-top:9px;border-top:.5px solid var(--sep);font-size:12.5px}
+.r3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;padding-top:9px;font-size:12.5px;position:relative}
+.r3::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--sep);transform:scaleY(.5);transform-origin:0 0}
+@media (max-resolution:1dppx){.r3::before{transform:none}}
 .r3 .l{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .r3 .pct{font-weight:600;white-space:nowrap}
 .r3 .plus{font-size:11.5px;font-weight:700;color:var(--green);white-space:nowrap}
@@ -183,15 +182,15 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 .det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--ease)}
 .det>div{overflow:hidden;min-height:0}
 .open .det{grid-template-rows:1fr}
-.det .in{padding:2px 15px 14px;border-top:.5px solid var(--sep);background:var(--card2);opacity:0;transition:opacity .25s}
+.det .in{padding:2px 15px 14px;border-top:.5px solid var(--sep);background:var(--card);opacity:0;transition:opacity .25s}
 .open .det .in{opacity:1}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px}
 @media (min-width:640px){ .tiles{grid-template-columns:repeat(3,1fr)} }
-.tile{background:var(--card);border-radius:11px;padding:8px 10px}
+.tile{background:var(--card2);border-radius:11px;padding:8px 10px}
 .tile span{display:block;font-size:11px;color:var(--muted)}
 .tile b{display:block;font-size:13.5px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-.abtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;font-size:14px;font-weight:600;background:var(--card)}
+.abtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;font-size:14px;font-weight:600;background:var(--card2)}
 .abtn .i{width:14px;height:14px}
 .abtn.edit{color:var(--blueTxt)} .abtn.del{color:var(--red)}
 .dethint{font-size:12.5px;color:var(--green);font-weight:600;margin:12px 0 0;line-height:1.4}
@@ -265,12 +264,6 @@ td .tb .i,td .td .i{width:15px;height:15px}
 .warn{font-size:12.5px;color:#d97706;margin:-8px 16px 14px;font-weight:600}
 :root[data-theme="dark"] .warn{color:#fbbf24}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .warn{color:#fbbf24}}
-.switch{position:relative;width:51px;height:31px;flex:0 0 auto;margin-left:auto}
-.switch input{opacity:0;width:0;height:0;position:absolute}
-.switch span{position:absolute;inset:0;border-radius:31px;background:rgba(120,120,128,.32);transition:background .2s}
-.switch span:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
-.switch input:checked+span{background:var(--accent)}
-.switch input:checked+span:after{transform:translateX(20px)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:600;text-align:center;background:var(--card);margin-bottom:10px}
 .btn .i{width:18px;height:18px}
 .btn.primary{background:var(--accent);color:var(--accentTxt)}
@@ -280,7 +273,6 @@ td .tb .i,td .td .i{width:15px;height:15px}
 .btn[disabled]{opacity:.55}
 .btns2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btns2 .btn{margin-bottom:0}
-.rowbtn{width:100%;text-align:left;color:var(--accent);font-weight:500}
 .rowdel{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--red);flex:0 0 auto}
 .rowdel .i{width:13px;height:13px;stroke-width:2.6}
 
@@ -382,19 +374,16 @@ body.kb .dock{display:none}
 @media (min-width:700px){ .tab{width:84px;font-size:11px} }
 .add{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;margin-left:9px;color:#fff;background:var(--accent);
   transition:width .35s var(--ease),margin .35s var(--ease),opacity .25s,transform .35s var(--ease),background .25s;pointer-events:auto;overflow:hidden;
-  box-shadow:0 3px 10px rgba(15,23,42,.22)}
-:root[data-theme="dark"] .add{box-shadow:0 0 14px color-mix(in srgb,var(--accent) 35%,transparent)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .add{box-shadow:0 0 14px color-mix(in srgb,var(--accent) 35%,transparent)}}
+  box-shadow:none}
 .add .i{width:26px;height:26px;stroke-width:2.6}
 .add.gas{background:var(--red)}
-.add.off{width:0;margin-left:0;opacity:0;transform:scale(.4);pointer-events:none}
 
 /* ---------- Hojas (desde abajo) ---------- */
-.overlay{position:fixed;inset:0;z-index:50;background:var(--dimBg);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay{position:fixed;inset:0;z-index:50;background:var(--dimBg);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s;touch-action:none}
 .overlay.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:560px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;border:var(--sheetBorder);box-shadow:var(--sheetGlow);
-  padding:8px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1),translate .34s cubic-bezier(.2,.8,.2,1);max-height:93vh;overflow-y:auto;overscroll-behavior:contain;visibility:hidden}
-.sheet.on{transform:none;visibility:visible}
+  padding:8px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .32s cubic-bezier(.4,0,1,1),translate .32s cubic-bezier(.4,0,1,1),visibility 0s .32s;max-height:93vh;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;will-change:transform}
+.sheet.on{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.32,.72,0,1),translate .5s cubic-bezier(.32,.72,0,1),visibility 0s}
 .sheet.dragging,.overlay.dragging{transition:none!important}
 @media (min-width:700px){.sheet{bottom:auto;top:50%;border-radius:22px;transform:translateY(-46%) scale(.96);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s .25s;padding-bottom:18px;max-height:88vh}
   .sheet.on{transform:translateY(-50%);opacity:1;pointer-events:auto;transition:transform .25s,opacity .25s}}
@@ -407,8 +396,8 @@ body.kb .dock{display:none}
 .sec{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.2px;margin:4px 16px 7px}
 
 /* Hoja de acciones (tipo iOS) */
-.asheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:520px;margin:0 auto;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);transform:translateY(110%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
-.asheet.on{transform:none;visibility:visible}
+.asheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:520px;margin:0 auto;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);transform:translateY(110%);transition:transform .28s cubic-bezier(.4,0,1,1),visibility 0s .28s;visibility:hidden}
+.asheet.on{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s}
 .asheet .box{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:8px}
 .asheet .msg{padding:14px 16px;text-align:center;border-bottom:.5px solid var(--sep)}
 .asheet .msg b{display:block;font-size:14px;color:var(--muted);font-weight:600}
@@ -436,9 +425,9 @@ body.kb .dock{display:none}
 }
 .spin1{animation:spin 1s linear infinite}
 
-/* 0.0.2 */
+/* Dock y ajustes */
 .dockin{position:relative;display:flex;pointer-events:none}
-.dockin .add{position:absolute;right:-2px;bottom:calc(100% + 12px);margin:0}
+.dockin .add{position:absolute;right:-22px;bottom:calc(100% + 12px);margin:0}
 .add.off{width:56px;opacity:0;transform:scale(.4);pointer-events:none}
 .row.tall{padding-top:9px;padding-bottom:9px;min-height:64px}
 .row.tall>label{line-height:1.3}
@@ -449,7 +438,7 @@ body.kb .dock{display:none}
 .newread .nrbtn{display:flex;justify-content:flex-end;padding:10px 10px 0}
 .newread .nrbtn .btn{width:auto;margin:0;padding:9px 16px;font-size:15px;border-radius:12px}
 
-/* 0.0.3 */
+/* Ajustes finos de diseño */
 .comp .two div{text-align:center}
 #statsAll .secttl{font-weight:700}
 .segic button{padding:5px 12px;display:grid;place-items:center}
@@ -457,7 +446,6 @@ body.kb .dock{display:none}
 .badge.man{padding:0 5px}
 .badge.man .i{width:10px;height:10px}
 
-/* 0.0.4 */
 .segic{padding:2px;border-radius:9px}
 .segic button{padding:3px 8px;border-radius:7px}
 .segic .i{width:15px;height:15px}
@@ -472,25 +460,13 @@ body.kb .dock{display:none}
 .row.dated>label{flex:1 1 auto}
 .row.dated .datebox{flex:0 0 auto}
 
-/* 0.0.5 */
-.dockin .add,:root[data-theme="dark"] .add{box-shadow:none}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .add{box-shadow:none}}
 .r2 .rt .kw{font-weight:600;color:var(--text)}
 .r3 .rt .dur{font-weight:400}
-.tile b .a{color:var(--muted);font-weight:400}
-.tile b .a{display:inline;font-size:inherit;margin:0}
+.tile b .a{display:inline;font-size:inherit;margin:0;color:var(--muted);font-weight:400}
 
-/* 0.0.6 */
-.r3{border-top:0;position:relative}
-.r3::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--sep);transform:scaleY(.5);transform-origin:0 0}
-@media (max-resolution:1dppx){.r3::before{transform:none}}
-.det .in{background:var(--card)}
-.det .in .tile,.det .in .abtn{background:var(--card2)}
-.dockin .add{right:-22px}
-.sheet{overscroll-behavior:contain}
-/* 0.0.7 */
-:root[data-theme="dark"] .det .in .tile,:root[data-theme="dark"] .det .in .abtn{background:#000}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .det .in .tile,:root:not([data-theme="light"]) .det .in .abtn{background:#000}}
+/* Detalle de tarjetas en oscuro */
+:root[data-theme="dark"] .tile,:root[data-theme="dark"] .abtn{background:#000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tile,:root:not([data-theme="light"]) .abtn{background:#000}}
 </style>
 </head>
 <body>
@@ -523,12 +499,10 @@ body.kb .dock{display:none}
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
-  <symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol>
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
   <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2.5"/><path d="M22 11v2M6 10v4M10 10v4"/></symbol>
   <symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
   <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M9 13l6 6M15 13l-6 6"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></symbol>
@@ -799,7 +773,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '0.0.7';
+const APP_VERSION = '1.0.0';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -1275,16 +1249,6 @@ function copyTextToClipboard(text) {
     });
   }
   return legacyCopyText(text) ? Promise.resolve() : Promise.reject(new Error('copy'));
-}
-
-// Mismo criterio de orden que getChronologicalCargasWithCalcs: Fecha, ODO, Hora de inicio, id
-function compareCargaOrden(a, b) {
-  if (a.fecha !== b.fecha) return String(a.fecha).localeCompare(String(b.fecha));
-  if ((Number(a.odo) || 0) !== (Number(b.odo) || 0)) return (Number(a.odo) || 0) - (Number(b.odo) || 0);
-  const tA = parseTimeMinutes(a.horaInicio);
-  const tB = parseTimeMinutes(b.horaInicio);
-  if (tA !== tB) return tA - tB;
-  return (a.id || 0) - (b.id || 0);
 }
 
 // Tipo de combustible del coche de referencia (Ajustes): 'Gasolina' o 'Diésel'
@@ -2490,28 +2454,6 @@ function persistLocalState(markEdited = true) {
   }
 }
 
-function handleImportExcelFile(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const wb = XLSX.read(data, { type: 'array' });
-      parseExcelWorkbookToState(wb);
-      persistLocalState(true);
-      refreshAllUI();
-      showToast(`Excel importado: ${state.cargas.length} cargas y ${state.gastos.length} gastos`);
-    } catch (err) {
-      console.error(err);
-      showToast('No se pudo leer el archivo .xlsx seleccionado', 'error');
-    } finally {
-      event.target.value = '';
-    }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
 // =========================================================================
 // 10. INICIALIZACIÓN AL CARGAR LA APP Y EVENTOS DE CICLO DE VIDA (iOS / PC)
 // =========================================================================
@@ -2644,27 +2586,24 @@ $('asCancel').onclick = $('overlay2').onclick = () => { closeActionSheet(); cons
 // HOJAS QUE SUBEN DESDE ABAJO (como Anexo)
 // =========================================================================
 let openSheet = null;
-// Bloquea el fondo mientras hay una hoja abierta (iOS no respeta overflow:hidden en body)
-let _lockY = null;
-function lockBg() {
-  if (_lockY !== null) return;
-  _lockY = window.scrollY;
-  const b = document.body.style;
-  b.position = 'fixed'; b.top = `-${_lockY}px`; b.left = '0'; b.right = '0'; b.overflow = 'hidden';
-}
-function unlockBg() {
-  if (_lockY === null) return;
-  const y = _lockY; _lockY = null;
-  const b = document.body.style;
-  b.position = b.top = b.left = b.right = b.overflow = '';
-  window.scrollTo({ top: y, left: 0, behavior: 'instant' });
-}
-$('overlay').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+// Con una hoja abierta el fondo no se desplaza: se bloquea el gesto fuera de la hoja
+// y en sus extremos (sin cambiar el layout, para no cortar la animación en iOS)
+let _tY = 0;
+document.addEventListener('touchstart', e => { if (e.touches.length === 1) _tY = e.touches[0].clientY; }, { passive: true, capture: true });
+document.addEventListener('touchmove', e => {
+  const sh = actionSheetOpen() ? $('asheet') : openSheet;
+  if (!sh || e.touches.length !== 1) return;
+  if (!sh.contains(e.target)) { e.preventDefault(); return; }
+  const ta = e.target.closest('textarea');
+  if (ta && ta.scrollHeight > ta.clientHeight) return;
+  const dy = e.touches[0].clientY - _tY, max = sh.scrollHeight - sh.clientHeight;
+  if (max <= 0 || (dy > 0 && sh.scrollTop <= 0) || (dy < 0 && sh.scrollTop >= max - 1)) e.preventDefault();
+}, { passive: false });
 function showSheet(el) {
   el.style.translate = '';
   el.scrollTop = 0;
-  lockBg();
   openSheet = el;
+  void el.offsetHeight; // fija el estado inicial para que la subida siempre se anime
   $('overlay').classList.add('on');
   el.classList.add('on');
   document.body.classList.remove('kb');
@@ -2675,7 +2614,6 @@ function hideSheet() {
   openSheet.classList.remove('on');
   $('overlay').classList.remove('on');
   openSheet = null;
-  unlockBg();
   setBarColor();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
@@ -2689,7 +2627,7 @@ document.addEventListener('keydown', e => {
 document.querySelectorAll('.sheet').forEach(sh => {
   let d = null;
   sh.addEventListener('touchstart', e => {
-    if (!sh.classList.contains('on') || !e.target.closest('.grab, .sheethead') || sh.scrollTop > 0) return;
+    if (!sh.classList.contains('on') || sh.scrollTop > 0 || e.touches.length !== 1 || e.target.closest('textarea, select')) return;
     const t = e.touches[0];
     d = { y: t.clientY, x: t.clientX, t: Date.now(), dy: 0, on: false };
   }, { passive: true });
@@ -2715,7 +2653,7 @@ document.querySelectorAll('.sheet').forEach(sh => {
     if (s.dy > Math.min(120, sh.offsetHeight / 3) || (fast && s.dy > 30)) {
       sh.style.translate = `0 ${sh.offsetHeight}px`;
       hideSheet();
-      setTimeout(() => { if (!sh.classList.contains('on')) sh.style.translate = ''; }, 360);
+      setTimeout(() => { if (!sh.classList.contains('on')) sh.style.translate = ''; }, 420);
     } else sh.style.translate = '';
   };
   sh.addEventListener('touchend', end);
@@ -2754,7 +2692,6 @@ document.querySelectorAll('#segTheme button').forEach(b => b.onclick = () => {
 function updateHeaderInfo() {
   const cfg = state.config;
   $('hTitle').textContent = (cfg.modelo || '').trim() || 'EV';
-  const cap = Number(cfg.capacidadBateria) || 0;
   $('hVer').textContent = `v${APP_VERSION}`;
 }
 
