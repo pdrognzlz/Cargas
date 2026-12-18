@@ -123,7 +123,6 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 .search{display:flex;align-items:center;gap:7px;background:var(--fill);border-radius:11px;padding:0 10px;height:38px;cursor:text}
 .search .i{color:var(--muted);width:17px;height:17px}
 .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:16px;height:100%}
-.search input::-webkit-search-cancel-button{opacity:.5}
 .filters{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .chip{position:relative;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:16px;background:var(--card);font-size:14px;font-weight:500;white-space:nowrap;max-width:46vw}
 .chip span{overflow:hidden;text-overflow:ellipsis}
@@ -482,6 +481,15 @@ body.kb .dock{display:none}
 .r3 .rt .kw{font-weight:600}
 .r3 .rt>span{color:var(--muted);font-weight:400}
 .r3 .rt>span .kw{color:var(--text)}
+
+/* Botón de borrar del buscador */
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.sclr{flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:rgba(120,120,128,.24);margin-right:-2px;position:relative;animation:sclrIn .18s ease-out}
+.sclr::before{content:"";position:absolute;inset:-12px}
+.sclr[hidden]{display:none}
+.sclr svg{width:12px;height:12px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round}
+.sclr:active{opacity:.55}
+@keyframes sclrIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -545,7 +553,7 @@ body.kb .dock{display:none}
   <!-- ============ CARGAS ============ -->
   <section class="tab-sec" id="tab-cargas">
     <div class="sbox">
-    <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qCargas" placeholder="Buscar por ubicación, fecha, ODO…" enterkeyhint="search" autocomplete="off"></label>
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qCargas" placeholder="Buscar por ubicación, fecha, ODO…" enterkeyhint="search" autocomplete="off"><button type="button" class="sclr" data-for="qCargas" aria-label="Borrar búsqueda" tabindex="-1" hidden><svg viewBox="0 0 16 16"><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6"/></svg></button></label>
     <div class="filters">
       <label class="chip" id="chipTipo"><span>Tipo</span><svg class="i"><use href="#i-chev"/></svg>
         <select id="fTipo" aria-label="Tipo de carga"><option value="TODOS">Todos los tipos</option><option>Doméstica</option><option>Lenta</option><option>Rápida</option><option>Ultrarrápida</option></select></label>
@@ -566,7 +574,7 @@ body.kb .dock{display:none}
   <!-- ============ GASTOS ============ -->
   <section class="tab-sec" id="tab-gastos" hidden>
     <div class="sbox">
-    <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qGastos" placeholder="Buscar por categoría, comercio, notas…" enterkeyhint="search" autocomplete="off"></label>
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qGastos" placeholder="Buscar por categoría, comercio, notas…" enterkeyhint="search" autocomplete="off"><button type="button" class="sclr" data-for="qGastos" aria-label="Borrar búsqueda" tabindex="-1" hidden><svg viewBox="0 0 16 16"><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6"/></svg></button></label>
     <div class="filters">
       <label class="chip" id="chipCat"><span>Categoría</span><svg class="i"><use href="#i-chev"/></svg>
         <select id="fCat" aria-label="Categoría"><option value="TODAS">Todas las categorías</option></select></label>
@@ -792,7 +800,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.0';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -3079,6 +3087,18 @@ $('moreG').onclick = () => {
 let _qRaf = 0;
 const rerender = tab => { dirty.add(tab); if (_qRaf) cancelAnimationFrame(_qRaf); _qRaf = requestAnimationFrame(() => { _qRaf = 0; renderTabIfDirty(tab); }); };
 ['qCargas', 'fTipo', 'fUbi', 'fOrdC'].forEach(id => $(id).addEventListener(id[0] === 'q' ? 'input' : 'change', () => rerender('cargas')));
+// Botón de borrar del buscador (como en iOS): aparece al escribir, borra y oculta el teclado
+document.querySelectorAll('.sclr').forEach(b => {
+  const inp = $(b.dataset.for);
+  const sync = () => { b.hidden = !inp.value; };
+  inp.addEventListener('input', sync);
+  b.addEventListener('pointerdown', e => e.preventDefault()); // no quita el foco antes de tiempo
+  b.addEventListener('click', () => {
+    inp.value = '';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.blur();
+  });
+});
 ['qGastos', 'fCat', 'fCom', 'fOrdG'].forEach(id => $(id).addEventListener(id[0] === 'q' ? 'input' : 'change', () => rerender('gastos')));
 function updateWide() {
   $('main').classList.toggle('wide', (activeTab === 'cargas' && viewC === 'table') || (activeTab === 'gastos' && viewG === 'table'));
