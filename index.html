@@ -145,8 +145,8 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 .card{background:var(--card);border-radius:16px;overflow:hidden;position:relative;z-index:1;transition:transform .3s var(--ease)}
 .card .main{padding:12px 15px 11px;cursor:pointer;display:block;width:100%;text-align:left}
 @media (hover:hover){ .card .main:hover{background:rgba(127,127,127,.05)} }
-.r1{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.r1 .l{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.r1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.r1 .l{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;min-width:0}
 .idx{font-size:11px;font-weight:700;color:var(--muted);opacity:.85}
 .name{font-size:15.5px;font-weight:650;font-weight:600;letter-spacing:-.1px}
 .price{font-size:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.2px;line-height:1.25}
@@ -155,7 +155,7 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 .badge.man{--c:var(--muted);background:var(--fill);color:var(--muted);font-size:10px;padding:0 6px}
 .badge.man .i{width:9px;height:9px}
 .r2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;font-size:12.5px;color:var(--muted)}
-.r2 .l{display:flex;gap:9px;min-width:0;overflow:hidden}
+.r2 .l{display:flex;align-items:baseline;gap:9px;min-width:0;white-space:nowrap}
 .r2 .l span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .r2 .l .i{width:12px;height:12px}
 .r2 .rt{font-size:11.5px;white-space:nowrap}
@@ -456,6 +456,21 @@ body.kb .dock{display:none}
 .segic .i{width:17px;height:17px}
 .badge.man{padding:0 5px}
 .badge.man .i{width:10px;height:10px}
+
+/* 0.0.4 */
+.segic{padding:2px;border-radius:9px}
+.segic button{padding:3px 8px;border-radius:7px}
+.segic .i{width:15px;height:15px}
+.comp,.comp .k{text-align:center;justify-content:center}
+.chip{height:28px;padding:0 10px;font-size:13px;gap:4px}
+.chip .i{width:12px;height:12px}
+.row select.strong{color:var(--text)}
+.badge{align-self:center}
+.r2 .l span{display:inline-block}
+.r2 .l .i{margin-right:4px;vertical-align:-1px}
+.r2 .rt{font-size:12px}
+.row.dated>label{flex:1 1 auto}
+.row.dated .datebox{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -581,7 +596,7 @@ body.kb .dock{display:none}
       <div class="muted" style="font-size:13px" id="calcCnt"></div>
       <div class="btns2"><button class="btn" id="calcCopy" style="background:var(--fill)"><svg class="i"><use href="#i-copy"/></svg><span>Copiar precio</span></button><button class="btn primary" id="calcApply"><svg class="i"><use href="#i-bolt"/></svg>Aplicar a nueva carga</button></div>
     </div>
-    <div class="secttl"><svg class="i"><use href="#i-calc"/></svg>Precios por hora</div>
+    <div class="secttl" style="font-weight:700"><svg class="i"><use href="#i-calc"/></svg>Precios por hora</div>
     <div class="group" id="calcRows"></div>
     <p class="hint">Introduce los precios horarios PVPC o de tu tarifa por tramos de las horas en las que estuvo cargando el coche en casa (admite 0 €/kWh para excedentes solares).</p>
     <div class="btns2"><button class="btn plain" id="calcAdd"><svg class="i"><use href="#i-plus"/></svg>Añadir hora</button><button class="btn" id="calcClear" style="color:var(--red)"><svg class="i"><use href="#i-trash"/></svg>Vaciar lista</button></div>
@@ -612,9 +627,9 @@ body.kb .dock{display:none}
           <div class="row"><label for="cfgNeumaticos">Medida neumáticos</label><input id="cfgNeumaticos"></div>
           <div class="row"><label for="cfgAseguradora">Aseguradora</label><input id="cfgAseguradora"></div>
           <div class="row"><label for="cfgDatosSeguro">Datos del seguro</label><input id="cfgDatosSeguro"></div>
-          <div class="row"><label for="cfgValidezSeguro">Validez del seguro</label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgValidezSeguro"></div></div>
-          <div class="row"><label for="cfgValidezITV">Validez de la ITV</label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgValidezITV"></div></div>
-          <div class="row"><label for="cfgProximaRevision">Próxima revisión oficial</label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgProximaRevision"></div></div>
+          <div class="row tall dated"><label for="cfgValidezSeguro">Validez del seguro<span class="sub">Te avisa 30 días antes y si caduca</span></label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgValidezSeguro"></div></div>
+          <div class="row tall dated"><label for="cfgValidezITV">Validez de la ITV<span class="sub">Te avisa 30 días antes y si caduca</span></label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgValidezITV"></div></div>
+          <div class="row tall dated"><label for="cfgProximaRevision">Próxima revisión oficial<span class="sub">Te avisa 30 días antes y si caduca</span></label><div class="datebox"><span class="dtxt"></span><input type="date" id="cfgProximaRevision"></div></div>
         </div>
       </div>
     </details>
@@ -655,7 +670,7 @@ body.kb .dock{display:none}
         <p class="desc">Se usa en Estadísticas para calcular cuánto llevas ahorrado frente a la gasolina o el diésel, y el CO₂ evitado.</p>
         <div class="group">
           <div class="row"><label for="cfgCompNombre">Vehículo</label><input id="cfgCompNombre"></div>
-          <div class="row"><label for="cfgCompCombustible">Combustible</label><span class="selwrap"><select id="cfgCompCombustible"><option>Gasolina</option><option>Diésel</option></select></span></div>
+          <div class="row"><label for="cfgCompCombustible">Combustible</label><span class="selwrap"><select id="cfgCompCombustible" class="strong"><option>Gasolina</option><option>Diésel</option></select></span></div>
           <div class="row"><label for="cfgCompLitros">Consumo</label><input id="cfgCompLitros" inputmode="decimal"><span class="unit">L/100 km</span></div>
           <div class="row"><label for="cfgCompPrecio">Precio</label><input id="cfgCompPrecio" inputmode="decimal"><span class="unit">€/L</span></div>
         </div>
@@ -765,7 +780,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '0.0.3';
+const APP_VERSION = '0.0.4';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2912,7 +2927,7 @@ function cargaCardHtml(c) {
   return `<div class="sw" data-k="c" data-id="${c.id}"><button class="sbtn sedit" data-act="edit" tabindex="-1">${ic('pen')}Editar</button><button class="sbtn sdel" data-act="del" tabindex="-1">${ic('trash')}Eliminar</button>
 <div class="card${open ? ' open' : ''}"><div class="main" data-act="toggle" role="button" tabindex="0" aria-expanded="${open}">
 <div class="r1"><div class="l"><span class="idx">${c.numOrden}</span><span class="name">${esc(c.ubicacion)}</span>${tipoBadge(c.tipo)}${c.hasManualRed ? `<span class="badge man" title="Lectura manual de kWh del cargador" aria-label="Lectura manual">${ic('pen')}</span>` : ''}</div><div class="price${free ? ' free' : ''}">${free ? 'GRATIS' : fmtEur(c.costeTotal)}</div></div>
-<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio} → ${c.horaFin}</span></div><span class="rt">${fmtNum(c.energiaCargador, 2)} kWh de red</span></div>
+<div class="r2"><div class="l"><span>${ic('cal')}${fmtDateES(c.fecha)}</span><span>${ic('gauge')}${fmtInt(c.odo)} km</span><span>${ic('clock')}${c.horaInicio} → ${c.horaFin}</span></div><span class="rt">${fmtNum(c.energiaCargador, 2)} kWh red</span></div>
 <div class="r3"><div class="l"><span class="pct">${c.batInicial}% → ${fin}</span><span class="bat"><i class="old" style="width:${ini}%"></i><i class="new" style="left:${ini}%;width:${add}%"></i></span><span class="plus">+${c.totalCargadoPct}%</span></div><div class="rt"><span><b>${dur}</b> <span class="muted">a</span> <b>${pot}</b></span>${ic('chev', 'chev')}</div></div>
 </div><div class="det"><div><div class="in"><div class="tiles">
 <div class="tile"><span>Precio del kWh</span><b>${fmtPriceKwh(c.precio)}</b></div>
@@ -3390,9 +3405,9 @@ const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'O
 const srows = rows => rows.map(([l, v, hl]) => `<div class="srow"><span>${esc(l)}</span><b${hl ? ' class="hl"' : ''}>${esc(String(v))}</b></div>`).join('');
 const block = (id, icon, color, title, inner, extraCls = '') => `<div class="${extraCls}"${id ? ` id="${id}"` : ''} style="--c:${color};scroll-margin-top:calc(var(--headH,64px) + 8px)"><div class="secttl"><svg class="i" style="color:${color}"><use href="#i-${icon}"/></svg>${title}</div><div class="statcard">${inner}</div></div>`;
 const barRow = (label, sub, right, pct, color) => `<div class="barrow"><div class="t"><span>${label} <small>${sub}</small></span><b>${right}</b></div><div class="track" style="--c:${color}"><i style="width:${pct}%"></i></div></div>`;
-function collapsible(key, open, count, labelOpen, labelClosed, inner) {
+function collapsible(key, open, count, labelOpen, labelClosed, inner, color) {
   return `<div class="collapse${open ? ' on' : ''}" data-col="${key}"><div><div class="bars" style="padding-top:0">${inner}</div></div></div>
-<button class="toggle${open ? ' on' : ''}" data-tog="${key}" data-lo="${esc(labelOpen)}" data-lc="${esc(labelClosed)}">${ic('chev')}<span>${open ? labelOpen : labelClosed}</span></button>`;
+<button class="toggle${open ? ' on' : ''}" style="color:${color}" data-tog="${key}" data-lo="${esc(labelOpen)}" data-lc="${esc(labelClosed)}">${ic('chev')}<span>${open ? labelOpen : labelClosed}</span></button>`;
 }
 
 function setKpiEnergia(kwh) { const el = $('kKwh'); el.dataset.kwh = String(kwh || 0); fitKpiEnergia(); }
@@ -3475,7 +3490,7 @@ function renderEstadisticas(calcAll, stats) {
   const fMes = ym => { const [y, m] = ym.split('-'); const v = cm(ym); return barRow(`${MESES[(+m || 1) - 1]} ${y}`, `(${fmtInt(porMes[ym].km)} km)`, `${fmtNum(v, 2)} kWh/100 km`, Math.round(v / maxC * 100), '#32ade6'); };
   const rec = mk.slice(-6).reverse(), ant = mk.slice(0, Math.max(0, mk.length - 6)).reverse();
   html += block('', 'trend', '#32ade6', 'Evolución del consumo por mes', `<p class="desc">Consumo medio de cada mes en kWh/100 km según los km recorridos ese mes (entre paréntesis). Sirve para ver cómo cambia con la estación, el aire acondicionado o las rutas. Media general: ${fmtNum(stats.consumoMedio || 0, 2)} kWh/100 km.</p>`
-    + (mk.length ? `<div class="bars">${rec.map(fMes).join('')}</div>` + (ant.length ? collapsible('cons', olderConsumoOpen, ant.length, 'Ocultar meses anteriores', `Ver meses anteriores (${ant.length})`, ant.map(fMes).join('')) : '') : '<p class="note">Sin datos</p>'));
+    + (mk.length ? `<div class="bars">${rec.map(fMes).join('')}</div>` + (ant.length ? collapsible('cons', olderConsumoOpen, ant.length, 'Ocultar meses anteriores', `Ver meses anteriores (${ant.length})`, ant.map(fMes).join(''), '#32ade6') : '') : '<p class="note">Sin datos</p>'));
 
   // Energía y gasto mensual
   const monthly = {};
@@ -3484,7 +3499,7 @@ function renderEstadisticas(calcAll, stats) {
   const fM = ym => { const [y, m] = ym.split('-'), it = monthly[ym]; return barRow(`${MESES[(+m || 1) - 1]} ${y}`, `(${it.n} ${it.n === 1 ? 'carga' : 'cargas'})`, `${fmtNum(it.kwh, 1)} kWh · ${fmtEur(it.coste)}`, Math.round(it.kwh / maxK * 100), 'var(--green)'); };
   const rM = mm.slice(-6).reverse(), aM = mm.slice(0, Math.max(0, mm.length - 6)).reverse();
   html += block('', 'chart', 'var(--green)', 'Energía y gasto mensual en cargas', `<p class="desc">Energía tomada de la red y dinero gastado en cargas cada mes. La barra compara la energía de cada mes con la del mes de mayor consumo.</p>`
-    + (mm.length ? `<div class="bars">${rM.map(fM).join('')}</div>` + (aM.length ? collapsible('mes', olderMonthsOpen, aM.length, 'Ocultar meses anteriores', `Ver meses anteriores (${aM.length})`, aM.map(fM).join('')) : '') : '<p class="note">Sin datos</p>'));
+    + (mm.length ? `<div class="bars">${rM.map(fM).join('')}</div>` + (aM.length ? collapsible('mes', olderMonthsOpen, aM.length, 'Ocultar meses anteriores', `Ver meses anteriores (${aM.length})`, aM.map(fM).join(''), 'var(--green)') : '') : '<p class="note">Sin datos</p>'));
 
   // Por ubicación
   const pu = {};
@@ -3496,10 +3511,10 @@ function renderEstadisticas(calcAll, stats) {
   });
   const ul = Object.entries(pu).sort((a, b) => b[1].n - a[1].n || b[1].kwh - a[1].kwh);
   const cell = (l, v) => `<div><span>${l}</span><b>${v}</b></div>`;
-  const fU = ([u, o]) => `<div class="ubic"><div class="n">${esc(u)} <small>(${o.n} ${o.n === 1 ? 'carga' : 'cargas'})</small></div><div class="g">${cell('Energía red', `${fmtNum(o.kwh, 1)} kWh`)}${cell('Gasto', o.gasto > 0 ? fmtEur(o.gasto) : 'Gratis')}${cell('Precio medio', o.gasto > 0 && o.kwh > 0 ? `${fmtNum(o.gasto / o.kwh, 3)} €/kWh` : 'Gratis')}${cell('Potencia media', o.h > 0 ? `${fmtNum(o.kwhD / o.h, 2)} kW` : '—')}</div></div>`;
+  const fU = ([u, o]) => `<div class="ubic"><div class="n"><span class="neg">${esc(u)}</span> <small>(${o.n} ${o.n === 1 ? 'carga' : 'cargas'})</small></div><div class="g">${cell('Energía red', `${fmtNum(o.kwh, 1)} kWh`)}${cell('Gasto', o.gasto > 0 ? fmtEur(o.gasto) : 'Gratis')}${cell('Precio medio', o.gasto > 0 && o.kwh > 0 ? `${fmtNum(o.gasto / o.kwh, 3)} €/kWh` : 'Gratis')}${cell('Potencia media', o.h > 0 ? `${fmtNum(o.kwhD / o.h, 2)} kW` : '—')}</div></div>`;
   const uR = ul.slice(5);
   html += block('', 'pin', 'var(--red)', 'Estadísticas por ubicación', `<p class="desc">Resumen de cada sitio donde cargas, de más a menos cargas: energía de la red, gasto, precio medio por kWh y potencia media real.</p>`
-    + (ul.length ? ul.slice(0, 5).map(fU).join('') + (uR.length ? `<div class="collapse${moreUbicOpen ? ' on' : ''}" data-col="ubi"><div>${uR.map(fU).join('')}</div></div><button class="toggle${moreUbicOpen ? ' on' : ''}" data-tog="ubi" data-lo="Ocultar ubicaciones" data-lc="Ver el resto de ubicaciones (${uR.length})">${ic('chev')}<span>${moreUbicOpen ? 'Ocultar ubicaciones' : `Ver el resto de ubicaciones (${uR.length})`}</span></button>` : '') : '<p class="note">Sin datos</p>'));
+    + (ul.length ? ul.slice(0, 5).map(fU).join('') + (uR.length ? `<div class="collapse${moreUbicOpen ? ' on' : ''}" data-col="ubi"><div>${uR.map(fU).join('')}</div></div><button class="toggle${moreUbicOpen ? ' on' : ''}" style="color:var(--red)" data-tog="ubi" data-lo="Ocultar ubicaciones" data-lc="Ver el resto de ubicaciones (${uR.length})">${ic('chev')}<span>${moreUbicOpen ? 'Ocultar ubicaciones' : `Ver el resto de ubicaciones (${uR.length})`}</span></button>` : '') : '<p class="note">Sin datos</p>'));
   $('statsAll').innerHTML = html;
 }
 $('statsAll').addEventListener('click', e => {
