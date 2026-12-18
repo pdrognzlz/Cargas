@@ -90,7 +90,7 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 .ttlrow{display:flex;align-items:center;gap:8px;min-width:0}
 .top h1{font-size:21px;font-weight:700;margin:0;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top h1 small{font-size:11px;font-weight:500;color:var(--muted);margin-left:6px;letter-spacing:0}
-.plate{display:inline-flex;align-items:stretch;height:19px;border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,.55);background:#fff;color:#111;flex:0 0 auto}
+.plate{display:inline-flex;align-self:center;align-items:stretch;height:19px;border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,.55);background:#fff;color:#111;flex:0 0 auto}
 .plate b{display:grid;place-items:center;width:11px;background:#003399;color:#fff;font-size:7.5px;font-weight:700;padding-top:5px}
 .plate span{display:grid;place-items:center;padding:0 5px;font-size:12px;font-weight:700;letter-spacing:.6px;font-variant-numeric:tabular-nums}
 .status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;margin-top:2px;min-width:0;cursor:pointer;width:fit-content;max-width:100%}
@@ -104,7 +104,8 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- Contenido ---------- */
-main{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
+/* Espacio al final para que lo último (p. ej. «Mostrar más») quede por encima de la barra de pestañas y del botón + */
+#main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 @media (pointer:coarse){
   html,body{height:100%;overflow:hidden}
   header{position:fixed;left:0;right:0;top:0}
@@ -125,7 +126,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
 .search .i{color:var(--muted);width:17px;height:17px}
 .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:16px;height:100%}
 .search input::-webkit-search-cancel-button{opacity:.5}
-.filters{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .chip{position:relative;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:16px;background:var(--card);font-size:14px;font-weight:500;white-space:nowrap;max-width:46vw}
 .chip span{overflow:hidden;text-overflow:ellipsis}
 .chip .i{width:13px;height:13px;color:var(--muted)}
@@ -208,8 +209,6 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
 
 /* Deslizar tarjeta (táctil) */
 .sw{position:relative;border-radius:16px}
-/* Rendimiento: solo se calculan y pintan las tarjetas visibles (la de carga en curso no, para no recortar su resplandor) */
-.sw:not(.swrun){content-visibility:auto;contain-intrinsic-size:auto 118px}
 .sw .sbtn{position:absolute;top:0;bottom:0;width:88px;border-radius:16px;color:#fff;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;visibility:hidden}
 .sw .sbtn .i{width:20px;height:20px}
 .sw .sdel{right:0;background:var(--red)}
@@ -295,7 +294,7 @@ details.fold>summary .t small{display:block;font-size:12.5px;color:var(--muted);
 details.fold>summary .chev{transform:rotate(-90deg)}
 details.fold[open]>summary{border-radius:14px 14px 0 0;border-bottom:.5px solid var(--sep)}
 details.fold[open]>summary .chev{transform:rotate(0)}
-details.fold>.body{background:var(--card);border-radius:0 0 14px 14px;padding:4px 0 2px}
+details.fold>.body{background:var(--card);border-radius:0 0 14px 14px;padding:4px 0 2px;overflow:hidden}
 details.fold>.body .group{margin:0;border-radius:0}
 details.fold>.body>.desc{font-size:13px;color:var(--muted);line-height:1.45;padding:10px 16px 6px;margin:0}
 details.fold>.body>.pad{padding:8px 16px 14px}
@@ -433,6 +432,20 @@ body.kb .dock{display:none}
   .bat .run{transform:none;opacity:.5}
 }
 .spin1{animation:spin 1s linear infinite}
+
+/* 0.0.2 */
+.dockin{position:relative;display:flex;pointer-events:none}
+.dockin .add{position:absolute;right:-2px;bottom:calc(100% + 12px);margin:0}
+.add.off{width:56px;opacity:0;transform:scale(.4);pointer-events:none}
+.row.tall{padding-top:9px;padding-bottom:9px;min-height:64px}
+.row.tall>label{line-height:1.3}
+.row.tall .sub{margin-top:2px}
+.newread{margin:6px 16px 14px;padding:10px 0 12px;border:.5px solid var(--sep);border-radius:14px;background:var(--card2);border-top-color:var(--sep)}
+.newread .nrttl{text-align:center;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.2px;margin-bottom:8px}
+.newread .group{margin:0 10px;border-radius:12px}
+.newread .nrbtn{display:flex;justify-content:flex-end;padding:10px 10px 0}
+.newread .nrbtn .btn{width:auto;margin:0;padding:9px 16px;font-size:15px;border-radius:12px}
+#sohList{border-bottom:.5px solid var(--sep);border-radius:0}
 </style>
 </head>
 <body>
@@ -482,11 +495,11 @@ body.kb .dock{display:none}
       <div class="appicon" aria-hidden="true"><svg class="i"><use href="#i-bolt"/></svg></div>
       <div class="ttl">
         <div class="ttlrow">
-          <h1><span id="hTitle">EV</span><small id="hCap"></small></h1>
-          <span class="plate" id="hPlate" hidden title="Matrícula"><b>E</b><span id="hPlateTxt"></span></span>
+          <h1><span id="hTitle">EV</span><small id="hVer"></small></h1>
         </div>
         <div class="status" id="status" role="button" tabindex="0"><span class="dot"></span><span>—</span></div>
       </div>
+      <span class="plate" id="hPlate" hidden title="Matrícula"><b>E</b><span id="hPlateTxt"></span></span>
       <button class="iconbtn" id="btnSync" aria-label="Sincronizar con GitHub"><svg class="i"><use href="#i-sync"/></svg></button>
     </div>
   </div>
@@ -600,11 +613,13 @@ body.kb .dock{display:none}
       <div class="body">
         <p class="desc">Añade el SOH cada vez que tengas una lectura, con la fecha desde la que se aplica. Cada carga usa el SOH vigente en su fecha: un SOH nuevo solo afecta a las cargas desde esa fecha. Antes del primer registro se considera la batería nueva (100 %).</p>
         <div class="group" id="sohList"></div>
-        <div class="sec" style="margin-top:12px">Nueva lectura</div>
-        <div class="group">
-          <div class="row"><label for="sohFecha">Desde el</label><div class="datebox"><span class="dtxt"></span><input type="date" id="sohFecha"></div></div>
-          <div class="row"><label for="sohValor">SOH</label><input id="sohValor" inputmode="decimal" placeholder="Entre 50 y 100"><span class="unit">%</span></div>
-          <div class="row"><button class="rowbtn" id="sohAdd">Añadir lectura</button></div>
+        <div class="newread">
+          <div class="nrttl">Nueva lectura</div>
+          <div class="group">
+            <div class="row"><label for="sohFecha">Desde el</label><div class="datebox"><span class="dtxt"></span><input type="date" id="sohFecha"></div></div>
+            <div class="row"><label for="sohValor">SOH</label><input id="sohValor" inputmode="decimal" placeholder="Entre 50 y 100"><span class="unit">%</span></div>
+          </div>
+          <div class="nrbtn"><button class="btn primary" id="sohAdd"><svg class="i"><use href="#i-plus"/></svg>Añadir lectura</button></div>
         </div>
       </div>
     </details>
@@ -615,10 +630,10 @@ body.kb .dock{display:none}
         <p class="desc">Se aplican cuando no apuntas la lectura real del cargador: energía de la red = energía a la batería / (1 − pérdida). Con las cargas en las que apuntas los kWh reales, la app mide tu pérdida real y te sugiere ajustarla.</p>
         <div id="lossSugg"></div>
         <div class="group">
-          <div class="row"><label for="cfgLossDomestica">Doméstica<span class="sub">Schuko / CA hasta 7,4 kW</span><span class="sub" id="lossMedDomestica"></span></label><input id="cfgLossDomestica" inputmode="decimal"><span class="unit">%</span></div>
-          <div class="row"><label for="cfgLossLenta">Lenta<span class="sub">Wallbox / poste CA hasta 22 kW</span><span class="sub" id="lossMedLenta"></span></label><input id="cfgLossLenta" inputmode="decimal"><span class="unit">%</span></div>
-          <div class="row"><label for="cfgLossRapida">Rápida<span class="sub">Continua (CC) 50-150 kW</span><span class="sub" id="lossMedRapida"></span></label><input id="cfgLossRapida" inputmode="decimal"><span class="unit">%</span></div>
-          <div class="row"><label for="cfgLossUltrarrapida">Ultrarrápida<span class="sub">Alta potencia CC +150 kW</span><span class="sub" id="lossMedUltrarrapida"></span></label><input id="cfgLossUltrarrapida" inputmode="decimal"><span class="unit">%</span></div>
+          <div class="row tall"><label for="cfgLossDomestica">Doméstica<span class="sub">Schuko / CA hasta 7,4 kW</span><span class="sub" id="lossMedDomestica"></span></label><input id="cfgLossDomestica" inputmode="decimal"><span class="unit">%</span></div>
+          <div class="row tall"><label for="cfgLossLenta">Lenta<span class="sub">Wallbox / poste CA hasta 22 kW</span><span class="sub" id="lossMedLenta"></span></label><input id="cfgLossLenta" inputmode="decimal"><span class="unit">%</span></div>
+          <div class="row tall"><label for="cfgLossRapida">Rápida<span class="sub">Continua (CC) 50-150 kW</span><span class="sub" id="lossMedRapida"></span></label><input id="cfgLossRapida" inputmode="decimal"><span class="unit">%</span></div>
+          <div class="row tall"><label for="cfgLossUltrarrapida">Ultrarrápida<span class="sub">Alta potencia CC +150 kW</span><span class="sub" id="lossMedUltrarrapida"></span></label><input id="cfgLossUltrarrapida" inputmode="decimal"><span class="unit">%</span></div>
         </div>
       </div>
     </details>
@@ -636,7 +651,9 @@ body.kb .dock{display:none}
       </div>
     </details>
 
-    <div class="secttl">Sincronización con GitHub <span class="tag" id="ghTag" style="background:var(--fill);color:var(--muted)"></span></div>
+    <details class="fold">
+      <summary><span class="ic" style="background:#1c1c1e"><svg class="i"><use href="#i-cloud"/></svg></span><span class="t">Sincronización con GitHub<small id="ghTag"></small></span><svg class="i chev"><use href="#i-chev"/></svg></summary>
+      <div class="body">
     <div class="group">
       <div class="row"><label for="ghOwner">Usuario</label><input id="ghOwner" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="usuario de GitHub"></div>
       <div class="row"><label for="ghRepo">Repositorio</label><input id="ghRepo" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="recargas"></div>
@@ -647,10 +664,12 @@ body.kb .dock{display:none}
       <div class="row"><label for="ghToken">Token</label><input id="ghToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></div>
       <div class="row"><label for="ghAutoSync">Sincronización automática<span class="sub">Al abrir la app y al guardar</span></label><label class="switch"><input type="checkbox" id="ghAutoSync"><span></span></label></div>
     </div>
-    <p class="hint">El token solo se guarda en este dispositivo.</p>
-    <div class="btns2"><button class="btn" id="btnPush" style="background:var(--fill)"><svg class="i"><use href="#i-up"/></svg><span>Forzar subida</span></button><button class="btn primary" id="btnPull"><svg class="i"><use href="#i-down"/></svg><span>Forzar descarga</span></button></div>
+    <p class="desc" style="padding-top:2px">El token solo se guarda en este dispositivo.</p>
+    <div class="pad"><div class="btns2"><button class="btn" id="btnPush" style="background:var(--fill)"><svg class="i"><use href="#i-up"/></svg><span>Forzar subida</span></button><button class="btn primary" id="btnPull"><svg class="i"><use href="#i-down"/></svg><span>Forzar descarga</span></button></div>
     <button class="btn blue" id="btnDiag" style="margin-top:10px"><svg class="i"><use href="#i-pulse"/></svg>Diagnosticar conexión</button>
-    <div class="diag" id="diag" hidden></div>
+    <div class="diag" id="diag" hidden></div></div>
+      </div>
+    </details>
 
     <div class="secttl">Archivo Excel</div>
     <div class="group">
@@ -662,6 +681,7 @@ body.kb .dock{display:none}
 </main></div>
 
 <nav class="dock" id="dock">
+  <div class="dockin">
   <div class="tabs glass" id="tabs">
     <span class="pill" id="pill"></span>
     <button class="tab on" data-tab="cargas"><svg class="i"><use href="#i-bolt"/></svg>Cargas</button>
@@ -671,6 +691,7 @@ body.kb .dock{display:none}
     <button class="tab" data-tab="configuracion"><svg class="i"><use href="#i-gear"/></svg>Ajustes</button>
   </div>
   <button class="add" id="btnAdd" aria-label="Nueva carga"><svg class="i"><use href="#i-plus"/></svg></button>
+  </div>
 </nav>
 
 <div class="overlay" id="overlay"></div>
@@ -702,15 +723,6 @@ body.kb .dock{display:none}
   <p class="hint">Si la carga aún no ha terminado, deja vacías la hora de finalización y la batería final: quedará «en curso» y no contará en las estadísticas hasta que la completes.</p>
   <div class="group">
     <div class="row"><label for="cRed">kWh reales del cargador<span class="sub">Lectura del cargador (opcional)</span></label><input id="cRed" inputmode="decimal" placeholder="Opcional" autocomplete="off"><span class="unit">kWh</span></div>
-  </div>
-  <div class="sec">Otros datos de la carga</div>
-  <div class="group">
-    <div class="row"><span class="lbl">Cargado a batería</span><span class="val" id="pBat">—</span></div>
-    <div class="row"><span class="lbl">Energía de la red</span><span class="val" id="pRed">—</span></div>
-    <div class="row"><span class="lbl">Coste total</span><span class="val" id="pCoste">—</span></div>
-    <div class="row"><span class="lbl">Duración / potencia</span><span class="val" id="pDur">—</span></div>
-    <div class="row"><span class="lbl">Recorrido</span><span class="val" id="pDist">—</span></div>
-    <div class="row"><span class="lbl">Consumo</span><span class="val" id="pCons">—</span></div>
   </div>
   <button class="btn danger" id="delC" hidden>Eliminar carga</button>
 </section>
@@ -748,7 +760,7 @@ body.kb .dock{display:none}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '0.0.1';
+const APP_VERSION = '0.0.2';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2686,7 +2698,7 @@ function updateHeaderInfo() {
   const cfg = state.config;
   $('hTitle').textContent = (cfg.modelo || '').trim() || 'EV';
   const cap = Number(cfg.capacidadBateria) || 0;
-  $('hCap').textContent = cap > 0 ? `${fmtNum(cap, 1)} kWh` : '';
+  $('hVer').textContent = `v${APP_VERSION}`;
   const mat = String(cfg.matricula || '').trim().toUpperCase();
   if (mat) {
     const m = mat.replace(/[\s-]+/g, '').match(/^(\d{4})([A-Z]{3})$/);
@@ -3234,7 +3246,6 @@ $('cUbiSel').addEventListener('change', () => {
   const sel = $('cUbiSel');
   if (sel.value === '__otra__') { $('cUbi').value = ''; $('cUbiRow').hidden = false; $('cUbi').focus(); }
   else { $('cUbi').value = sel.value; $('cUbiRow').hidden = true; }
-  updateCargaPreview();
 });
 
 function openCargaModal(editId = null) {
@@ -3264,47 +3275,13 @@ function openCargaModal(editId = null) {
   }
   $('delC').hidden = editId === null;
   syncDates($('sheetC'));
-  updateCargaPreview();
   if (swipeOpen) closeSwipe(swipeOpen, false);
   showSheet($('sheetC'));
 }
-['cFecha', 'cOdo', 'cTipo', 'cPrecio', 'cHIni', 'cBIni', 'cHFin', 'cBFin', 'cRed', 'cUbi'].forEach(id => $(id).addEventListener('input', updateCargaPreview));
 ['cOdo', 'cBIni', 'cBFin'].forEach(id => $(id).addEventListener('input', onlyInt));
 ['cPrecio', 'cRed', 'gPrecio'].forEach(id => $(id).addEventListener('input', onlyDecimal));
 $('gOdo').addEventListener('input', onlyInt);
-$('cUseCalc').onclick = () => { $('cPrecio').value = toField(Number(getCalculadoraAverage().toFixed(5))); updateCargaPreview(); };
-
-function updateCargaPreview() {
-  const fecha = $('cFecha').value || null;
-  const cap = getCapacityForDate(fecha);
-  const tipo = $('cTipo').value;
-  const precio = numVal('cPrecio') || 0;
-  const batIni = Number($('cBIni').value) || 0;
-  const batFinRaw = $('cBFin').value, batFin = Number(batFinRaw) || 0;
-  const hIni = $('cHIni').value, hFin = $('cHFin').value;
-  const enCurso = batFinRaw === '' || hFin === '';
-  const odo = Number($('cOdo').value) || 0;
-  const manRed = numVal('cRed');
-  const pct = batFin - batIni, eBat = (pct / 100) * cap, loss = getLossForType(tipo);
-  const eRed = manRed > 0 ? manRed : (eBat / (1 - loss));
-  const dur = calcDurationHours(hIni, hFin), pot = dur > 0 ? eRed / dur : 0;
-  const editId = editingCarga ? editingCarga.id : null;
-  const cand = { fecha: fecha || '9999-12-31', odo, horaInicio: hIni, id: editId !== null ? editId : Number.MAX_SAFE_INTEGER };
-  const prevs = getCalcAndStats()[0].filter(c => c.id !== editId && !c.enCurso && compareCargaOrden(c, cand) < 0);
-  const prev = prevs.length ? prevs[prevs.length - 1] : null;
-  const manDist = editingCarga ? editingCarga.distanciaManual : null, manUsada = editingCarga ? editingCarga.batUsadaManual : null;
-  const dist = (manDist !== null && manDist !== undefined && manDist !== '') ? Number(manDist) : (prev && odo > 0 ? odo - prev.odo : null);
-  const usada = (manUsada !== null && manUsada !== undefined && manUsada !== '') ? Number(manUsada) : (prev ? prev.batFinal - batIni : null);
-  const cons = (dist && dist > 0 && usada && usada > 0) ? (((usada / 100) * cap) / (dist / 100)) : null;
-  const set = (id, v) => { $(id).textContent = v; };
-  if (enCurso) { set('pBat', 'En curso'); ['pRed', 'pCoste', 'pDur', 'pDist', 'pCons'].forEach(id => set(id, '—')); return; }
-  set('pBat', `${pct >= 0 ? '+' : ''}${pct}% (${fmtNum(eBat, 2)} kWh)`);
-  set('pRed', `${fmtNum(eRed, 2)} kWh`);
-  set('pCoste', fmtEur(eRed * precio));
-  set('pDur', `${fmtHoursToHM(dur)} / ${fmtNum(pot, 2)} kW`);
-  set('pDist', dist !== null && dist >= 0 ? `${fmtInt(dist)} km` : '—');
-  set('pCons', cons !== null ? `${fmtNum(cons, 2)} kWh/100 km` : '—');
-}
+$('cUseCalc').onclick = () => { $('cPrecio').value = toField(Number(getCalculadoraAverage().toFixed(5))); };
 
 $('saveC').onclick = () => {
   const fecha = $('cFecha').value, odoRaw = $('cOdo').value.trim(), ubic = $('cUbi').value.trim();
@@ -3588,7 +3565,6 @@ $('calcApply').onclick = () => {
   openCargaModal();
   $('cTipo').value = 'Doméstica'; fillUbiSelect('Casa');
   $('cPrecio').value = toField(avg);
-  updateCargaPreview();
   showToast(`Precio medio (${fmtNum(avg, 5)} €/kWh) aplicado a la nueva carga`, 'success', 'carga');
 };
 
