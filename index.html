@@ -611,6 +611,10 @@ html[data-theme="dark"] body :is(.btn.primary,.btn.danger,.btn.blue,.add,.chip.o
 @media (hover:hover) and (pointer:fine){ html:not([data-theme="light"]) body :is(.btn.primary,.btn.danger,.btn.blue,.add,.chip.on,.sbtn):not(:disabled):not(:active):hover{background-image:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1))!important} }
 html:not([data-theme="light"]) body :is(.btn.primary,.btn.danger,.btn.blue,.add,.chip.on,.sbtn):not(:disabled):active{background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2))!important}
 }
+
+/* Rayo a la izquierda del título */
+header .hbolt{width:19px;height:31px;flex:0 0 auto;fill:var(--text);stroke:var(--text);stroke-width:.6;margin:0 0 0 6px}
+header .hbolt+.ttl{padding-left:2px}
 </style>
 </head>
 <body>
@@ -657,6 +661,7 @@ html:not([data-theme="light"]) body :is(.btn.primary,.btn.danger,.btn.blue,.add,
 <header>
   <div class="wrap">
     <div class="top">
+      <svg class="hbolt" viewBox="0 0 21 34" aria-hidden="true"><path d="M13.6 1 2 18.6h8L7.4 33 19.2 13.3h-8L13.6 1z" stroke-linejoin="round"/></svg>
       <div class="ttl">
         <div class="ttlrow">
           <h1><span id="hTitle">EV</span><small id="hVer"></small></h1>
@@ -920,7 +925,7 @@ html:not([data-theme="light"]) body :is(.btn.primary,.btn.danger,.btn.blue,.add,
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.7';
+const APP_VERSION = '1.0.9';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
