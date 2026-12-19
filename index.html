@@ -547,7 +547,7 @@ html .btn.primary,html .btn.danger,html .btn.blue,html .add,html .chip.on{box-sh
 .seg button.on{box-shadow:var(--gNsh)!important;background:var(--gN)!important}
 /* Al pulsar: se hunde un poco, como en iOS */
 :is(.btn,.more,.toggle,.abtn,.chip,.iconbtn,.rowdel,.add,.link,.tb,.td):active{transform:scale(.96)}
-.btn,.more,.toggle,.abtn,.chip,.iconbtn,.rowdel,.link,.tb,.td{transition:transform .25s var(--ease),background .2s}
+.btn,.more,.toggle,.abtn,.chip,.iconbtn,.rowdel,.link,.tb,.td{transition:transform .25s var(--ease)}
 /* Barra de pestañas con borde, bisel y selector con relieve */
 :root:not([data-theme="dark"]) .tabs.glass{box-shadow:0 0 0 .5px rgba(0,0,0,.14),inset 0 1.5px 0 rgba(255,255,255,1),inset 0 -1.5px 3px rgba(0,0,0,.04),0 8px 26px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06)}
 :root[data-theme="dark"] .tabs.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1.5px 3px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.7)}
@@ -598,6 +598,19 @@ header .ttl{padding-left:8px}
 .sfoot{display:flex;gap:10px;margin-top:16px}
 .sfoot .btn{flex:1 1 0;margin:0}
 .sfoot .btn[hidden]{display:none}
+/* Botón redondo de cerrar (X) en las hojas y Guardar con texto blanco */
+.sheethead .sclose{margin-left:auto;width:40px;height:40px}
+.sheethead .sclose .i{width:19px;height:19px;stroke-width:2.4}
+.sheethead{min-height:46px}
+.sfoot .btn.primary{color:#fff}
+
+/* Modo oscuro: los botones de color se oscurecen (cursor encima y al pulsar) en vez de aclararse */
+@media (hover:hover) and (pointer:fine){ html[data-theme="dark"] body :is(.btn.primary,.btn.danger,.btn.blue,.add,.chip.on,.sbtn):not(:disabled):not(:active):hover{background-image:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1))!important} }
+html[data-theme="dark"] body :is(.btn.primary,.btn.danger,.btn.blue,.add,.chip.on,.sbtn):not(:disabled):active{background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2))!important}
+@media (prefers-color-scheme: dark){
+@media (hover:hover) and (pointer:fine){ html:not([data-theme="light"]) body :is(.btn.primary,.btn.danger,.btn.blue,.add,.chip.on,.sbtn):not(:disabled):not(:active):hover{background-image:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1))!important} }
+html:not([data-theme="light"]) body :is(.btn.primary,.btn.danger,.btn.blue,.add,.chip.on,.sbtn):not(:disabled):active{background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2))!important}
+}
 </style>
 </head>
 <body>
@@ -846,7 +859,7 @@ header .ttl{padding-left:8px}
 <!-- Hoja: carga -->
 <section class="sheet" id="sheetC" role="dialog" aria-modal="true" aria-labelledby="ttlC">
   <div class="grab"></div>
-  <div class="sheethead"><h2 id="ttlC">Nueva carga</h2><button class="link" data-close>Cancelar</button></div>
+  <div class="sheethead"><h2 id="ttlC">Nueva carga</h2><button class="iconbtn sclose" data-close aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="group">
     <div class="row"><label for="cFecha">Fecha</label><div class="datebox"><span class="dtxt"></span><input type="date" id="cFecha"></div></div>
     <div class="row"><label for="cOdo">ODO</label><input id="cOdo" inputmode="numeric" autocomplete="off"><span class="unit">km</span></div>
@@ -877,7 +890,7 @@ header .ttl{padding-left:8px}
 <!-- Hoja: gasto -->
 <section class="sheet" id="sheetG" role="dialog" aria-modal="true" aria-labelledby="ttlG">
   <div class="grab"></div>
-  <div class="sheethead"><h2 id="ttlG">Nuevo gasto</h2><button class="link" data-close>Cancelar</button></div>
+  <div class="sheethead"><h2 id="ttlG">Nuevo gasto</h2><button class="iconbtn sclose" data-close aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="group">
     <div class="row"><label for="gFecha">Fecha</label><div class="datebox"><span class="dtxt"></span><input type="date" id="gFecha"></div></div>
     <div class="row"><label for="gOdo">ODO</label><input id="gOdo" inputmode="numeric" autocomplete="off"><span class="unit">km</span></div>
@@ -907,7 +920,7 @@ header .ttl{padding-left:8px}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.7';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
