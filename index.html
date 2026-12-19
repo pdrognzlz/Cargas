@@ -84,8 +84,6 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
   -webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
   padding-top:env(safe-area-inset-top);border-bottom:.5px solid var(--sep)}
 .top{display:flex;align-items:center;gap:10px;padding:10px 0 9px}
-.appicon{width:38px;height:38px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#10b981,#0891b2)}
-.appicon .i{width:20px;height:20px;fill:#fff;stroke:none}
 .ttl{flex:1;min-width:0}
 .ttlrow{display:flex;align-items:center;gap:8px;min-width:0}
 .top h1{font-size:21px;font-weight:700;margin:0;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -102,7 +100,6 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 
 /* ---------- Contenido ---------- */
 /* Espacio al final para que lo último (p. ej. «Mostrar más») quede por encima de la barra de pestañas y del botón + */
-#main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* Móvil: se desplaza la página entera (no una caja interior), así al tocar la barra de estado (hora, batería…)
    el contenido vuelve arriba, como en las apps nativas de iOS */
 @media (pointer:coarse){
@@ -426,8 +423,6 @@ body.kb .dock{display:none}
 
 /* Dock y ajustes */
 .dockin{position:relative;display:flex;pointer-events:none}
-.dockin .add{position:absolute;right:-22px;bottom:calc(100% + 12px);margin:0}
-.add.off{width:56px;opacity:0;transform:scale(.4);pointer-events:none}
 .row.tall{padding-top:9px;padding-bottom:9px;min-height:64px}
 .row.tall>label{line-height:1.3}
 .row.tall .sub{margin-top:2px}
@@ -588,6 +583,12 @@ html body :is(.btn:not(.primary):not(.danger):not(.blue),.more,.toggle,.abtn,.ch
 /* Horas a la derecha bajo el precio, y menos aire junto al selector de vista */
 .r2 .rt .i{width:12px;height:12px;vertical-align:-1px;margin-right:4px}
 .count{margin:8px 0 7px 4px}
+
+/* Botón + en la cabecera, a la derecha de sincronizar */
+header .add{width:36px;height:36px;margin-left:10px}
+header .add .i{width:19px;height:19px;stroke-width:2.6}
+header .add.off{width:0;margin-left:0;opacity:0;transform:scale(.4);pointer-events:none}
+#main{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
 </style>
 </head>
 <body>
@@ -634,7 +635,6 @@ html body :is(.btn:not(.primary):not(.danger):not(.blue),.more,.toggle,.abtn,.ch
 <header>
   <div class="wrap">
     <div class="top">
-      <div class="appicon" aria-hidden="true"><svg class="i"><use href="#i-bolt"/></svg></div>
       <div class="ttl">
         <div class="ttlrow">
           <h1><span id="hTitle">EV</span><small id="hVer"></small></h1>
@@ -642,6 +642,7 @@ html body :is(.btn:not(.primary):not(.danger):not(.blue),.more,.toggle,.abtn,.ch
         <div class="status" id="status" role="button" tabindex="0"><span class="dot"></span><span>—</span></div>
       </div>
       <button class="iconbtn" id="btnSync" aria-label="Sincronizar con GitHub"><svg class="i"><use href="#i-sync"/></svg></button>
+      <button class="add" id="btnAdd" aria-label="Nueva carga"><svg class="i"><use href="#i-plus"/></svg></button>
     </div>
   </div>
 </header>
@@ -828,7 +829,6 @@ html body :is(.btn:not(.primary):not(.danger):not(.blue),.more,.toggle,.abtn,.ch
     <button class="tab" data-tab="calculadora"><svg class="i"><use href="#i-calc"/></svg>Calculadora</button>
     <button class="tab" data-tab="configuracion"><svg class="i"><use href="#i-gear"/></svg>Ajustes</button>
   </div>
-  <button class="add" id="btnAdd" aria-label="Nueva carga"><svg class="i"><use href="#i-plus"/></svg></button>
   </div>
 </nav>
 
@@ -898,7 +898,7 @@ html body :is(.btn:not(.primary):not(.danger):not(.blue),.more,.toggle,.abtn,.ch
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
