@@ -949,7 +949,7 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.1.9';
+const APP_VERSION = '1.0.0';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -3255,7 +3255,7 @@ $('moreG').onclick = () => {
 let _qRaf = 0;
 const rerender = tab => { dirty.add(tab); if (_qRaf) cancelAnimationFrame(_qRaf); _qRaf = requestAnimationFrame(() => { _qRaf = 0; renderTabIfDirty(tab); }); };
 ['qCargas', 'fTipo', 'fUbi', 'fOrdC'].forEach(id => $(id).addEventListener(id[0] === 'q' ? 'input' : 'change', () => rerender('cargas')));
-// Botón de borrar del buscador (como en iOS): aparece al escribir, borra y oculta el teclado
+// Botón de borrar del buscador (como en iOS): aparece al escribir y borra el texto sin cerrar el teclado
 document.querySelectorAll('.sclr').forEach(b => {
   const inp = $(b.dataset.for);
   const sync = () => { b.hidden = !inp.value; };
@@ -3264,7 +3264,7 @@ document.querySelectorAll('.sclr').forEach(b => {
   b.addEventListener('click', () => {
     inp.value = '';
     inp.dispatchEvent(new Event('input', { bubbles: true }));
-    inp.blur();
+    inp.focus(); // borra el texto y deja el teclado abierto para seguir escribiendo
   });
 });
 ['qGastos', 'fCat', 'fCom', 'fOrdG'].forEach(id => $(id).addEventListener(id[0] === 'q' ? 'input' : 'change', () => rerender('gastos')));
