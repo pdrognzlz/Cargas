@@ -22,7 +22,7 @@ if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)
 <style>
 :root{
   color-scheme:light dark;
-  --bg:#e9e9ee; --card:#fff; --card2:#f4f4f6; --text:#000; --muted:#6e6e73; --sep:rgba(60,60,67,.16); --fill:rgba(120,120,128,.14);
+  --bg:#e9e9ee; --card:#fff; --card2:#f4f4f6; --text:#000; --muted:#6e6e73; --sep:rgba(60,60,67,.24); --fill:rgba(120,120,128,.14);
   --green:#1f9d48; --red:#e5352b; --orange:#ff9500; --accent:#30b350; --accentTxt:#fff;
   --blue:#0a90d4; --blueBorder:#0279b5; --blueTxt:#0a7fc0;
   --iconBg:#e5e5ea; --iconBorder:rgba(0,0,0,.12);
@@ -39,7 +39,7 @@ if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)
 :root[data-theme="dark"]{color-scheme:dark}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --text:#fff; --muted:#8e8e93; --sep:rgba(255,255,255,.12); --fill:rgba(120,120,128,.24);
+    --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --text:#fff; --muted:#8e8e93; --sep:rgba(255,255,255,.18); --fill:rgba(120,120,128,.24);
     --green:#30d158; --red:#ff453a; --orange:#ff9f0a; --accent:#30d158; --accentTxt:#000;
     --blue:#0284c7; --blueBorder:#0369a1; --blueTxt:#3aa8e8;
     --iconBg:#000; --iconBorder:rgba(255,255,255,.16);
@@ -52,7 +52,7 @@ if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)
   }
 }
 :root[data-theme="dark"]{
-  --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --text:#fff; --muted:#8e8e93; --sep:rgba(255,255,255,.12); --fill:rgba(120,120,128,.24);
+  --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --text:#fff; --muted:#8e8e93; --sep:rgba(255,255,255,.18); --fill:rgba(120,120,128,.24);
   --green:#30d158; --red:#ff453a; --orange:#ff9f0a; --accent:#30d158; --accentTxt:#000;
   --blue:#0284c7; --blueBorder:#0369a1; --blueTxt:#3aa8e8;
   --iconBg:#000; --iconBorder:rgba(255,255,255,.16);
@@ -462,7 +462,6 @@ body.kb .dock{display:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tile,:root:not([data-theme="light"]) .abtn{background:#000}}
 
 /* Buscador y filtros dentro de una tarjeta */
-.sbox .filters{margin-top:12px}
 .chip .i{width:11px;height:11px}
 :root[data-theme="dark"] .chip:not(.on){background:#000}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip:not(.on){background:#000}}
@@ -582,7 +581,7 @@ html body :is(.btn:not(.primary):not(.danger):not(.blue),.more,.toggle,.abtn,.ch
 .count{margin:8px 0 7px 4px}
 
 /* Botón + en la cabecera, a la derecha de sincronizar */
-header .add{width:42px;height:42px;margin-left:10px}
+header .add{width:42px;height:42px;margin-left:6px}
 header .add .i{width:22px;height:22px;stroke-width:2.6}
 header .add.off{width:0;margin-left:0;opacity:0;transform:scale(.4);pointer-events:none}
 #main{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
@@ -618,11 +617,20 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 .search .i{color:var(--text);width:20px;height:20px;stroke-width:2.3}
 .search input{font-size:17px}
 .search input::placeholder{color:var(--muted);opacity:1}
+
+/* Botón de filtros dentro del buscador y filtros plegables */
+.fbtn{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin-right:-10px;position:relative;color:var(--muted);transition:color .2s,background-color .2s}
+.fbtn .i{width:19px;height:19px;stroke-width:2.3;color:inherit!important}
+.fbtn.on{color:var(--accent)}
+.fbtn.fact::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.sclr+.fbtn,.sclr:not([hidden])+.fbtn{margin-left:2px}
+.sbox .filters{max-height:60px;padding:3px 0;margin-top:9px;overflow:hidden;transition:max-height .32s var(--ease),margin-top .32s var(--ease),opacity .22s,padding .32s var(--ease)}
+.sbox.fclosed .filters{max-height:0;margin-top:0;padding:0;opacity:0;visibility:hidden;transition:max-height .28s var(--ease),margin-top .28s var(--ease),opacity .15s,padding .28s var(--ease),visibility 0s .28s}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2 5.5 14H12l-1.5 8L19 10h-6.5L14 2z"/></symbol>
   <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-4M13 17V8M18 17v-7"/></symbol>
   <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h.01M12 18h.01"/></symbol>
@@ -638,6 +646,7 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2.5"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6"/></symbol>
   <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
@@ -681,8 +690,8 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 
   <!-- ============ CARGAS ============ -->
   <section class="tab-sec" id="tab-cargas">
-    <div class="sbox">
-    <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qCargas" placeholder="Buscar por ubicación, fecha, ODO…" enterkeyhint="search" autocomplete="off"><button type="button" class="sclr" data-for="qCargas" aria-label="Borrar búsqueda" tabindex="-1" hidden><svg viewBox="0 0 16 16"><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6"/></svg></button></label>
+    <div class="sbox fclosed">
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qCargas" placeholder="Buscar por ubicación, fecha, ODO…" enterkeyhint="search" autocomplete="off"><button type="button" class="sclr" data-for="qCargas" aria-label="Borrar búsqueda" tabindex="-1" hidden><svg viewBox="0 0 16 16"><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6"/></svg></button><button type="button" class="fbtn" aria-label="Mostrar filtros" aria-expanded="false"><svg class="i"><use href="#i-filter"/></svg></button></label>
     <div class="filters">
       <label class="chip" id="chipTipo"><span>Tipo</span><svg class="i"><use href="#i-chev"/></svg>
         <select id="fTipo" aria-label="Tipo de carga"><option value="TODOS">Todos los tipos</option><option>Doméstica</option><option>Lenta</option><option>Rápida</option><option>Ultrarrápida</option></select></label>
@@ -702,8 +711,8 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 
   <!-- ============ GASTOS ============ -->
   <section class="tab-sec" id="tab-gastos" hidden>
-    <div class="sbox">
-    <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qGastos" placeholder="Buscar por categoría, comercio, notas…" enterkeyhint="search" autocomplete="off"><button type="button" class="sclr" data-for="qGastos" aria-label="Borrar búsqueda" tabindex="-1" hidden><svg viewBox="0 0 16 16"><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6"/></svg></button></label>
+    <div class="sbox fclosed">
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="qGastos" placeholder="Buscar por categoría, comercio, notas…" enterkeyhint="search" autocomplete="off"><button type="button" class="sclr" data-for="qGastos" aria-label="Borrar búsqueda" tabindex="-1" hidden><svg viewBox="0 0 16 16"><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6"/></svg></button><button type="button" class="fbtn" aria-label="Mostrar filtros" aria-expanded="false"><svg class="i"><use href="#i-filter"/></svg></button></label>
     <div class="filters">
       <label class="chip" id="chipCat"><span>Categoría</span><svg class="i"><use href="#i-chev"/></svg>
         <select id="fCat" aria-label="Categoría"><option value="TODAS">Todas las categorías</option></select></label>
@@ -928,7 +937,7 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.3';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -3044,7 +3053,26 @@ function setChip(chipId, sel, defVal, defLabel, shortMap) {
   const isDef = sel.value === defVal;
   chip.querySelector('span').textContent = isDef ? defLabel : (shortMap && shortMap[sel.value]) || (opt ? opt.textContent : defLabel);
   chip.classList.toggle('on', !isDef && !shortMap);
+  updFbtn(chip.closest('.sbox'));
 }
+// Botón de filtros dentro del buscador: muestra/oculta los filtros (ocultos por defecto)
+function updFbtn(box) {
+  if (!box) return;
+  const b = box.querySelector('.fbtn'), open = !box.classList.contains('fclosed');
+  b.classList.toggle('on', open);
+  b.classList.toggle('fact', !open && !!box.querySelector('.chip.on'));
+  b.setAttribute('aria-expanded', open);
+  b.setAttribute('aria-label', open ? 'Ocultar filtros' : 'Mostrar filtros');
+}
+document.querySelectorAll('.fbtn').forEach(b => {
+  b.addEventListener('pointerdown', e => e.preventDefault());
+  b.addEventListener('click', e => {
+    e.preventDefault();
+    const box = b.closest('.sbox');
+    box.classList.toggle('fclosed');
+    updFbtn(box);
+  });
+});
 
 function cargaCardHtml(c) {
   if (c.enCurso) return cargaRunHtml(c);
