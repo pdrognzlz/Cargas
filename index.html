@@ -634,6 +634,11 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.btn.primary,.sfoot .btn.primary,.add:not(.gas),.chip.on){color:#000}}
 .ubic.tipo .n{display:flex;align-items:center;gap:6px;flex-wrap:wrap} .ubic.tipo .track{height:6px}
 .srow.rec small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;font-weight:400}
+/* Récords: segunda línea en cursiva. Desglose por tipo: columnas alineadas entre filas */
+.srow.rec small{font-style:italic}
+.ubic.tipo .g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.05fr) minmax(0,1.05fr) max-content;gap:6px}
+.ubic.tipo .g>div:last-child{text-align:right}
+@media (max-width:400px){.ubic.tipo{padding:9px 9px}.ubic.tipo .g b{font-size:11px;letter-spacing:-.2px}.ubic.tipo .g span{font-size:10px}.ubic.tipo .g{gap:3px;grid-template-columns:minmax(0,1.2fr) minmax(0,.95fr) minmax(0,1.15fr) max-content}}
 </style>
 </head>
 <body>
@@ -945,7 +950,7 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.1.7';
+const APP_VERSION = '1.1.8';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
