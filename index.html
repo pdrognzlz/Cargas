@@ -632,6 +632,8 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 /* Modo oscuro: texto e iconos negros en todos los botones verdes */
 :root[data-theme="dark"] :is(.btn.primary,.sfoot .btn.primary,.add:not(.gas),.chip.on){color:#000}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.btn.primary,.sfoot .btn.primary,.add:not(.gas),.chip.on){color:#000}}
+.ubic.tipo .n{display:flex;align-items:center;gap:6px;flex-wrap:wrap} .ubic.tipo .track{height:6px}
+.srow.rec small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;font-weight:400}
 </style>
 </head>
 <body>
@@ -943,7 +945,7 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.1.6';
+const APP_VERSION = '1.1.7';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -3610,49 +3612,11 @@ function renderEstadisticas(calcAll, stats) {
   $('cmpTxt').innerHTML = `En <b>${fmtInt(stats.distanciaTotal)} km</b> habrías gastado ${fmtEur(stats.gastoEquivCombustion)} en poner ${combustible} a tu ${esc((comb.nombre || '').trim() || 'coche de combustión')} frente a solo ${fmtEur(stats.gastoTotalCargas)} en electricidad.`;
 
   let html = '';
-  // Reparto por tipo
-  const tipos = ['Doméstica', 'Lenta', 'Rápida', 'Ultrarrápida'];
-  const tiposHtml = tipos.map(t => {
-    const arr = calc.filter(c => c.tipo === t);
-    const kwh = arr.reduce((a, c) => a + (c.energiaCargador || 0), 0), coste = arr.reduce((a, c) => a + (c.costeTotal || 0), 0);
-    const pct = stats.totalRed > 0 ? kwh / stats.totalRed * 100 : 0;
-    return barRow(t, `(${arr.length})`, `${fmtNum(kwh, 1)} kWh (${fmtNum(pct, 1)} %) · ${fmtEur(coste)}`, Math.max(pct, arr.length ? 2 : 0), TIPO_COLOR[t]);
-  }).join('');
-  html += block('', 'plug', 'var(--green)', 'Reparto por tipo de carga', `<p class="desc">Energía tomada de la red y dinero gastado en cada tipo de carga, con el número de cargas entre paréntesis y su porcentaje sobre el total de energía.</p><div class="bars">${tiposHtml}</div>`);
-
   const pctStr = n => stats.N > 0 ? `${n} (${fmtNum(n / stats.N * 100, 2)} %)` : '0 (0 %)';
-  const blocks = [
-    ['gauge', '#5e5ce6', 'Autonomía', [['Consumo medio', `${fmtNum(stats.consumoMedio, 2)} kWh/100 km`, 1], ['Autonomía media con 100 %', `${fmtNum(stats.autonomiaMedia, 0)} km`], ['Distancia total recorrida', `${fmtInt(stats.distanciaTotal)} km`]]],
-    ['bolt', '#32ade6', 'Energía', [['Total cargado a la batería', `${fmtNum(stats.totalBateria, 2)} kWh`], ['Total suministrado por la red', `${fmtNum(stats.totalRed, 2)} kWh`, 1], ['Potencia media de carga', `${fmtNum(stats.potenciaMedia, 2)} kW`], ['Pérdida media al cargar', `${fmtNum(stats.perdidaMediaPct, 2)} %`], ['Carga mínima a la batería', `${fmtNum(stats.minCargaBat, 2)} kWh`], ['Carga máxima a la batería', `${fmtNum(stats.maxCargaBat, 2)} kWh`]]],
-    ['plug', 'var(--green)', 'Uso y frecuencia', [['Cargas gratuitas', pctStr(stats.cargasGratis)], ['Cargas de pago', pctStr(stats.cargasPagadas)], ['Número total de cargas', fmtInt(stats.N), 1], ['Media mensual', `${fmtNum(stats.mediaMensualCargas, 1)} cargas/mes`], ['Frecuencia media', `Cada ${fmtNum(stats.frecuenciaDias, 1)} días`], ['Tiempo total cargando', `${fmtHoursToDaysHM(stats.tiempoTotalHoras)} (${fmtNum(stats.tiempoTotalHoras, 1)} h)`], ['Cargas al 100 %', pctStr(stats.cargasAl100)], ['Ciclos de carga consumidos', `${fmtNum(stats.ciclosConsumidos, 2)} ciclos`]]],
-    ['euro', '#ff9f0a', 'Costes de carga', [['Gasto cada 100 km (todas)', `${fmtNum(stats.gastoCada100, 2)} €/100 km`], ['Gasto cada 100 km (solo de pago)', `${fmtNum(stats.eur100SoloPago, 2)} €/100 km`], ['Carga más cara', stats.cargaMasCara ? `${fmtEur(stats.cargaMasCara.costeTotal)} (${stats.cargaMasCara.ubicacion})` : '—'], ['Carga más barata (de pago)', stats.cargaMasBarataPago ? `${fmtEur(stats.cargaMasBarataPago.costeTotal)} (${stats.cargaMasBarataPago.ubicacion})` : '—'], ['Gasto total en cargas', fmtEur(stats.gastoTotalCargas), 1], ['Gasto medio mensual', `${fmtEur(stats.gastoMensualCargas)}/mes`]]],
-    ['house', '#30b0a8', 'Costes de cargas en casa', [['Gasto en casa cada 100 km', `${fmtNum(stats.gastoCasa100, 2)} €/100 km`], ['Gasto total de cargas en casa', fmtEur(stats.gastoTotalCasa), 1], ['Gasto en casa los últimos 30 días', fmtEur(stats.gastoCasa30d)]]],
-    ['tag', '#af52de', 'Precios (€/kWh)', [['Precio medio real', `${fmtNum(stats.precioMedioReal, 4)} €/kWh`, 1], ['Porcentaje de cargas gratuitas', `${fmtNum(stats.pctGratis, 2)} %`], ['Precio mínimo pagado', `${fmtNum(stats.minPrecioPago, 4)} €/kWh`], ['Precio máximo pagado', `${fmtNum(stats.maxPrecioPago, 4)} €/kWh`], ['Ahorro frente al precio máximo', fmtEur(stats.ahorroVsMaxPrecio)]]],
-    ['wrench', 'var(--red)', 'Otros gastos', [['Seguros', fmtEur(stats.otrosGastos.seguros)], ['Accesorios', fmtEur(stats.otrosGastos.accesorios)], ['Mantenimientos', fmtEur(stats.otrosGastos.mantenimientos)], ['Reparaciones', fmtEur(stats.otrosGastos.reparaciones)], ['Neumáticos', fmtEur(stats.otrosGastos.neumaticos)], ['Impuestos / multas', fmtEur(stats.otrosGastos.impuestosMultas)], ['Baterías', fmtEur(stats.otrosGastos.baterias)], ['ITV', fmtEur(stats.otrosGastos.itv)], ['Revisiones oficiales', fmtEur(stats.otrosGastos.revisiones)], ['Total otros gastos', fmtEur(stats.otrosGastos.totalOtros), 1]]]
-  ];
-  html += '<div class="grid2">' + blocks.map((b, i) => block(`blk-${i + 1}`, b[0], b[1], b[2], srows(b[3]), i === 6 ? 'span2' : '')).join('');
+  const hoyISO = todayLocalISO(), DAY = 86400000;
+  const daysAgo = f => (new Date(hoyISO + 'T00:00:00') - new Date(f + 'T00:00:00')) / DAY;
 
-  // Coste total por km
-  const dist = stats.distanciaTotal || 0, gC = stats.gastoTotalCargas || 0;
-  const gO = state.gastos.reduce((a, g) => a + (Number(g.precio) || 0), 0), gT = gC + gO;
-  const fechas = calc.map(c => c.fecha).concat(state.gastos.map(g => g.fecha)).filter(f => /^\d{4}-\d{2}-\d{2}$/.test(f || '')).sort();
-  const meses = fechas.length ? Math.max(1, (new Date(todayLocalISO() + 'T00:00:00') - new Date(fechas[0] + 'T00:00:00')) / 86400000 / 30.4375) : 0;
-  html += block('', 'road', 'var(--green)', 'Coste total por kilómetro', srows([
-    ['Gasto en cargas', fmtEur(gC)], ['Otros gastos (pestaña Gastos)', fmtEur(gO)], ['Coste total', fmtEur(gT)], ['Distancia recorrida', `${fmtInt(dist)} km`],
-    ['Coste total cada 100 km', dist > 0 ? fmtEur(gT / dist * 100) : '—', 1], ['Coste total por km', dist > 0 ? `${fmtNum(gT / dist, 3)} €/km` : '—'], ['Coste total medio mensual', meses > 0 ? `${fmtEur(gT / meses)}/mes` : '—']
-  ]) + `<p class="note">Incluye todas las cargas (en casa y en cargadores públicos) y todos los gastos de la pestaña Gastos. No incluye el precio de compra del vehículo, la financiación ni la depreciación. La media mensual se calcula desde el primer registro hasta hoy.</p>`);
-
-  // CO2 evitado
-  const cb = getCombustible(), l100 = Number(comb.litros100) || 0;
-  const co2Ev = (stats.totalRed || 0) * CO2_KG_KWH_RED, co2C = dist * l100 / 100 * (CO2_KG_LITRO[cb] || 2.30), evit = co2C - co2Ev;
-  const kg = v => Math.abs(v) >= 1000 ? `${fmtNum(v / 1000, 2)} t` : `${fmtNum(v, 0)} kg`;
-  html += block('', 'leaf', '#34c759', 'CO₂ evitado', srows([
-    ['Electricidad tomada de la red', `${fmtNum(stats.totalRed || 0, 1)} kWh`], ['CO₂ del coche eléctrico', kg(co2Ev)], [`CO₂ del ${comb.nombre || 'coche de referencia'} (${cb.toLowerCase()})`, kg(co2C)],
-    ['CO₂ evitado', co2C > 0 ? `${kg(evit)} (${fmtNum(evit / co2C * 100, 0)} %)` : '—', 1], ['CO₂ evitado cada 100 km', dist > 0 ? `${fmtNum(evit / dist * 100, 1)} kg` : '—']
-  ]) + `<p class="note">Cálculo aproximado con ${fmtNum(CO2_KG_KWH_RED, 3)} kg de CO₂ por kWh de la red eléctrica de Canarias (incluye renovables) y ${fmtNum(CO2_KG_LITRO[cb] || 2.30, 2)} kg por litro de ${cb.toLowerCase()}, con el consumo del coche de referencia (${fmtNum(l100, 1)} L/100 km). Las cargas gratuitas también cuentan.</p>`);
-  html += '</div>';
-
-  // Evolución del consumo por mes
+  // ===== 1. EVOLUCIÓN (gráficas mensuales arriba) =====
   const porMes = {};
   calc.forEach(c => {
     if (!(c.consumo > 0) || !(c.distancia > 0) || !Number.isFinite(c.consumo)) return;
@@ -3663,19 +3627,93 @@ function renderEstadisticas(calcAll, stats) {
   const mk = Object.keys(porMes).sort(), cm = k => porMes[k].kwh / porMes[k].km * 100, maxC = Math.max(1, ...mk.map(cm));
   const fMes = ym => { const [y, m] = ym.split('-'); const v = cm(ym); return barRow(`${MESES[(+m || 1) - 1]} ${y}`, `(${fmtInt(porMes[ym].km)} km)`, `${fmtNum(v, 2)} kWh/100 km`, Math.round(v / maxC * 100), '#32ade6'); };
   const rec = mk.slice(-6).reverse(), ant = mk.slice(0, Math.max(0, mk.length - 6)).reverse();
-  html += block('', 'trend', '#32ade6', 'Evolución del consumo por mes', `<p class="desc">Consumo medio de cada mes en kWh/100 km según los km recorridos ese mes (entre paréntesis). Sirve para ver cómo cambia con la estación, el aire acondicionado o las rutas. Media general: ${fmtNum(stats.consumoMedio || 0, 2)} kWh/100 km.</p>`
+  html += block('', 'trend', '#32ade6', 'Evolución del consumo por mes', `<p class="desc">Consumo medio de cada mes en kWh/100 km según los km recorridos ese mes (entre paréntesis). Media general: ${fmtNum(stats.consumoMedio || 0, 2)} kWh/100 km.</p>`
     + (mk.length ? `<div class="bars">${rec.map(fMes).join('')}</div>` + (ant.length ? collapsible('cons', olderConsumoOpen, ant.length, 'Ocultar meses anteriores', `Ver meses anteriores (${ant.length})`, ant.map(fMes).join(''), '#32ade6') : '') : '<p class="note">Sin datos</p>'));
 
-  // Energía y gasto mensual
   const monthly = {};
   calc.forEach(c => { const ym = (c.fecha || '').slice(0, 7); if (!ym) return; const o = monthly[ym] || (monthly[ym] = { kwh: 0, coste: 0, n: 0 }); o.kwh += c.energiaCargador || 0; o.coste += c.costeTotal || 0; o.n++; });
   const mm = Object.keys(monthly).sort(), maxK = Math.max(1, ...mm.map(k => monthly[k].kwh));
   const fM = ym => { const [y, m] = ym.split('-'), it = monthly[ym]; return barRow(`${MESES[(+m || 1) - 1]} ${y}`, `(${it.n} ${it.n === 1 ? 'carga' : 'cargas'})`, `${fmtNum(it.kwh, 1)} kWh · ${fmtEur(it.coste)}`, Math.round(it.kwh / maxK * 100), 'var(--green)'); };
   const rM = mm.slice(-6).reverse(), aM = mm.slice(0, Math.max(0, mm.length - 6)).reverse();
-  html += block('', 'chart', 'var(--green)', 'Energía y gasto mensual en cargas', `<p class="desc">Energía tomada de la red y dinero gastado en cargas cada mes. La barra compara la energía de cada mes con la del mes de mayor consumo.</p>`
+  html += block('', 'chart', 'var(--green)', 'Energía y gasto mensual en cargas', `<p class="desc">Energía tomada de la red y dinero gastado en cargas cada mes.</p>`
     + (mm.length ? `<div class="bars">${rM.map(fM).join('')}</div>` + (aM.length ? collapsible('mes', olderMonthsOpen, aM.length, 'Ocultar meses anteriores', `Ver meses anteriores (${aM.length})`, aM.map(fM).join(''), 'var(--green)') : '') : '<p class="note">Sin datos</p>'));
 
-  // Por ubicación
+  // ===== Datos nuevos =====
+  // Consumo reciente (últimos 30 días y últimos ~1000 km)
+  const conC = calc.filter(c => c.consumo > 0 && c.distancia > 0 && Number.isFinite(c.consumo) && /^\d{4}-\d{2}-\d{2}$/.test(c.fecha || ''));
+  const consDe = arr => { const km = arr.reduce((a, c) => a + c.distancia, 0); return km > 0 ? arr.reduce((a, c) => a + c.consumo * c.distancia / 100, 0) / km * 100 : null; };
+  const c30 = consDe(conC.filter(c => daysAgo(c.fecha) <= 30));
+  const ult = []; let kmAcc = 0; for (let i = conC.length - 1; i >= 0 && kmAcc < 1000; i--) { ult.push(conC[i]); kmAcc += conC[i].distancia; }
+  const c1000 = consDe(ult);
+  const vsMedia = v => { if (v === null) return '—'; const d = stats.consumoMedio > 0 ? (v - stats.consumoMedio) / stats.consumoMedio * 100 : 0; const fl = Math.abs(d) < 1 ? '=' : d > 0 ? '↑' : '↓'; return `${fmtNum(v, 2)} kWh/100 km ${fl} ${fmtNum(Math.abs(d), 0)} %`; };
+  // Km por mes y por día
+  const fCs = calc.map(c => c.fecha).filter(f => /^\d{4}-\d{2}-\d{2}$/.test(f || '')).sort();
+  const diasUso = fCs.length ? Math.max(1, daysAgo(fCs[0])) : 0;
+  const kmMes = diasUso ? (stats.distanciaTotal || 0) / (diasUso / 30.4375) : 0, kmDia = diasUso ? (stats.distanciaTotal || 0) / diasUso : 0;
+  // Hábitos de batería
+  const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+  const bIni = avg(calc.map(c => Number(c.batInicial) || 0)), bFin = avg(calc.map(c => Number(c.batFinal) || 0));
+  const bajo20 = calc.filter(c => (Number(c.batInicial) || 0) < 20).length;
+  // Previsión anual (ritmo de los últimos 90 días; si no hay, la media mensual)
+  const g90 = calc.filter(c => /^\d{4}-\d{2}-\d{2}$/.test(c.fecha || '') && daysAgo(c.fecha) <= 90).reduce((a, c) => a + (c.costeTotal || 0), 0);
+  const prevAnual = diasUso >= 90 ? g90 / 90 * 365 : (stats.gastoMensualCargas || 0) * 12;
+  // Récords
+  const maxBy = (arr, f) => arr.reduce((m, c) => (f(c) > (m ? f(m) : -Infinity) ? c : m), null);
+  const rLarga = maxBy(calc.filter(c => c.duracionHoras > 0), c => c.duracionHoras);
+  const rPot = maxBy(calc.filter(c => c.potenciaMedia > 0), c => c.potenciaMedia);
+  const rKwh = maxBy(calc, c => c.energiaCargador || 0);
+  const dnd = c => `${c.ubicacion || "Sin ubicación"}, ${fmtDateES(c.fecha)}`;
+
+  // ===== 2. BLOQUES DE DETALLE =====
+  const blocks = [
+    ['gauge', '#5e5ce6', 'Conducción y consumo', [['Consumo medio', `${fmtNum(stats.consumoMedio, 2)} kWh/100 km`, 1], ['Consumo últimos 30 días', vsMedia(c30)], ['Consumo últimos 1.000 km', vsMedia(c1000)], ['Autonomía media con 100 %', `${fmtNum(stats.autonomiaMedia, 0)} km`], ['Distancia total recorrida', `${fmtInt(stats.distanciaTotal)} km`], ['Km recorridos al mes', `${fmtInt(kmMes)} km/mes`], ['Km recorridos al día', `${fmtNum(kmDia, 1)} km/día`]]],
+    ['bolt', '#32ade6', 'Energía', [['Total cargado a la batería', `${fmtNum(stats.totalBateria, 2)} kWh`], ['Total suministrado por la red', `${fmtNum(stats.totalRed, 2)} kWh`, 1], ['Potencia media de carga', `${fmtNum(stats.potenciaMedia, 2)} kW`], ['Pérdida media al cargar', `${fmtNum(stats.perdidaMediaPct, 2)} %`], ['Carga mínima a la batería', `${fmtNum(stats.minCargaBat, 2)} kWh`], ['Carga máxima a la batería', `${fmtNum(stats.maxCargaBat, 2)} kWh`]]],
+    ['plug', 'var(--green)', 'Uso y frecuencia', [['Cargas gratuitas', pctStr(stats.cargasGratis)], ['Cargas de pago', pctStr(stats.cargasPagadas)], ['Media mensual', `${fmtNum(stats.mediaMensualCargas, 1)} cargas/mes`, 1], ['Frecuencia media', `Cada ${fmtNum(stats.frecuenciaDias, 1)} días`], ['Tiempo total cargando', `${fmtHoursToDaysHM(stats.tiempoTotalHoras)} (${fmtNum(stats.tiempoTotalHoras, 1)} h)`]]],
+    ['euro', '#ff9f0a', 'Costes de carga', [['Gasto total en cargas', fmtEur(stats.gastoTotalCargas), 1], ['Gasto medio mensual', `${fmtEur(stats.gastoMensualCargas)}/mes`], ['Previsión próximos 12 meses', fmtEur(prevAnual)], ['Gasto cada 100 km (todas)', `${fmtNum(stats.gastoCada100, 2)} €/100 km`], ['Gasto cada 100 km (solo de pago)', `${fmtNum(stats.eur100SoloPago, 2)} €/100 km`]]],
+    ['battery', '#30b0a8', 'Hábitos de batería', [['Batería media al empezar', `${fmtNum(bIni, 0)} %`], ['Batería media al terminar', `${fmtNum(bFin, 0)} %`], ['Cargas empezadas por debajo del 20 %', pctStr(bajo20)], ['Cargas al 100 %', pctStr(stats.cargasAl100)], ['Ciclos de carga consumidos', `${fmtNum(stats.ciclosConsumidos, 2)} ciclos`, 1]]],
+    ['tag', '#af52de', 'Precios (€/kWh)', [['Precio medio real', `${fmtNum(stats.precioMedioReal, 4)} €/kWh`, 1], ['Precio mínimo pagado', `${fmtNum(stats.minPrecioPago, 4)} €/kWh`], ['Precio máximo pagado', `${fmtNum(stats.maxPrecioPago, 4)} €/kWh`], ['Ahorro frente al precio máximo', fmtEur(stats.ahorroVsMaxPrecio)]]]
+  ];
+  const blk = (b, i) => block(`blk-${i + 1}`, b[0], b[1], b[2], srows(b[3]));
+  html += '<div class="grid2">' + blocks.slice(0, 4).map(blk).join('');
+  // Costes de cargas en casa
+  html += block('', 'house', '#30b0a8', 'Costes de cargas en casa', srows([['Gasto en casa cada 100 km', `${fmtNum(stats.gastoCasa100, 2)} €/100 km`], ['Gasto total de cargas en casa', fmtEur(stats.gastoTotalCasa), 1], ['Gasto en casa los últimos 30 días', fmtEur(stats.gastoCasa30d)]]));
+  // Coste total por kilómetro
+  const dist = stats.distanciaTotal || 0, gC = stats.gastoTotalCargas || 0;
+  const gO = state.gastos.reduce((a, g) => a + (Number(g.precio) || 0), 0), gT = gC + gO;
+  const fechas = calc.map(c => c.fecha).concat(state.gastos.map(g => g.fecha)).filter(f => /^\d{4}-\d{2}-\d{2}$/.test(f || '')).sort();
+  const meses = fechas.length ? Math.max(1, (new Date(hoyISO + 'T00:00:00') - new Date(fechas[0] + 'T00:00:00')) / DAY / 30.4375) : 0;
+  html += block('', 'road', 'var(--green)', 'Coste total por kilómetro', srows([
+    ['Gasto en cargas', fmtEur(gC)], ['Otros gastos (pestaña Gastos)', fmtEur(gO)], ['Coste total', fmtEur(gT)], ['Distancia recorrida', `${fmtInt(dist)} km`],
+    ['Coste total cada 100 km', dist > 0 ? fmtEur(gT / dist * 100) : '—', 1], ['Coste total por km', dist > 0 ? `${fmtNum(gT / dist, 3)} €/km` : '—'], ['Coste total medio mensual', meses > 0 ? `${fmtEur(gT / meses)}/mes` : '—']
+  ]) + `<p class="note">Incluye todas las cargas y todos los gastos de la pestaña Gastos. No incluye el precio de compra, la financiación ni la depreciación.</p>`);
+  html += blocks.slice(4).map((b, i) => blk(b, i + 4)).join('');
+
+  // Récords
+  const recRow = (l, c, v) => `<div class="srow rec"><span>${esc(l)}${c ? `<small>${esc(c.ubicacion || 'Sin ubicación')} · ${fmtDateES(c.fecha)}</small>` : ''}</span><b>${c ? esc(v) : '—'}</b></div>`;
+  html += block('', 'trend', '#ff9f0a', 'Récords',
+    recRow('Carga más larga', rLarga, rLarga ? fmtHoursToHM(rLarga.duracionHoras) : '') +
+    recRow('Mayor potencia media', rPot, rPot ? `${fmtNum(rPot.potenciaMedia, 1)} kW` : '') +
+    recRow('Más energía en una carga', rKwh, rKwh ? `${fmtNum(rKwh.energiaCargador, 1)} kWh` : '') +
+    recRow('Carga más cara', stats.cargaMasCara, stats.cargaMasCara ? fmtEur(stats.cargaMasCara.costeTotal) : '') +
+    recRow('Carga más barata (de pago)', stats.cargaMasBarataPago, stats.cargaMasBarataPago ? fmtEur(stats.cargaMasBarataPago.costeTotal) : ''));
+
+  // ===== 3. DESGLOSE POR TIPO DE CARGA (sustituye a "Reparto por tipo" y "Costes de cargas en casa") =====
+  const tipos = ['Doméstica', 'Lenta', 'Rápida', 'Ultrarrápida'];
+  const cellT = (l, v) => `<div><span>${l}</span><b>${v}</b></div>`;
+  const tiposHtml = tipos.map(t => {
+    const arr = calc.filter(c => c.tipo === t);
+    const kwh = arr.reduce((a, c) => a + (c.energiaCargador || 0), 0), kb = arr.reduce((a, c) => a + (c.energiaBateria || 0), 0), coste = arr.reduce((a, c) => a + (c.costeTotal || 0), 0);
+    const pct = stats.totalRed > 0 ? kwh / stats.totalRed * 100 : 0;
+    const perd = kwh > 0 ? (kwh - kb) / kwh * 100 : 0;
+    return `<div class="ubic tipo"><div class="n"><span class="badge" style="--c:${TIPO_COLOR[t]}">${t}</span> <small>(${arr.length} ${arr.length === 1 ? 'carga' : 'cargas'} · ${fmtNum(pct, 1)} % de la energía)</small></div><div class="track" style="--c:${TIPO_COLOR[t]};margin:7px 0 2px"><i style="width:${Math.max(pct, arr.length ? 2 : 0)}%"></i></div><div class="g">${cellT('Energía red', `${fmtNum(kwh, 1)} kWh`)}${cellT('Gasto', coste > 0 ? fmtEur(coste) : (arr.length ? 'Gratis' : '—'))}${cellT('Precio medio', coste > 0 && kwh > 0 ? `${fmtNum(coste / kwh, 3)} €/kWh` : (arr.length ? 'Gratis' : '—'))}${cellT('Pérdida media', arr.length ? `${fmtNum(perd, 1)} %` : '—')}</div></div>`;
+  }).join('');
+  html += block('', 'plug', 'var(--green)', 'Desglose por tipo de carga', `<p class="desc">Cuánto cargas, cuánto gastas, a qué precio y cuánto pierdes en cada tipo de carga.</p>${tiposHtml}`, 'span2');
+
+  // ===== 4. DINERO DEL VEHÍCULO =====
+  html += block('', 'wrench', 'var(--red)', 'Otros gastos', srows([['Seguros', fmtEur(stats.otrosGastos.seguros)], ['Accesorios', fmtEur(stats.otrosGastos.accesorios)], ['Mantenimientos', fmtEur(stats.otrosGastos.mantenimientos)], ['Reparaciones', fmtEur(stats.otrosGastos.reparaciones)], ['Neumáticos', fmtEur(stats.otrosGastos.neumaticos)], ['Impuestos / multas', fmtEur(stats.otrosGastos.impuestosMultas)], ['Baterías', fmtEur(stats.otrosGastos.baterias)], ['ITV', fmtEur(stats.otrosGastos.itv)], ['Revisiones oficiales', fmtEur(stats.otrosGastos.revisiones)], ['Total otros gastos', fmtEur(stats.otrosGastos.totalOtros), 1]]));
+  html += '</div>';
+
+  // ===== 5. CONSULTA: ubicaciones y CO2 =====
   const pu = {};
   calc.forEach(c => {
     const u = (c.ubicacion || '').trim() || 'Sin ubicación';
@@ -3687,8 +3725,16 @@ function renderEstadisticas(calcAll, stats) {
   const cell = (l, v) => `<div><span>${l}</span><b>${v}</b></div>`;
   const fU = ([u, o]) => `<div class="ubic"><div class="n"><span class="neg">${esc(u)}</span> <small>(${o.n} ${o.n === 1 ? 'carga' : 'cargas'})</small></div><div class="g">${cell('Energía red', `${fmtNum(o.kwh, 1)} kWh`)}${cell('Gasto', o.gasto > 0 ? fmtEur(o.gasto) : 'Gratis')}${cell('Precio medio', o.gasto > 0 && o.kwh > 0 ? `${fmtNum(o.gasto / o.kwh, 3)} €/kWh` : 'Gratis')}${cell('Potencia media', o.h > 0 ? `${fmtNum(o.kwhD / o.h, 2)} kW` : '—')}</div></div>`;
   const uR = ul.slice(5);
-  html += block('', 'pin', 'var(--red)', 'Estadísticas por ubicación', `<p class="desc">Resumen de cada sitio donde cargas, de más a menos cargas: energía de la red, gasto, precio medio por kWh y potencia media real.</p>`
+  html += block('', 'pin', 'var(--red)', 'Estadísticas por ubicación', `<p class="desc">Resumen de cada sitio donde cargas, de más a menos cargas.</p>`
     + (ul.length ? ul.slice(0, 5).map(fU).join('') + (uR.length ? `<div class="collapse${moreUbicOpen ? ' on' : ''}" data-col="ubi"><div>${uR.map(fU).join('')}</div></div><button class="toggle${moreUbicOpen ? ' on' : ''}" style="color:var(--red)" data-tog="ubi" data-lo="Ocultar ubicaciones" data-lc="Ver el resto de ubicaciones (${uR.length})">${ic('chev')}<span>${moreUbicOpen ? 'Ocultar ubicaciones' : `Ver el resto de ubicaciones (${uR.length})`}</span></button>` : '') : '<p class="note">Sin datos</p>'));
+
+  const cb = getCombustible(), l100 = Number(comb.litros100) || 0;
+  const co2Ev = (stats.totalRed || 0) * CO2_KG_KWH_RED, co2C = dist * l100 / 100 * (CO2_KG_LITRO[cb] || 2.30), evit = co2C - co2Ev;
+  const kg = v => Math.abs(v) >= 1000 ? `${fmtNum(v / 1000, 2)} t` : `${fmtNum(v, 0)} kg`;
+  html += block('', 'leaf', '#34c759', 'CO₂ evitado', srows([
+    ['Electricidad tomada de la red', `${fmtNum(stats.totalRed || 0, 1)} kWh`], ['CO₂ del coche eléctrico', kg(co2Ev)], [`CO₂ del ${comb.nombre || 'coche de referencia'} (${cb.toLowerCase()})`, kg(co2C)],
+    ['CO₂ evitado', co2C > 0 ? `${kg(evit)} (${fmtNum(evit / co2C * 100, 0)} %)` : '—', 1], ['CO₂ evitado cada 100 km', dist > 0 ? `${fmtNum(evit / dist * 100, 1)} kg` : '—']
+  ]) + `<p class="note">Cálculo aproximado con ${fmtNum(CO2_KG_KWH_RED, 3)} kg de CO₂ por kWh de la red eléctrica de Canarias y ${fmtNum(CO2_KG_LITRO[cb] || 2.30, 2)} kg por litro de ${cb.toLowerCase()}.</p>`);
   $('statsAll').innerHTML = html;
 }
 $('statsAll').addEventListener('click', e => {
