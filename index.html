@@ -629,6 +629,9 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 /* Modo oscuro: halo blanco en el 100 % para que se lea mejor */
 :root[data-theme="dark"] .full{text-shadow:0 0 6px rgba(255,255,255,.45)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .full{text-shadow:0 0 6px rgba(255,255,255,.45)}}
+/* Modo oscuro: texto e iconos negros en todos los botones verdes */
+:root[data-theme="dark"] :is(.btn.primary,.sfoot .btn.primary,.add:not(.gas),.chip.on){color:#000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.btn.primary,.sfoot .btn.primary,.add:not(.gas),.chip.on){color:#000}}
 </style>
 </head>
 <body>
@@ -755,7 +758,7 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
       <div class="k">Precio medio resultante</div>
       <div class="v" id="calcAvg">0,00000 €/kWh</div>
       <div class="muted" style="font-size:13px" id="calcCnt"></div>
-      <div class="btns2"><button class="btn" id="calcCopy"><svg class="i"><use href="#i-copy"/></svg><span>Copiar precio</span></button><button class="btn primary" id="calcApply"><svg class="i"><use href="#i-bolt"/></svg>Aplicar a nueva carga</button></div>
+      <div class="btns2"><button class="btn" id="calcCopy"><svg class="i"><use href="#i-copy"/></svg><span>Copiar precio</span></button><button class="btn primary" id="calcApply"><svg class="i"><use href="#i-bolt"/></svg>Aplicar a carga</button></div>
     </div>
     <div class="secttl" style="font-weight:700"><svg class="i"><use href="#i-calc"/></svg>Precios por hora</div>
     <div class="group" id="calcRows"></div>
@@ -940,7 +943,7 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.1.4';
+const APP_VERSION = '1.1.6';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
