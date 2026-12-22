@@ -736,6 +736,16 @@ header .add{transition:width .35s var(--ease),margin .35s var(--ease),opacity .2
   header::before{bottom:-30px;background:linear-gradient(var(--bg) 0%,var(--bg) 58%,color-mix(in srgb,var(--bg) 70%,transparent) 78%,transparent);
     -webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
 }
+/* Importe de las cargas de pago y de los gastos en rojo oscuro */
+:is(#tab-cargas,#tab-gastos) .price:not(.free):not(.running){color:#b3261e}
+:root[data-theme="dark"] :is(#tab-cargas,#tab-gastos) .price:not(.free):not(.running){color:#e5534b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(#tab-cargas,#tab-gastos) .price:not(.free):not(.running){color:#e5534b}}
+
+/* Rojo oscuro de importes también en estadísticas */
+:root{--priceRed:#b3261e}
+:root[data-theme="dark"]{--priceRed:#e5534b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--priceRed:#e5534b}}
+.srow b.hl.red{color:var(--priceRed)}
 </style>
 </head>
 <body>
@@ -1047,7 +1057,7 @@ header .add{transition:width .35s var(--ease),margin .35s var(--ease),opacity .2
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.5';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -3686,7 +3696,7 @@ $('delG').onclick = () => { if (editingGasto && confirmDeleteGasto(editingGasto.
 // =========================================================================
 let olderMonthsOpen = false, olderConsumoOpen = false, moreUbicOpen = false;
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-const srows = rows => rows.map(([l, v, hl]) => `<div class="srow"><span>${esc(l)}</span><b${hl ? ' class="hl"' : ''}>${esc(String(v))}</b></div>`).join('');
+const srows = rows => rows.map(([l, v, hl]) => `<div class="srow"><span>${esc(l)}</span><b${hl ? ` class="hl${hl === 'red' ? ' red' : ''}"` : ''}>${esc(String(v))}</b></div>`).join('');
 const block = (id, icon, color, title, inner, extraCls = '') => `<div class="${extraCls}"${id ? ` id="${id}"` : ''} style="--c:${color};scroll-margin-top:calc(var(--headH,64px) + 8px)"><div class="secttl"><svg class="i" style="color:${color}"><use href="#i-${icon}"/></svg>${title}</div><div class="statcard">${inner}</div></div>`;
 const barRow = (label, sub, right, pct, color) => `<div class="barrow"><div class="t"><span>${label} <small>${sub}</small></span><b>${right}</b></div><div class="track" style="--c:${color}"><i style="width:${pct}%"></i></div></div>`;
 function collapsible(key, open, count, labelOpen, labelClosed, inner, color) {
@@ -3775,7 +3785,7 @@ function renderEstadisticas(calcAll, stats) {
     ['gauge', '#5e5ce6', 'Conducción y consumo', [['Consumo medio', `${fmtNum(stats.consumoMedio, 2)} kWh/100 km`, 1], ['Consumo últimos 30 días', vsMedia(c30)], ['Consumo últimos 1.000 km', vsMedia(c1000)], ['Autonomía media con 100 %', `${fmtNum(stats.autonomiaMedia, 0)} km`], ['Distancia total recorrida', `${fmtInt(stats.distanciaTotal)} km`], ['Km recorridos al mes', `${fmtInt(kmMes)} km/mes`], ['Km recorridos al día', `${fmtNum(kmDia, 1)} km/día`]]],
     ['bolt', '#32ade6', 'Energía', [['Total cargado a la batería', `${fmtNum(stats.totalBateria, 2)} kWh`], ['Total suministrado por la red', `${fmtNum(stats.totalRed, 2)} kWh`, 1], ['Potencia media de carga', `${fmtNum(stats.potenciaMedia, 2)} kW`], ['Pérdida media al cargar', `${fmtNum(stats.perdidaMediaPct, 2)} %`], ['Carga mínima a la batería', `${fmtNum(stats.minCargaBat, 2)} kWh`], ['Carga máxima a la batería', `${fmtNum(stats.maxCargaBat, 2)} kWh`]]],
     ['plug', 'var(--green)', 'Uso y frecuencia', [['Cargas gratuitas', pctStr(stats.cargasGratis)], ['Cargas de pago', pctStr(stats.cargasPagadas)], ['Media mensual', `${fmtNum(stats.mediaMensualCargas, 1)} cargas/mes`, 1], ['Frecuencia media', `Cada ${fmtNum(stats.frecuenciaDias, 1)} días`], ['Tiempo total cargando', `${fmtHoursToDaysHM(stats.tiempoTotalHoras)} (${fmtNum(stats.tiempoTotalHoras, 1)} h)`]]],
-    ['euro', '#ff9f0a', 'Costes de carga', [['Gasto total en cargas', fmtEur(stats.gastoTotalCargas), 1], ['Gasto medio mensual', `${fmtEur(stats.gastoMensualCargas)}/mes`], ['Previsión próximos 12 meses', fmtEur(prevAnual)], ['Gasto cada 100 km (todas)', `${fmtNum(stats.gastoCada100, 2)} €/100 km`], ['Gasto cada 100 km (solo de pago)', `${fmtNum(stats.eur100SoloPago, 2)} €/100 km`]]],
+    ['euro', 'var(--priceRed)', 'Costes de carga', [['Gasto total en cargas', fmtEur(stats.gastoTotalCargas), 'red'], ['Gasto medio mensual', `${fmtEur(stats.gastoMensualCargas)}/mes`], ['Previsión próximos 12 meses', fmtEur(prevAnual)], ['Gasto cada 100 km (todas)', `${fmtNum(stats.gastoCada100, 2)} €/100 km`], ['Gasto cada 100 km (solo de pago)', `${fmtNum(stats.eur100SoloPago, 2)} €/100 km`]]],
     ['battery', '#30b0a8', 'Hábitos de batería', [['Batería media al empezar', `${fmtNum(bIni, 0)} %`], ['Batería media al terminar', `${fmtNum(bFin, 0)} %`], ['Cargas empezadas por debajo del 20 %', pctStr(bajo20)], ['Cargas al 100 %', pctStr(stats.cargasAl100)], ['Ciclos de carga consumidos', `${fmtNum(stats.ciclosConsumidos, 2)} ciclos`, 1]]],
     ['tag', '#af52de', 'Precios (€/kWh)', [['Precio medio real', `${fmtNum(stats.precioMedioReal, 4)} €/kWh`, 1], ['Precio mínimo pagado', `${fmtNum(stats.minPrecioPago, 4)} €/kWh`], ['Precio máximo pagado', `${fmtNum(stats.maxPrecioPago, 4)} €/kWh`], ['Ahorro frente al precio máximo', fmtEur(stats.ahorroVsMaxPrecio)]]]
   ];
@@ -3783,15 +3793,6 @@ function renderEstadisticas(calcAll, stats) {
   html += '<div class="grid2">' + blocks.slice(0, 4).map(blk).join('');
   // Costes de cargas en casa
   html += block('', 'house', '#30b0a8', 'Costes de cargas en casa', srows([['Gasto en casa cada 100 km', `${fmtNum(stats.gastoCasa100, 2)} €/100 km`], ['Gasto total de cargas en casa', fmtEur(stats.gastoTotalCasa), 1], ['Gasto en casa los últimos 30 días', fmtEur(stats.gastoCasa30d)]]));
-  // Coste total por kilómetro
-  const dist = stats.distanciaTotal || 0, gC = stats.gastoTotalCargas || 0;
-  const gO = state.gastos.reduce((a, g) => a + (Number(g.precio) || 0), 0), gT = gC + gO;
-  const fechas = calc.map(c => c.fecha).concat(state.gastos.map(g => g.fecha)).filter(f => /^\d{4}-\d{2}-\d{2}$/.test(f || '')).sort();
-  const meses = fechas.length ? Math.max(1, (new Date(hoyISO + 'T00:00:00') - new Date(fechas[0] + 'T00:00:00')) / DAY / 30.4375) : 0;
-  html += block('', 'road', 'var(--green)', 'Coste total por kilómetro', srows([
-    ['Gasto en cargas', fmtEur(gC)], ['Otros gastos (pestaña Gastos)', fmtEur(gO)], ['Coste total', fmtEur(gT)], ['Distancia recorrida', `${fmtInt(dist)} km`],
-    ['Coste total cada 100 km', dist > 0 ? fmtEur(gT / dist * 100) : '—', 1], ['Coste total por km', dist > 0 ? `${fmtNum(gT / dist, 3)} €/km` : '—'], ['Coste total medio mensual', meses > 0 ? `${fmtEur(gT / meses)}/mes` : '—']
-  ]) + `<p class="note">Incluye todas las cargas y todos los gastos de la pestaña Gastos. No incluye el precio de compra, la financiación ni la depreciación.</p>`);
   html += blocks.slice(4).map((b, i) => blk(b, i + 4)).join('');
 
   // Récords
@@ -3817,6 +3818,15 @@ function renderEstadisticas(calcAll, stats) {
 
   // ===== 4. DINERO DEL VEHÍCULO =====
   html += block('', 'wrench', 'var(--red)', 'Otros gastos', srows([['Seguros', fmtEur(stats.otrosGastos.seguros)], ['Accesorios', fmtEur(stats.otrosGastos.accesorios)], ['Mantenimientos', fmtEur(stats.otrosGastos.mantenimientos)], ['Reparaciones', fmtEur(stats.otrosGastos.reparaciones)], ['Neumáticos', fmtEur(stats.otrosGastos.neumaticos)], ['Impuestos / multas', fmtEur(stats.otrosGastos.impuestosMultas)], ['Baterías', fmtEur(stats.otrosGastos.baterias)], ['ITV', fmtEur(stats.otrosGastos.itv)], ['Revisiones oficiales', fmtEur(stats.otrosGastos.revisiones)], ['Total otros gastos', fmtEur(stats.otrosGastos.totalOtros), 1]]));
+  // Costes totales
+  const dist = stats.distanciaTotal || 0, gC = stats.gastoTotalCargas || 0;
+  const gO = state.gastos.reduce((a, g) => a + (Number(g.precio) || 0), 0), gT = gC + gO;
+  const fechas = calc.map(c => c.fecha).concat(state.gastos.map(g => g.fecha)).filter(f => /^\d{4}-\d{2}-\d{2}$/.test(f || '')).sort();
+  const meses = fechas.length ? Math.max(1, (new Date(hoyISO + 'T00:00:00') - new Date(fechas[0] + 'T00:00:00')) / DAY / 30.4375) : 0;
+  html += block('', 'receipt', 'var(--green)', 'Costes totales', srows([
+    ['Gasto total en cargas', fmtEur(gC)], ['Otros gastos (pestaña Gastos)', fmtEur(gO)], ['Coste total', fmtEur(gT)],
+    ['Coste total cada 100 km', dist > 0 ? fmtEur(gT / dist * 100) : '—', 1], ['Coste total por km', dist > 0 ? `${fmtNum(gT / dist, 3)} €/km` : '—'], ['Coste total medio mensual', meses > 0 ? `${fmtEur(gT / meses)}/mes` : '—']
+  ]) + `<p class="note">Incluye todas las cargas y todos los gastos de la pestaña Gastos. No incluye el precio de compra, la financiación ni la depreciación.</p>`);
   html += '</div>';
 
   // ===== 5. CONSULTA: ubicaciones y CO2 =====
