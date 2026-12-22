@@ -1106,7 +1106,7 @@ html .btn.primary{color:#fff}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.8';
+const APP_VERSION = '1.0.9';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -4218,6 +4218,41 @@ window.addEventListener('DOMContentLoaded', initApp);
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker no registrado:', err)));
 }
+
+// =========================================================================
+// ACTUALIZACIÓN AUTOMÁTICA DE LA APP
+// En el iPhone/iPad la web app puede quedarse abierta en segundo plano días con la versión
+// antigua en memoria. Al volver a ella (o cada 30 min con la app abierta) se comprueba si hay
+// una versión nueva publicada y, si la hay, se recarga sola (los datos están guardados en el
+// dispositivo y lo pendiente de subir se sube al arrancar).
+// =========================================================================
+let _updChecking = false, _updLast = 0;
+async function checkAppUpdate(force) {
+  if (_updChecking || !/^https?:$/.test(location.protocol) || !navigator.onLine) return;
+  if (!force && Date.now() - _updLast < 60000) return;
+  _updChecking = true; _updLast = Date.now();
+  try {
+    const url = location.pathname + '?v=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) return;
+    const m = (await res.text()).match(/const APP_VERSION = '([^']+)'/);
+    if (!m || m[1] === APP_VERSION) return;
+    // Espera a que no haya nada a medias (ventana abierta, sincronizando o escribiendo)
+    const tryReload = () => {
+      const busy = openSheet || actionSheetOpen() || isSyncingNow ||
+        (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+      if (busy) { setTimeout(tryReload, 3000); return; }
+      try { flushPendingAutoPush(); } catch (e) {}
+      saveLocal(STORAGE_KEY, JSON.stringify(state));
+      location.reload();
+    };
+    tryReload();
+  } catch (e) { /* sin conexión o error: se reintenta más tarde */ }
+  finally { _updChecking = false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAppUpdate(false); });
+window.addEventListener('focus', () => checkAppUpdate(false));
+setInterval(() => { if (document.visibilityState === 'visible') checkAppUpdate(true); }, 30 * 60000);
 </script>
 </body>
 </html>
