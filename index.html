@@ -22,7 +22,7 @@ if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)
 <style>
 :root{
   color-scheme:light dark;
-  --bg:#e9e9ee; --card:#fff; --card2:#f4f4f6; --text:#000; --muted:#6e6e73; --sep:rgba(60,60,67,.24); --fill:rgba(120,120,128,.14);
+  --bg:#f2f2f7; --card:#fff; --card2:#f4f4f6; --text:#000; --muted:#6e6e73; --sep:rgba(60,60,67,.24); --fill:rgba(120,120,128,.14);
   --green:#1f9d48; --red:#e5352b; --orange:#ff9500; --accent:#30b350; --accentTxt:#fff;
   --blue:#0a90d4; --blueBorder:#0279b5; --blueTxt:#0a7fc0;
   --iconBg:#e5e5ea; --iconBorder:rgba(0,0,0,.12);
@@ -508,22 +508,22 @@ body.kb .dock{display:none}
    BOTONES ESTILO iOS 27 (cristal): píldora, borde fino, bisel y sombra suave
    ========================================================================= */
 :root{
-  --gN:linear-gradient(180deg,#fff 0%,#f7f7f9 100%);
-  --gNsh:inset 0 0 0 1px rgba(0,0,0,.11),inset 0 1.5px 0 rgba(255,255,255,1),inset 0 -1.5px 2px rgba(0,0,0,.045),0 4px 14px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);
-  --gCsh:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1.5px 1px rgba(255,255,255,.42),inset 0 -2px 4px rgba(0,0,0,.12),0 5px 16px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.08);
-  --gPill:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 1px rgba(0,0,0,.05);
+  --gN:rgba(118,118,128,.12);
+  --gNsh:0 0 0 transparent;
+  --gCsh:0 0 0 transparent;
+  --gPill:0 0 0 transparent;
 }
 :root[data-theme="dark"]{
-  --gN:linear-gradient(180deg,#262626 0%,#202020 100%);
-  --gNsh:inset 0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.1),0 2px 10px rgba(0,0,0,.45);
-  --gCsh:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.14),0 2px 10px rgba(0,0,0,.35);
-  --gPill:inset 0 0 0 .5px rgba(255,255,255,.04),inset 0 1px 2px rgba(0,0,0,.5);
+  --gN:rgba(118,118,128,.24);
+  --gNsh:0 0 0 transparent;
+  --gCsh:0 0 0 transparent;
+  --gPill:0 0 0 transparent;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --gN:linear-gradient(180deg,#262626 0%,#202020 100%);
-  --gNsh:inset 0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.1),0 2px 10px rgba(0,0,0,.45);
-  --gCsh:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.14),0 2px 10px rgba(0,0,0,.35);
-  --gPill:inset 0 0 0 .5px rgba(255,255,255,.04),inset 0 1px 2px rgba(0,0,0,.5);
+  --gN:rgba(118,118,128,.24);
+  --gNsh:0 0 0 transparent;
+  --gCsh:0 0 0 transparent;
+  --gPill:0 0 0 transparent;
 }}
 /* Forma de píldora */
 .btn,.more,.toggle,.abtn,.chip,.seg,.seg button,.link,.tb,.td{border-radius:999px!important}
@@ -643,6 +643,94 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
   .bat .run,.ping:before,.price.running,.dot.busy{animation:none!important}
   .sheet,.sheet.on,.asheet,.asheet.on{transition-duration:.01s!important}
 }
+
+
+/* =========================================================================
+   LIQUID GLASS (mismo estilo que la app Gastos)
+   ========================================================================= */
+:root{
+  --lg:rgba(255,255,255,.58); --lgB:rgba(255,255,255,.75); --lgHi:rgba(255,255,255,.9);
+  --lgSh:0 10px 34px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06); --lens:rgba(118,118,128,.16);
+  --spring:cubic-bezier(.3,1.5,.5,1);
+}
+:root[data-theme="dark"]{--lg:rgba(28,28,30,.55);--lgB:rgba(255,255,255,.12);--lgHi:rgba(255,255,255,.16);--lgSh:0 10px 34px rgba(0,0,0,.5);--lens:rgba(255,255,255,.14)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lg:rgba(28,28,30,.55);--lgB:rgba(255,255,255,.12);--lgHi:rgba(255,255,255,.16);--lgSh:0 10px 34px rgba(0,0,0,.5);--lens:rgba(255,255,255,.14)}}
+.lgx{background:var(--lg);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:.5px solid var(--lgB);box-shadow:var(--lgSh),inset 0 1px 0 var(--lgHi)}
+
+/* Cabecera transparente: el cristal aparece al desplazar */
+header{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
+header::before{content:"";position:absolute;inset:0 0 -14px;z-index:-1;pointer-events:none;
+  background:linear-gradient(var(--bg) 0%,color-mix(in srgb,var(--bg) 72%,transparent) 62%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+header.scrolled::before{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+/* Botones de la cabecera y cerrar ventana: cristal redondo de 44 px */
+html header .iconbtn,html .sheethead .sclose{background:var(--lg)!important;-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  border:.5px solid var(--lgB)!important;box-shadow:var(--lgSh),inset 0 1px 0 var(--lgHi)!important}
+header .iconbtn{width:44px;height:44px}
+header .iconbtn .i{width:20px;height:20px}
+/* + de cristal del color de la pestaña, con resplandor */
+html header .add{--addc:var(--accent);width:44px;height:44px;background:color-mix(in srgb,var(--addc) 88%,transparent)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:.5px solid rgba(255,255,255,.35);
+  box-shadow:0 8px 22px color-mix(in srgb,var(--addc) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.45)!important}
+html header .add.gas{--addc:var(--red)}
+header .add .i{width:24px;height:24px}
+
+/* Barra de pestañas flotante de cristal con lente */
+:root body .dock .tabs.glass{background:var(--lg);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  border:.5px solid var(--lgB)!important;box-shadow:var(--lgSh),inset 0 1px 0 var(--lgHi)!important;border-radius:34px;padding:5px}
+:root body .dock .pill{top:5px;bottom:5px;border-radius:28px;background:var(--lens)!important;box-shadow:none!important}
+:root body .dock .pill.drag{background:color-mix(in srgb,var(--lens) 100%,rgba(118,118,128,.12))!important}
+.tab{width:78px;padding:7px 0 6px;border-radius:28px;transition:transform .2s,color .2s}
+.tab .i{width:25px;height:25px;stroke-width:1.9}
+.tab:active{transform:scale(.92)}
+@media (max-width:430px){ .tab{width:72px} }
+@media (max-width:410px){ .tab{width:64px} }
+@media (max-width:370px){ .tab{width:58px} }
+@media (min-width:700px){ .tab{width:84px} }
+
+/* Tarjetas y bloques con esquinas iOS */
+.card{border-radius:24px}
+.statcard{border-radius:24px}
+.kpi{border-radius:22px}
+details.fold>summary{border-radius:22px}
+details.fold[open]>summary{border-radius:22px 22px 0 0}
+details.fold>.body{border-radius:0 0 22px 22px}
+.ubic{border-radius:16px}
+.tile{border-radius:16px}
+.comp{border-radius:24px}
+
+/* Buscador, filtros y segmentos como en Gastos */
+html .search{height:42px;padding:0 14px}
+.seg,.segic{background:var(--fill)!important;box-shadow:none!important}
+html .seg button.on{background:var(--card)!important;box-shadow:0 2px 8px rgba(0,0,0,.12)!important}
+:root[data-theme="dark"] .seg button.on{background:#636366!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button.on{background:#636366!important}}
+
+/* Botones: planos, en píldora, con muelle al pulsar */
+.btn{padding:14px;min-height:50px}
+.sfoot .btn{min-height:52px;font-size:17px}
+:is(.btn,.more,.toggle,.abtn,.chip,.iconbtn,.rowdel,.add,.link,.tb,.td,.fbtn,.sclose):active{transform:scale(.95)}
+.btn,.more,.toggle,.abtn,.chip,.iconbtn,.rowdel,.link,.tb,.td,.fbtn,.sclose{transition:transform .2s var(--spring)}
+header .add{transition:width .35s var(--ease),margin .35s var(--ease),opacity .25s,transform .2s var(--spring)}
+
+/* Ventanas: esquinas grandes, velo oscuro con desenfoque y brillo en oscuro */
+.overlay{background:rgba(0,0,0,.34);-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%)}
+:root[data-theme="dark"] .overlay{background:rgba(255,255,255,.10)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .overlay{background:rgba(255,255,255,.10)}}
+.sheet{border-radius:34px 34px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.08)}
+:root[data-theme="dark"] .sheet{border:0;box-shadow:0 -4px 50px rgba(255,255,255,.22),0 0 22px rgba(150,185,255,.16),inset 0 1px 0 rgba(255,255,255,.3)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sheet{border:0;box-shadow:0 -4px 50px rgba(255,255,255,.22),0 0 22px rgba(150,185,255,.16),inset 0 1px 0 rgba(255,255,255,.3)}}
+@media (min-width:700px){ .sheet{border-radius:34px} }
+.grab{background:rgba(118,118,128,.3);margin-top:-1px}
+.sheethead .sclose{width:40px;height:40px}
+
+/* Hoja de acciones y avisos de cristal */
+.asheet .box,.asheet .cancel{background:var(--lg);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:.5px solid var(--lgB);box-shadow:var(--lgSh),inset 0 1px 0 var(--lgHi);border-radius:22px}
+.asheet .cancel{background:var(--card)}
+.toast{background:var(--lg)!important;-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:.5px solid var(--lgB);box-shadow:var(--lgSh),inset 0 1px 0 var(--lgHi);border-radius:22px;padding:11px 18px;font-weight:600;font-size:15px;
+  transform:translate(-50%,calc(-100% - env(safe-area-inset-top) - 40px));transition:transform .45s cubic-bezier(.3,1.3,.45,1),opacity .3s,visibility 0s linear .45s}
+.toast.on{transform:translate(-50%,0);transition:transform .45s cubic-bezier(.3,1.3,.45,1),opacity .2s,visibility 0s}
 </style>
 </head>
 <body>
@@ -954,7 +1042,7 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -2925,7 +3013,7 @@ function placePill(animate) {
     { left: from.l + 'px', width: from.w + 'px' },
     { left: l + 'px', width: (r - l) + 'px', offset: .45 },
     { left: to.l + 'px', width: to.w + 'px' }
-  ], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  ], { duration: 450, easing: 'cubic-bezier(.3,1.25,.45,1)' });
 }
 
 function switchTab(name, opts = {}) {
@@ -3385,7 +3473,10 @@ function closeSwipe(sw, anim = true) {
   list.addEventListener('touchcancel', end);
 });
 document.addEventListener('touchstart', e => { if (swipeOpen && !e.target.closest('.sw')) closeSwipe(swipeOpen); }, { passive: true });
-window.addEventListener('scroll', () => { if (swipeOpen) closeSwipe(swipeOpen); }, { passive: true });
+// Cabecera: el cristal aparece al desplazar (como en iOS)
+let _hdrS = false;
+const updHdr = () => { const v = scroller().scrollTop > 6; if (v !== _hdrS) { _hdrS = v; document.querySelector('header').classList.toggle('scrolled', v); } };
+window.addEventListener('scroll', () => { if (swipeOpen) closeSwipe(swipeOpen); updHdr(); }, { passive: true });
 
 function confirmDeleteCarga(id) {
   const item = state.cargas.find(c => c.id === id);
