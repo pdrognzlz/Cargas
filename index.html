@@ -774,6 +774,12 @@ html .btn.primary{color:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.btn.primary,.sfoot .btn.primary,.add:not(.gas),.chip.on){color:#000!important}}
 /* Botones de deslizar con las mismas esquinas que las tarjetas */
 .sw,.sw .sbtn{border-radius:24px}
+
+/* Ajustes › Ubicaciones */
+.ubirow .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ubirow .val{flex:0 0 auto;font-size:13px}
+.rowdel.rowedit{color:var(--blueTxt);margin-right:-4px}
+.rowdel.rowedit .i{width:14px;height:14px;stroke-width:2.2}
 </style>
 </head>
 <body>
@@ -983,6 +989,21 @@ html .btn.primary{color:#fff}
       </div>
     </details>
 
+    <details class="fold">
+      <summary><span class="ic" style="background:var(--red)"><svg class="i"><use href="#i-pin"/></svg></span><span class="t">Ubicaciones<small id="sumUbi"></small></span><svg class="i chev"><use href="#i-chev"/></svg></summary>
+      <div class="body">
+        <p class="desc">Son los sitios que aparecen en la lista de ubicación al añadir o editar una carga. Para un sitio puntual sigue estando «Otra ubicación…».</p>
+        <div class="group" id="ubiList"></div>
+        <div class="newread">
+          <div class="nrttl">Nueva ubicación</div>
+          <div class="group">
+            <div class="row"><label for="ubiNueva">Nombre</label><input id="ubiNueva" placeholder="Ej. Lidl Los Llanos" autocomplete="off" enterkeyhint="done"></div>
+          </div>
+          <div class="nrbtn"><button class="btn primary" id="ubiAdd"><svg class="i"><use href="#i-plus"/></svg>Añadir ubicación</button></div>
+        </div>
+      </div>
+    </details>
+
     <details class="fold nodesc">
       <summary><span class="ic" style="background:#1c1c1e"><svg class="i"><use href="#i-cloud"/></svg></span><span class="t">Sincronización con GitHub<small id="ghTag"></small></span><svg class="i chev"><use href="#i-chev"/></svg></summary>
       <div class="body">
@@ -1085,7 +1106,7 @@ html .btn.primary{color:#fff}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.7';
+const APP_VERSION = '1.0.8';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -1128,6 +1149,8 @@ let _avisoVencHasta = 0;
 const CO2_KG_KWH_RED = 0.584;
 const CO2_KG_LITRO = { 'Gasolina': 2.30, 'Diésel': 2.68 };
 const UBICACIONES_PRESET = ['Casa', 'Avenida Los Indianos', 'Barco de La Virgen', 'Centrocancajos', 'San Pedro', 'Mazo', 'San Antonio'];
+// Ubicaciones fijas editables en Ajustes (si no se han tocado nunca, las de serie)
+const getUbicaciones = () => Array.isArray(state.config.ubicaciones) ? state.config.ubicaciones : UBICACIONES_PRESET.slice();
 const PAGE_SIZE = 50;
 
 function saveLocal(key, value) {
@@ -1711,7 +1734,8 @@ function buildExcelWorkbook() {
     ['Vehículo combustión:', cfg.combustion?.nombre || ''],
     ['Consumo combustión:', Number(cfg.combustion?.litros100 ?? 8.0)],
     ['Precio combustible:', Number(cfg.combustion?.precioLitro ?? 1.50)],
-    ['Tipo de combustible:', getCombustible()]
+    ['Tipo de combustible:', getCombustible()],
+    ['Ubicaciones fijas:', getUbicaciones().join(' | ')]
   ];
   const wsCfg = XLSX.utils.aoa_to_sheet(cfgAoA);
   XLSX.utils.book_append_sheet(wb, wsCfg, 'Configuración');
@@ -1971,6 +1995,7 @@ function parseExcelWorkbookToState(wb) {
     state.config.combustion.litros100 = Number(findVal(['consumo combustión', 'consumo combustion'], state.config.combustion.litros100)) || 8.0;
     state.config.combustion.precioLitro = Number(findVal(['precio combustible'], state.config.combustion.precioLitro)) || 1.50;
     { const tc = findVal(['tipo de combustible'], null); if (tc !== null) state.config.combustion.combustible = /di[eé]sel/i.test(String(tc)) ? 'Diésel' : 'Gasolina'; }
+    { const ub = findVal(['ubicaciones fijas'], null); if (ub !== null) state.config.ubicaciones = String(ub).split('|').map(x => x.trim()).filter(Boolean); }
   }
 
   // 1b. Historial de SOH (si el Excel no tiene la hoja, se mantiene el del dispositivo)
@@ -3571,9 +3596,10 @@ function odoWarnBlocksSave(k) {
 
 function fillUbiSelect(val) {
   const sel = $('cUbiSel');
-  sel.innerHTML = `<option value="">Elegir…</option>` + UBICACIONES_PRESET.map(u => `<option>${esc(u)}</option>`).join('') + `<option value="__otra__">Otra ubicación…</option>`;
+  const UB = getUbicaciones();
+  sel.innerHTML = `<option value="">Elegir…</option>` + UB.map(u => `<option>${esc(u)}</option>`).join('') + `<option value="__otra__">Otra ubicación…</option>`;
   const v = (val || '').trim();
-  if (UBICACIONES_PRESET.includes(v)) { sel.value = v; $('cUbiRow').hidden = true; }
+  if (UB.includes(v)) { sel.value = v; $('cUbiRow').hidden = true; }
   else if (v) { sel.value = '__otra__'; $('cUbiRow').hidden = false; }
   else { sel.value = ''; $('cUbiRow').hidden = true; }
   $('cUbi').value = v;
@@ -3981,6 +4007,7 @@ function renderConfig(calc) {
   populateConfigForm();
   renderConfigSummaries();
   renderSohSection();
+  renderUbiSection();
   renderLossCalibration(calc);
 }
 // Guardado automático al dejar de escribir
@@ -4012,6 +4039,55 @@ function renderSohSection() {
 }
 $('sohList').addEventListener('click', e => { const b = e.target.closest('[data-soh]'); if (b) deleteSohRegistro(b.dataset.soh); });
 $('sohAdd').onclick = () => addSohRegistro();
+
+/* ---------- Ajustes › Ubicaciones fijas ---------- */
+const ubiKey = u => u.trim().toLowerCase();
+function renderUbiSection() {
+  const ub = getUbicaciones();
+  const usos = {}; state.cargas.forEach(c => { const k = ubiKey(c.ubicacion || ''); usos[k] = (usos[k] || 0) + 1; });
+  $('ubiList').innerHTML = ub.length ? ub.map((u, i) => `<div class="row ubirow"><span class="lbl">${esc(u)}</span><span class="val">${usos[ubiKey(u)] ? `${usos[ubiKey(u)]} ${usos[ubiKey(u)] === 1 ? 'carga' : 'cargas'}` : ''}</span><button class="rowdel rowedit" data-ubiedit="${i}" aria-label="Editar ${esc(u)}">${ic('pen')}</button><button class="rowdel" data-ubidel="${i}" aria-label="Eliminar ${esc(u)}">${ic('x')}</button></div>`).join('')
+    : `<div class="row"><span class="lbl muted">No hay ubicaciones fijas</span></div>`;
+  $('sumUbi').textContent = ub.length ? `${ub.length} ${ub.length === 1 ? 'ubicación' : 'ubicaciones'}` : 'Ninguna';
+}
+function saveUbicaciones(list, msg) {
+  state.config.ubicaciones = list;
+  persistLocalState(true);
+  refreshAllUI();
+  if (msg) showToast(msg);
+}
+function addUbicacion() {
+  const v = $('ubiNueva').value.trim().replace(/\s+/g, ' ').replace(/\|/g, '/');
+  if (!v) { showToast('Escribe el nombre de la ubicación', 'error'); return; }
+  const ub = getUbicaciones();
+  if (ub.some(u => ubiKey(u) === ubiKey(v))) { showToast('Esa ubicación ya está en la lista', 'error'); return; }
+  $('ubiNueva').value = '';
+  saveUbicaciones(ub.concat(v), 'Ubicación añadida');
+}
+function editUbicacion(i) {
+  const ub = getUbicaciones(), old = ub[i]; if (old === undefined) return;
+  let v = window.prompt('Nuevo nombre de la ubicación', old);
+  if (v === null) return;
+  v = v.trim().replace(/\s+/g, ' ').replace(/\|/g, '/');
+  if (!v || v === old) return;
+  if (ub.some((u, j) => j !== i && ubiKey(u) === ubiKey(v))) { showToast('Esa ubicación ya está en la lista', 'error'); return; }
+  const list = ub.slice(); list[i] = v;
+  const afect = state.cargas.filter(c => ubiKey(c.ubicacion || '') === ubiKey(old));
+  if (afect.length && window.confirm(`¿Cambiar también «${old}» por «${v}» en las ${afect.length} ${afect.length === 1 ? 'carga que la usa' : 'cargas que la usan'}?\n\nSi eliges Cancelar, esas cargas conservan el nombre antiguo.`)) {
+    afect.forEach(c => { c.ubicacion = v; });
+    saveUbicaciones(list, `Ubicación cambiada en la lista y en ${afect.length} ${afect.length === 1 ? 'carga' : 'cargas'}`);
+  } else saveUbicaciones(list, 'Ubicación cambiada');
+}
+function deleteUbicacion(i) {
+  const ub = getUbicaciones(), u = ub[i]; if (u === undefined) return;
+  if (!window.confirm(`¿Quitar «${u}» de las ubicaciones fijas?\n\nLas cargas que ya tienen esta ubicación no cambian.`)) return;
+  saveUbicaciones(ub.filter((_, j) => j !== i), 'Ubicación eliminada');
+}
+$('ubiList').addEventListener('click', e => {
+  const ed = e.target.closest('[data-ubiedit]'), del = e.target.closest('[data-ubidel]');
+  if (ed) editUbicacion(+ed.dataset.ubiedit); else if (del) deleteUbicacion(+del.dataset.ubidel);
+});
+$('ubiAdd').onclick = addUbicacion;
+$('ubiNueva').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addUbicacion(); } });
 $('sohValor').addEventListener('input', onlyDecimal);
 
 function computeLossRecs(calc) {
