@@ -386,9 +386,7 @@ body.kb .dock{display:none}
 .sheethead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 12px;position:sticky;top:-8px;z-index:2;background:var(--bg);margin:0 -16px;padding-left:16px;padding-right:16px}
 .sheethead h2{font-size:17px;margin:0;font-weight:600;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .link{color:var(--accent);font-size:16px;font-weight:500;padding:6px 2px;flex:0 0 auto}
-.link.bold{font-weight:700}
 .link.gas{color:var(--red)}
-.sec{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.2px;margin:4px 16px 7px}
 
 /* Hoja de acciones (tipo iOS) */
 .asheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:520px;margin:0 auto;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);transform:translateY(110%);transition:transform .28s cubic-bezier(.4,0,1,1),visibility 0s .28s;visibility:hidden}
@@ -638,6 +636,13 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 .ubic.tipo .g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.05fr) minmax(0,1.05fr) max-content;gap:6px}
 .ubic.tipo .g>div:last-child{text-align:right}
 @media (max-width:400px){.ubic.tipo{padding:9px 9px}.ubic.tipo .g b{font-size:11px;letter-spacing:-.2px}.ubic.tipo .g span{font-size:10px}.ubic.tipo .g{gap:3px;grid-template-columns:minmax(0,1.2fr) minmax(0,.95fr) minmax(0,1.15fr) max-content}}
+
+/* Animaciones continuas en su propia capa (no repintan) y respeto a "Reducir movimiento" */
+.ping:before,.price.running{will-change:opacity,transform}
+@media (prefers-reduced-motion: reduce){
+  .bat .run,.ping:before,.price.running,.dot.busy{animation:none!important}
+  .sheet,.sheet.on,.asheet,.asheet.on{transition-duration:.01s!important}
+}
 </style>
 </head>
 <body>
@@ -949,7 +954,7 @@ html .search{height:40px;border-radius:999px;padding:0 16px 0 18px;gap:10px;back
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -3092,7 +3097,6 @@ function cargaCardHtml(c) {
   const ini = clampPct(c.batInicial), add = Math.max(0, Math.min(100 - ini, c.totalCargadoPct));
   const fin = Number(c.batFinal) >= 100 ? `<span class="full">${c.batFinal}%</span>` : `${c.batFinal}%`;
   const dur = Math.round((Number(c.duracionHoras) || 0) * 60) <= 0 ? '—' : fmtHoursToHM(Number(c.duracionHoras));
-  const pot = c.potenciaMedia > 0 ? `${fmtNum(c.potenciaMedia, 2)} kW` : '—';
   return `<div class="sw" data-k="c" data-id="${c.id}"><button class="sbtn sedit" data-act="edit" tabindex="-1">${ic('pen')}Editar</button><button class="sbtn sdel" data-act="del" tabindex="-1">${ic('trash')}Eliminar</button>
 <div class="card${open ? ' open' : ''}"><div class="main" data-act="toggle" role="button" tabindex="0" aria-expanded="${open}">
 <div class="r1"><div class="l"><span class="idx">${c.numOrden}</span><span class="name">${esc(c.ubicacion)}</span>${tipoBadge(c.tipo)}${c.hasManualRed ? `<span class="badge man" title="Lectura manual de kWh del cargador" aria-label="Lectura manual">${ic('pen')}</span>` : ''}</div><div class="price${free ? ' free' : ''}">${free ? 'GRATIS' : fmtEur(c.costeTotal)}</div></div>
@@ -3253,8 +3257,11 @@ $('moreG').onclick = () => {
 
 // Buscadores y filtros (un redibujado por fotograma como mucho)
 let _qRaf = 0;
+// Al escribir en el buscador se espera a que pares un instante (menos trabajo por tecla)
+let _qT = 0;
+const rerenderSoon = tab => { clearTimeout(_qT); _qT = setTimeout(() => rerender(tab), 110); };
 const rerender = tab => { dirty.add(tab); if (_qRaf) cancelAnimationFrame(_qRaf); _qRaf = requestAnimationFrame(() => { _qRaf = 0; renderTabIfDirty(tab); }); };
-['qCargas', 'fTipo', 'fUbi', 'fOrdC'].forEach(id => $(id).addEventListener(id[0] === 'q' ? 'input' : 'change', () => rerender('cargas')));
+['qCargas', 'fTipo', 'fUbi', 'fOrdC'].forEach(id => $(id).addEventListener(id[0] === 'q' ? 'input' : 'change', id[0] === 'q' ? () => rerenderSoon('cargas') : () => rerender('cargas')));
 // Botón de borrar del buscador (como en iOS): aparece al escribir y borra el texto sin cerrar el teclado
 document.querySelectorAll('.sclr').forEach(b => {
   const inp = $(b.dataset.for);
@@ -3267,7 +3274,7 @@ document.querySelectorAll('.sclr').forEach(b => {
     inp.focus(); // borra el texto y deja el teclado abierto para seguir escribiendo
   });
 });
-['qGastos', 'fCat', 'fCom', 'fOrdG'].forEach(id => $(id).addEventListener(id[0] === 'q' ? 'input' : 'change', () => rerender('gastos')));
+['qGastos', 'fCat', 'fCom', 'fOrdG'].forEach(id => $(id).addEventListener(id[0] === 'q' ? 'input' : 'change', id[0] === 'q' ? () => rerenderSoon('gastos') : () => rerender('gastos')));
 function updateWide() {
   $('main').classList.toggle('wide', (activeTab === 'cargas' && viewC === 'table') || (activeTab === 'gastos' && viewG === 'table'));
 }
@@ -3666,7 +3673,6 @@ function renderEstadisticas(calcAll, stats) {
   const rLarga = maxBy(calc.filter(c => c.duracionHoras > 0), c => c.duracionHoras);
   const rPot = maxBy(calc.filter(c => c.potenciaMedia > 0), c => c.potenciaMedia);
   const rKwh = maxBy(calc, c => c.energiaCargador || 0);
-  const dnd = c => `${c.ubicacion || "Sin ubicación"}, ${fmtDateES(c.fecha)}`;
 
   // ===== 2. BLOQUES DE DETALLE =====
   const blocks = [
