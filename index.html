@@ -772,6 +772,8 @@ html .btn:not(.primary):not(.danger):not(.blue),html .more,html .toggle,html .ab
 html .btn.primary{color:#fff}
 :root[data-theme="dark"] :is(.btn.primary,.sfoot .btn.primary,.add:not(.gas),.chip.on){color:#000!important}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.btn.primary,.sfoot .btn.primary,.add:not(.gas),.chip.on){color:#000!important}}
+/* Botones de deslizar con las mismas esquinas que las tarjetas */
+.sw,.sw .sbtn{border-radius:24px}
 </style>
 </head>
 <body>
@@ -1083,7 +1085,7 @@ html .btn.primary{color:#fff}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.6';
+const APP_VERSION = '1.0.7';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
