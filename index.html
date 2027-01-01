@@ -91,7 +91,7 @@ header{position:sticky;top:0;z-index:20;background:var(--head);
 .status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;margin-top:2px;min-width:0;cursor:pointer;width:fit-content;max-width:100%}
 .status span:last-child{overflow:hidden;text-overflow:ellipsis}
 .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--muted)}
-.dot.ok{background:var(--green)} .dot.busy{background:#ff9f0a;animation:pulse 1s infinite} .dot.err{background:var(--red)} .dot.warn{background:#ff9f0a}
+.dot.ok{background:var(--green)} .dot.busy{background:#ff9f0a;animation:pulse 1s infinite} .dot.err{background:var(--red)} .dot.warn{background:#ff9f0a;margin:0;font-size:inherit;font-weight:inherit}
 @keyframes pulse{50%{opacity:.35}}
 .iconbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--iconBg);border:.5px solid var(--iconBorder);flex:0 0 auto}
 .iconbtn .i{width:19px;height:19px}
@@ -1106,7 +1106,7 @@ html .btn.primary{color:#fff}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
