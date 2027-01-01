@@ -1106,7 +1106,7 @@ html .btn.primary{color:#fff}
 // =========================================================================
 // CARGAS · versión rehecha desde cero (diseño iOS, ventanas nativas, misma lógica y mismo Excel)
 // =========================================================================
-const APP_VERSION = '1.0.9';
+const APP_VERSION = '1.1.0';
 const EXPENSE_CATEGORIES = [
   "Impuesto de circulación", "ITV", "Seguro", "Multa", "Accesorios",
   "Batería", "Climatización", "Electrónica", "Filtros", "Frenos",
@@ -4235,8 +4235,19 @@ async function checkAppUpdate(force) {
     const url = location.pathname + '?v=' + Date.now();
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) return;
-    const m = (await res.text()).match(/const APP_VERSION = '([^']+)'/);
+    const html = await res.text();
+    const m = html.match(/const APP_VERSION = '([^']+)'/);
     if (!m || m[1] === APP_VERSION) return;
+    // Guarda la versión nueva en la copia del dispositivo para que la recarga la use al instante
+    try {
+      if (window.caches) {
+        const keys = await caches.keys();
+        const name = keys.find(k => k.startsWith('cargas-')) || 'cargas-v3';
+        const c = await caches.open(name);
+        const resp = () => new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        await Promise.all([c.put(location.pathname, resp()), c.put(new URL('./', location.href).href, resp()), c.put(new URL('./index.html', location.href).href, resp())]);
+      }
+    } catch (e) {}
     // Espera a que no haya nada a medias (ventana abierta, sincronizando o escribiendo)
     const tryReload = () => {
       const busy = openSheet || actionSheetOpen() || isSyncingNow ||
@@ -4253,6 +4264,8 @@ async function checkAppUpdate(force) {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAppUpdate(false); });
 window.addEventListener('focus', () => checkAppUpdate(false));
 setInterval(() => { if (document.visibilityState === 'visible') checkAppUpdate(true); }, 30 * 60000);
+// Al abrir la app, unos segundos después se comprueba si hay versión nueva
+window.addEventListener('load', () => setTimeout(() => checkAppUpdate(true), 3000));
 </script>
 </body>
 </html>

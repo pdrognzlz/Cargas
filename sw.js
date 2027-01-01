@@ -1,12 +1,14 @@
 /* Service worker de la app Cargas (versión 0.0.1 en adelante)
  * - Guarda la app en el dispositivo para que abra sin conexión y más rápido.
  * - Los iconos y el manifest se guardan la primera vez y luego se usan desde el dispositivo.
- * - La página (index.html) se pide primero a internet para tener siempre la última versión;
- *   si no hay conexión o tarda más de 4 s, se usa la copia guardada.
+ * - La página (index.html) se abre al instante desde la copia guardada, aunque la conexión sea
+ *   lenta o mala, y a la vez se descarga la versión nueva en segundo plano para la próxima vez.
+ *   La app comprueba sola si hay versión nueva y, si la hay, se recarga con ella.
+ * - Si aún no hay copia guardada (primera vez), se pide a internet.
  * - La librería del Excel (SheetJS) se guarda la primera vez y luego se usa desde el dispositivo.
  * - Las peticiones a GitHub (sincronización) y a Recargas.xlsx nunca se guardan: siempre van a internet.
  */
-const CACHE = 'cargas-v2';
+const CACHE = 'cargas-v3';
 const XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-32.png', './icon-180.png', './icon-192.png', './icon-512.png'];
 
@@ -31,23 +33,21 @@ self.addEventListener('activate', event => {
   })());
 });
 
-// Página: internet primero (con límite de tiempo) y copia guardada como respaldo
-async function networkFirst(request) {
+// Página: copia guardada al instante y actualización en segundo plano
+async function cacheThenUpdate(event) {
+  const request = event.request;
   const cache = await caches.open(CACHE);
-  try {
-    const res = await Promise.race([
-      fetch(request),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
-    ]);
-    if (res && res.ok) cache.put(request, res.clone()).catch(() => {});
+  const cached = await cache.match(request, { ignoreSearch: true })
+    || await cache.match('./index.html') || await cache.match('./');
+  const update = fetch(request).then(res => {
+    if (res && res.ok) return cache.put(request, res.clone()).then(() => res);
     return res;
-  } catch (e) {
-    const cached = await cache.match(request, { ignoreSearch: true })
-      || await cache.match('./index.html')
-      || await cache.match('./');
-    if (cached) return cached;
-    throw e;
+  });
+  if (cached) {
+    event.waitUntil(update.catch(() => {}));
+    return cached;
   }
+  return update;
 }
 
 // Archivos que no cambian (librería del Excel): copia guardada primero
@@ -74,8 +74,10 @@ self.addEventListener('fetch', event => {
   }
 
   if (url.origin === self.location.origin) {
+    // Comprobación de versión nueva que hace la propia app: siempre por internet
+    if (url.searchParams.has('v')) return;
     if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
-      event.respondWith(networkFirst(req));
+      event.respondWith(cacheThenUpdate(event));
     }
     else if (/\.(png|webmanifest)$/.test(url.pathname)) event.respondWith(cacheFirst(req));
     // Otros archivos del sitio (sw.js...): comportamiento normal del navegador
